@@ -9,13 +9,14 @@
 *{box-sizing:border-box}html{background:#101820}body{margin:0;background:#101820;color:#e4edf4;font:14px system-ui,sans-serif}header{display:flex;align-items:center;gap:18px;padding:12px 20px;background:#17242f;border-bottom:1px solid #415565;min-height:58px}header b{letter-spacing:.1em;font-size:16px}.brandmark{color:#78d3e7;font-size:22px;vertical-align:middle}header .version{flex:1;color:#91a9ba;font-size:11px;letter-spacing:.08em}button,input{font:inherit;color:inherit;background:#233747;border:1px solid #4d687b;border-radius:5px;padding:10px;cursor:pointer}button:hover,button.active{background:#28647b;border-color:#80d7ef}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #91e8ff;outline-offset:2px}#menu{min-height:calc(100dvh - 58px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at bottom,#315b79,#101820 65%);gap:14px;text-align:center;padding:24px}#menu h1{font-size:clamp(36px,8vw,90px);letter-spacing:.12em;margin:0}#menu button{width:min(250px,100%)}#loading{max-width:420px;color:#a7c7d9;font-size:13px;min-height:20px}#editor{display:grid;grid-template-columns:224px minmax(0,1fr) 260px;min-height:calc(100dvh - 58px)}[hidden]{display:none!important}aside{padding:14px;background:#17242f;overflow:auto;min-width:0}h2{font-size:12px;letter-spacing:.12em;color:#9dbbcd;margin:8px 0 15px}aside p{font-size:12px;color:#a5b7c3;line-height:1.5}#parts button,#stack button{display:block;width:100%;text-align:left;margin:6px 0}#parts button{touch-action:none;user-select:none;-webkit-user-select:none}small{display:block;color:#a5b7c3;font-size:11px;margin-top:4px}#hangar{position:relative;display:flex;flex-direction:column;min-width:0;background:#111e29}.hangarheading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:11px;letter-spacing:.05em;color:#a8cadb;background:#1b2b37}#held-label{color:#7fe0c0;text-align:right}#view{position:relative;height:calc(100dvh - 190px);min-height:370px;touch-action:none;overflow:hidden;background:#263746}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}#snap-overlay{position:absolute;inset:0;pointer-events:none;z-index:1}.node{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);border:2px solid #79e8a9;border-radius:50%;background:#1c5c3aa8;box-shadow:0 0 9px #6eff9ca0}.node.target{width:24px;height:24px;border:3px solid #effff4;background:#72ef99;box-shadow:0 0 16px #69ff9e}.node.invalid{border-color:#ff8f8f;background:#722d2d}.node.radial{border-radius:3px;transform:translate(-50%,-50%) rotate(45deg);width:13px;height:13px}.node.radial.target{width:20px;height:20px}#hint{position:absolute;bottom:10px;left:10px;right:10px;pointer-events:none;text-align:center;color:#e1eef6;font-size:12px;background:#101820b8;border-radius:5px;padding:8px;z-index:2}.toolbar{display:flex;gap:5px;flex-wrap:wrap;padding:8px}.toolbar button{font-size:12px;min-height:36px;padding:8px}#notice{padding:8px 12px;color:#9ee3fa;min-height:35px;font-size:13px}#stats{line-height:1.75;padding:12px 0;font-variant-numeric:tabular-nums}#name{width:100%;cursor:text}#save,#launch{width:100%;margin-top:8px}#stack button{font-size:12px}#stack button.held{opacity:.55;border-style:dashed}#stack button.active{border-color:#7fe0c0}.statline{display:flex;justify-content:space-between;gap:8px}.statline span:first-child{color:#a5b7c3}.statline strong{text-align:right}.subtext{font-size:11px;color:#a5b7c3}body.holding #view{cursor:crosshair}body.holding #view canvas{cursor:crosshair}@media(max-width:850px){#editor{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#hangar{grid-column:1/-1;grid-row:1}#view{height:48dvh;min-height:250px}header .version{display:none}header b{flex:1}aside{padding:9px}.toolbar button{flex:1 1 auto}#parts button{padding:9px;min-height:50px}}@media(max-width:420px){header{padding:8px 10px}header b{font-size:13px}.hangarheading{font-size:10px}#view{height:43dvh;min-height:230px}aside p{display:none}#stats{font-size:12px}#parts button,#stack button{font-size:12px}.toolbar button{font-size:11px}}
 
 .build-indicator{font-size:10px;padding:4px 6px;letter-spacing:.06em;border:1px solid #5b8c9f;color:#a7e9f5;border-radius:4px;background:#193540;white-space:nowrap}.version{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header .build-indicator{flex:none}header{gap:12px}@media(max-width:420px){header{gap:7px}.build-indicator{font-size:9px}}
+.test-rocket{border-color:#71dfb0;background:#1b5145;color:#e4fff0}.test-rocket:hover{background:#286953}.build-indicator{background:#b8f3ce;color:#103427;border-color:#7ee6a5;font-weight:800}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.6</span><span class="version">V0.1.6 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.7</span><span class="version">V0.1.7 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
-  <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button>
+  <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Test window &amp; engine shroud</button>
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
 <main id="editor" hidden>
@@ -30,7 +31,7 @@
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-// Orbital Life 0.1.6 — flush decouplers and automatic full-length engine shrouds.
+// Orbital Life 0.1.7 — inset capsule window, interstage verification rocket.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -256,8 +257,8 @@ function makePart(n,preview=false){
   }
   // The frame's back penetrates the shell slightly; the glass is sealed
   // into the frame. Neither object has an exposed air gap behind it.
-  windowPanel('pod-window-frame',.42,.035,.325,-.014,.022,dark);
-  windowPanel('pod-window-glass',.355,.074,.286,.012,.027,glass);
+  windowPanel('pod-window-frame',.42,.035,.325,-.010,.004,dark);
+  windowPanel('pod-window-glass',.355,.074,.286,-.003,.006,glass);
  }else if(p.thrust){
   cyl(.48,.48,p.h*.24,p.h*.38,metal);
   cyl(.35,p.r,p.h*.73,-p.h*.13,dark);
@@ -488,7 +489,8 @@ function place(x,y){
  held=null;controls.enableRotate=true;controls.enablePan=true;rebuild();
  // Do not recenter the camera after a deliberate root move.
  if(!rootTarget)ensureVisible();
- notice(title+' attached.');return true;
+ const currentPositions=assemblyPositions(),installed=nodes.map(n=>engineShroudSpec(n,nodes,currentPositions)).filter(Boolean);
+ notice(title+' attached.'+(installed.some(shroud=>shroud.owner===item.uid||shroud.engine===item.uid)?' Engine shroud fitted.':''));return true;
 }
 function ensureVisible(){
  const pos=assemblyPositions();
@@ -529,11 +531,13 @@ function metrics(){
 function updatePanel(){
  const m=metrics(),rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Initial TWR',m.mass?(m.thrust/(m.mass*G)).toFixed(2):'0.00'],['Ideal Δv',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
  if(mode==='Career')rows.push(['Budget remaining',fmt(BUDGET-m.cost)+' cr']);
+ const shroudPositions=assemblyPositions(),fitted=nodes.map(n=>engineShroudSpec(n,nodes,shroudPositions)).filter(Boolean);
+ if(fitted.length)rows.push(['Engine shrouds',String(fitted.length)]);
  $('stats').replaceChildren(...rows.map(([label,value])=>{const row=document.createElement('div');row.className='statline';const span=document.createElement('span');span.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(span,b);return row}));
  if(nodes.some(n=>RADIAL.includes(n.port))){const p=document.createElement('p');p.className='subtext';p.textContent='Stage and fuel estimates for side-mounted tanks are simplified.';$('stats').append(p)}
  $('stack').replaceChildren();
  for(const n of [...m.sorted].reverse()){
-  const b=document.createElement('button');b.textContent='S'+m.stageOf(n)+' · '+shape(n).name;
+  const b=document.createElement('button');b.textContent='S'+m.stageOf(n)+' · '+shape(n).name+(fitted.some(shroud=>shroud.owner===n.uid)?' · Shroud fitted':fitted.some(shroud=>shroud.engine===n.uid)?' · Enclosed':'');
   if(held?.items.some(p=>p.uid===n.uid))b.classList.add('held');
   b.style.touchAction='none';
   // The staging list is also a drag handle. Capture on its stable parent,
@@ -618,6 +622,23 @@ function validateSave(s){
  }
  throw Error('Invalid save');
 }
+function sampleRocket(){
+ const list=[];
+ for(const id of ['chute','pod','tank','vac','sep','large','engine']){
+  const prev=list.at(-1);
+  list.push({uid:freshId(),id,parent:prev?prev.uid:null,port:prev?'bottom':null,selfPort:prev?'top':null});
+ }
+ return list;
+}
+function loadInspectionRocket(){
+ if(held)cancel(false);
+ nodes=sampleRocket();assemblyAnchor=null;history=[];pending=null;
+ $('name').value='Window & interstage test';
+ open('Sandbox');
+ if(!$('editor').hidden){
+  notice('TEST ROCKET: blue window is flush with the capsule; the white interstage encloses the upper engine. The bottom engine stays exposed.');
+ }
+}
 function bindUI(){
  for(const p of catalog){
   const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.textContent=p.name;
@@ -634,6 +655,7 @@ function bindUI(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
   if(held)cancel(false);nodes=[];assemblyAnchor=null;history=[];$('name').value='Untitled vehicle';open(b.dataset.mode);
  });
+ $('test-rocket').onclick=loadInspectionRocket;
  $('home').onclick=()=>{if(held)cancel(false);$('editor').hidden=true;$('menu').hidden=false};
  $('cancel').onclick=()=>cancel();$('remove').onclick=removeHeld;$('undo').onclick=undo;$('fit').onclick=fit;
  $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];assemblyAnchor=null;rebuild();fit();notice('Assembly cleared.')};
@@ -654,10 +676,10 @@ function bindUI(){
  });
 }
 (async()=>{
- const buttons=[...document.querySelectorAll('[data-mode]'),$('resume')];buttons.forEach(b=>b.disabled=true);
+ const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.6 ready';$('build-indicator').textContent='0.1.6';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.7 ready';$('build-indicator').textContent='0.1.7';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
