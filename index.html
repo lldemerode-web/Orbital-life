@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.4</span><span class="version">V0.1.4 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.5</span><span class="version">V0.1.5 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button>
@@ -30,7 +30,7 @@
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-// Orbital Life 0.1.4 — free root movement, direct dragging, single-file release.
+// Orbital Life 0.1.5 — capsule window fitted to its curved shell.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -150,8 +150,49 @@ function makePart(n,preview=false){
  function ring(r,y,mat,h=.06){cyl(r,r,h,y,mat)}
  if(p.id==='pod'){
   cyl(.35,p.r,p.h,0,metal);ring(.36,p.h/2-.045,dark,.09);ring(p.r,-p.h/2+.045,trim,.09);
-  const win=new THREE.Mesh(new THREE.BoxGeometry(.43,.28,.06),glass);
-  win.position.set(0,.18,.61);win.rotation.x=-.32;win.userData.uid=n.uid;group.add(win);used.add(glass);if(!preview)meshes.push(win);
+  // Build a sealed conformal window instead of a flat box suspended
+  // in front of the tapered capsule. Match the shell's exact 48 facets.
+  function shellPoint(theta,y,lift){
+   const step=2*Math.PI/48,lo=Math.floor(theta/step)*step,t=(theta-lo)/step;
+   const radius=p.r+(.35-p.r)*(y+p.h/2)/p.h+lift;
+   return V(radius*((1-t)*Math.sin(lo)+t*Math.sin(lo+step)),y,
+            radius*((1-t)*Math.cos(lo)+t*Math.cos(lo+step)));
+  }
+  function windowPanel(name,angle,y0,y1,back,front,mat){
+   const step=2*Math.PI/48,angles=[-angle];
+   for(let k=Math.ceil(-angle/step);k*step<angle;k++)if(k*step>-angle+1e-8)angles.push(k*step);
+   angles.push(angle);
+   const vertices=[],indices=[];
+   const vertex=(theta,y,lift)=>{
+    const pos=shellPoint(theta,y,lift);
+    vertices.push(pos.x,pos.y,pos.z);return vertices.length/3-1;
+   };
+   const face=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+   const frontBottom=[],frontTop=[],backBottom=[],backTop=[];
+   for(const theta of angles){
+    frontBottom.push(vertex(theta,y0,front));frontTop.push(vertex(theta,y1,front));
+    backBottom.push(vertex(theta,y0,back));backTop.push(vertex(theta,y1,back));
+   }
+   for(let i=0;i<angles.length-1;i++){
+    const j=i+1;
+    face(frontBottom[i],frontBottom[j],frontTop[j],frontTop[i]);
+    face(backBottom[j],backBottom[i],backTop[i],backTop[j]);
+    face(backBottom[i],backBottom[j],frontBottom[j],frontBottom[i]);
+    face(frontTop[i],frontTop[j],backTop[j],backTop[i]);
+   }
+   const last=angles.length-1;
+   face(backBottom[0],frontBottom[0],frontTop[0],backTop[0]);
+   face(frontBottom[last],backBottom[last],backTop[last],frontTop[last]);
+   const geom=new THREE.BufferGeometry();
+   geom.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+   geom.setIndex(indices);geom.computeVertexNormals();
+   const panel=new THREE.Mesh(geom,mat);
+   panel.name=name;panel.userData.uid=n.uid;group.add(panel);used.add(mat);if(!preview)meshes.push(panel);
+  }
+  // The frame's back penetrates the shell slightly; the glass is sealed
+  // into the frame. Neither object has an exposed air gap behind it.
+  windowPanel('pod-window-frame',.42,.035,.325,-.014,.022,dark);
+  windowPanel('pod-window-glass',.355,.074,.286,.012,.027,glass);
  }else if(p.thrust){
   cyl(.48,.48,p.h*.24,p.h*.38,metal);
   cyl(.35,p.r,p.h*.73,-p.h*.13,dark);
@@ -542,7 +583,7 @@ function bindUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.4 ready';$('build-indicator').textContent='0.1.4';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.5 ready';$('build-indicator').textContent='0.1.5';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
