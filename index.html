@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.5</span><span class="version">V0.1.5 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.6</span><span class="version">V0.1.6 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button>
@@ -30,7 +30,7 @@
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-// Orbital Life 0.1.5 — capsule window fitted to its curved shell.
+// Orbital Life 0.1.6 — flush decouplers and automatic full-length engine shrouds.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -49,6 +49,7 @@ const axial=['top','bottom'];
 let THREE,OrbitControls,scene,camera,renderer,controls,rocket,ghost,raycaster;
 let nodes=[],assemblyAnchor=null,mode='Sandbox',held=null,history=[],uidCounter=0,meshes=[],points=[],target=null;
 let pending=null, cursor=null, positions=new Map(), visibleNodes=[], needFit=false, overlayNodes=[];
+let snapShroud=null,snapShroudKey=null;
 const freshId=()=> 'p'+(++uidCounter);
 const clone=a=>a.map(x=>({...x}));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -139,6 +140,70 @@ function disposeGroup(group){
 function material(color,roughness=.42,metalness=.55){
  return new THREE.MeshStandardMaterial({color,roughness,metalness});
 }
+// Find an attached neighbor at a specific port, regardless of which
+// part was selected as the root of the rocket.
+function neighborAt(n,port,list){
+ if(n.parent!=null&&n.selfPort===port)return list.find(p=>p.uid===n.parent)||null;
+ return list.find(p=>p.parent===n.uid&&p.port===port)||null;
+}
+// Closed annular tube with a hollow center and exactly the requested
+// exterior radius. It uses the same facet count as the fuel tanks.
+function tubeGeometry(radius,inner,bottom,top){
+ return new THREE.LatheGeometry([
+  new THREE.Vector2(inner,bottom),new THREE.Vector2(radius,bottom),
+  new THREE.Vector2(radius,top),new THREE.Vector2(inner,top),
+  new THREE.Vector2(inner,bottom)
+ ],48);
+}
+function engineShroudSpec(sep,list,ps){
+ if(sep.id!=='sep')return null;
+ const engine=neighborAt(sep,'top',list);
+ if(!engine||!shape(engine).thrust)return null;
+ const sepPos=ps.get(sep.uid),enginePos=ps.get(engine.uid);
+ if(!sepPos||!enginePos)return null;
+ const base=sepPos.y+shape(sep).h/2;
+ const top=enginePos.y+shape(engine).h/2;
+ if(top<=base)return null;
+ return {owner:sep.uid,engine:engine.uid,x:sepPos.x,z:sepPos.z,bottom:base,top,radius:shape(sep).r};
+}
+function makeEngineShroud(spec,preview=false){
+ const mat=material(0xe7e8df,.5,.3);
+ if(preview){mat.transparent=true;mat.opacity=.65;mat.depthWrite=false;mat.emissive.setHex(0x1e753f);mat.emissiveIntensity=.5}
+ // The engine maximum radius is .80 m. The inside of the fairing is
+ // .815 m, so it encloses the nozzle without clipping its geometry.
+ const shell=new THREE.Mesh(tubeGeometry(spec.radius,spec.radius-.035,spec.bottom,spec.top),mat);
+ shell.name='interstage-shroud';shell.userData.uid=spec.owner;shell.userData.engine=spec.engine;
+ shell.position.set(spec.x||0,0,spec.z||0);
+ if(!preview)meshes.push(shell);
+ return shell;
+}
+function addAssemblyShrouds(list,ps,group,preview=false){
+ for(const sep of list){
+  const spec=engineShroudSpec(sep,list,ps);
+  if(spec)group.add(makeEngineShroud(spec,preview));
+ }
+}
+// During a snap preview the engine and decoupler may be on opposite
+// sides of the drag operation. Draw their temporary shared shroud.
+function syncSnapShroud(point,valid){
+ let spec=null,key=null;
+ if(valid&&point&&!point.root&&held){
+  const moving=held.items[0],fixed=visibleNodes.find(n=>n.uid===point.uid);
+  if(fixed&&moving.id==='sep'&&shape(fixed).thrust&&point.port==='bottom'&&point.self==='top'){
+   const bottom=shape(moving).h/2;
+   spec={owner:moving.uid,engine:fixed.uid,bottom,top:bottom+shape(fixed).h,radius:shape(moving).r};
+   key='moving-sep:'+moving.uid+':'+fixed.uid;
+  }else if(fixed&&fixed.id==='sep'&&shape(moving).thrust&&point.port==='top'&&point.self==='bottom'){
+   const bottom=-shape(moving).h/2;
+   spec={owner:fixed.uid,engine:moving.uid,bottom,top:bottom+shape(moving).h,radius:shape(fixed).r};
+   key='moving-engine:'+moving.uid+':'+fixed.uid;
+  }
+ }
+ if(key===snapShroudKey)return;
+ if(snapShroud){ghost.remove(snapShroud);snapShroud.geometry.dispose();snapShroud.material.dispose()}
+ snapShroud=null;snapShroudKey=key;
+ if(spec){snapShroud=makeEngineShroud(spec,true);ghost.add(snapShroud)}
+}
 function makePart(n,preview=false){
  const p=shape(n),group=new THREE.Group();
  const metal=material(0xc9d3da), dark=material(0x303b43,.38,.78), trim=material(0x718594,.32,.72),white=material(0xe7e8df,.54,.25), glass=material(0x143d55,.21,.45);
@@ -203,7 +268,12 @@ function makePart(n,preview=false){
    rib.rotation.z=Math.sin(a)*.20;rib.userData.uid=n.uid;group.add(rib);used.add(trim);if(!preview)meshes.push(rib);
   }
  }else if(p.id==='sep'){
-  cyl(p.r,p.r,p.h,0,dark);ring(p.r+.025,.045,trim,.07);ring(p.r+.025,-.045,trim,.07);
+  // The collar's three sections share the fuel tank's exact outer
+  // radius. The narrow separation seam is dark, not a protruding rim.
+  for(const [lo,hi,mat] of [[-p.h/2,-.022,white],[-.022,.022,dark],[.022,p.h/2,white]]){
+   const ringMesh=new THREE.Mesh(tubeGeometry(p.r,.55,lo,hi),mat);
+   ringMesh.name='flush-decoupler';ringMesh.userData.uid=n.uid;group.add(ringMesh);used.add(mat);if(!preview)meshes.push(ringMesh);
+  }
  }else if(p.id==='chute'){
   // The capsule's upper rim is .36 m: the parachute's flange matches it exactly.
   cyl(.19,p.r,p.h,0,white);ring(p.r,-p.h/2+.03,dark,.06);
@@ -308,6 +378,7 @@ function updatePreview(){
  target=null;
  const first=!visibleNodes.length,free=freePosition();
  if(first){
+  syncSnapShroud(null,false);
   // Root placement is free in the construction plane, not locked to (0,0,0).
   const center=floorClamp(free||held.initialCenter.clone());
   ghost.position.copy(center);ghost.visible=true;previewMaterial(true);
@@ -330,8 +401,9 @@ function updatePreview(){
  const tolerance=window.matchMedia('(pointer:coarse)').matches?45:32;
  if(best&&bestD<=tolerance){
   const center=snapCenter(best),valid=!overlaps(center);
-  target={...best,valid};ghost.position.copy(center);ghost.visible=true;previewMaterial(valid);placementHint(valid?'SNAP READY · Release to connect the parts.':'BLOCKED · Move to another attachment point.');return;
+  target={...best,valid};ghost.position.copy(center);ghost.visible=true;syncSnapShroud(best,valid);previewMaterial(valid);placementHint(valid?'SNAP READY · Release to connect the parts.':'BLOCKED · Move to another attachment point.');return;
  }
+ syncSnapShroud(null,false);
  ghost.visible=Boolean(free);
  placementHint('HOLDING PART · Move it near a green attachment point.');
  if(free){
@@ -361,15 +433,17 @@ function drawNodes(){
 }
 function rebuild(){
  if(!rocket)return;
- disposeGroup(rocket);disposeGroup(ghost);meshes=[];
+ disposeGroup(rocket);disposeGroup(ghost);meshes=[];snapShroud=null;snapShroudKey=null;
  const omitted=held?.moving?new Set(held.items.map(n=>n.uid)):new Set();
  visibleNodes=nodes.filter(n=>!omitted.has(n.uid));
  // Keep the original assembly's coordinates during a move to avoid shifting attachment points.
  positions=assemblyPositions();
  for(const n of visibleNodes){const model=makePart(n);model.position.copy(positions.get(n.uid));rocket.add(model)}
+ addAssemblyShrouds(visibleNodes,positions,rocket);
  if(held){
   held.rel=calcPositions(held.items,false);
   for(const n of held.items){const model=makePart(n,true);model.position.copy(held.rel.get(n.uid));ghost.add(model)}
+  addAssemblyShrouds(held.items,held.rel,ghost,true);
   ghost.visible=true;
  }else{ghost.visible=false;cursor=null;$('snap-overlay').replaceChildren()}
  points=openPoints();target=null;resetOverlay();
@@ -583,7 +657,7 @@ function bindUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.5 ready';$('build-indicator').textContent='0.1.5';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.6 ready';$('build-indicator').textContent='0.1.6';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
