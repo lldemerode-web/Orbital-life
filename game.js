@@ -1,9 +1,9 @@
-// Orbital Life 0.1.2 — interactive assembly, snap nodes and subassemblies.
+// Orbital Life 0.1.3 — free root movement, drag placement, flush parachute.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
  {id:'pod',name:'OL-1 Command Pod',h:1.4,r:.85,dry:900,cost:1800},
- {id:'chute',name:'Recovery Parachute',h:.35,r:.45,dry:80,cost:400},
+ {id:'chute',name:'Recovery Parachute',h:.35,r:.36,dry:80,cost:400},
  {id:'tank',name:'FT-200 Fuel Tank',h:2,r:.85,dry:300,fuel:1800,cost:800,radial:true},
  {id:'large',name:'FT-800 Fuel Tank',h:4,r:.85,dry:650,fuel:5400,cost:1900,radial:true},
  {id:'engine',name:'Vanguard Liquid Engine',h:1.1,r:.8,dry:450,thrust:180000,isp:310,cost:2200},
@@ -15,7 +15,7 @@ const OPP={top:'bottom',bottom:'top',east:'west',west:'east',north:'south',south
 const RADIAL=['east','west','north','south'];
 const axial=['top','bottom'];
 let THREE,OrbitControls,scene,camera,renderer,controls,rocket,ghost,raycaster;
-let nodes=[],mode='Sandbox',held=null,history=[],uidCounter=0,meshes=[],points=[],target=null;
+let nodes=[],assemblyAnchor=null,mode='Sandbox',held=null,history=[],uidCounter=0,meshes=[],points=[],target=null;
 let pending=null, cursor=null, positions=new Map(), visibleNodes=[], needFit=false, overlayNodes=[];
 const freshId=()=> 'p'+(++uidCounter);
 const clone=a=>a.map(x=>({...x}));
@@ -53,6 +53,23 @@ function calcPositions(list,ground=true,rootCenter=V()){
   for(const v of out.values())v.y+=FLOOR-low;
  }
  return out;
+}
+// The root position persists independently of the camera and of the rocket's layout.
+function assemblyPositions(list=nodes){
+ return assemblyAnchor?calcPositions(list,false,V(...assemblyAnchor)):calcPositions(list);
+}
+function anchorCurrent(){
+ if(!assemblyAnchor&&nodes.length){
+  const root=nodes.find(n=>n.parent==null);
+  if(root)assemblyAnchor=assemblyPositions().get(root.uid).toArray();
+ }
+}
+function keepAboveFloor(){
+ if(!nodes.length){assemblyAnchor=null;return}
+ anchorCurrent();
+ const ps=assemblyPositions();
+ const low=Math.min(...nodes.map(n=>ps.get(n.uid).y-shape(n).h/2));
+ if(low<FLOOR)assemblyAnchor[1]+=FLOOR-low;
 }
 function occupied(n,port,list){
  return (n.parent!=null&&n.selfPort===port&&list.some(p=>p.uid===n.parent))||
@@ -115,7 +132,8 @@ function makePart(n,preview=false){
  }else if(p.id==='sep'){
   cyl(p.r,p.r,p.h,0,dark);ring(p.r+.025,.045,trim,.07);ring(p.r+.025,-.045,trim,.07);
  }else if(p.id==='chute'){
-  cyl(.30,p.r,p.h,0,white);ring(p.r,-p.h/2+.03,trim,.06);
+  // The capsule's upper rim is .36 m: the parachute's flange matches it exactly.
+  cyl(.19,p.r,p.h,0,white);ring(p.r,-p.h/2+.03,dark,.06);
  }else{
   cyl(p.r,p.r,p.h,0,white);ring(p.r+.016,p.h/2-.08,trim,.12);ring(p.r+.016,-p.h/2+.08,trim,.12);
   if(p.h>3)ring(p.r+.01,0,trim,.055);
@@ -160,13 +178,22 @@ function resize(){
 }
 function fit(){
  if(!camera)return;
- const ps=calcPositions(nodes),h=nodes.length?Math.max(...nodes.map(n=>ps.get(n.uid).y+shape(n).h/2)):3.2;
- const w=nodes.length?Math.max(...nodes.map(n=>Math.hypot(ps.get(n.uid).x,ps.get(n.uid).z)+shape(n).r))*2:2.4;
- const half=Math.max(h*.55,w*.55/Math.max(.5,camera.aspect),2.0);
+ const ps=assemblyPositions();
+ let center=V(0,1.6,0),h=3.2,w=2.4;
+ if(nodes.length){
+  const lo=V(Infinity,Infinity,Infinity),hi=V(-Infinity,-Infinity,-Infinity);
+  for(const n of nodes){
+   const v=ps.get(n.uid),p=shape(n);
+   lo.min(v.clone().sub(V(p.r,p.h/2,p.r)));
+   hi.max(v.clone().add(V(p.r,p.h/2,p.r)));
+  }
+  center=lo.clone().add(hi).multiplyScalar(.5);
+  h=hi.y-lo.y;w=Math.max(hi.x-lo.x,hi.z-lo.z);
+ }
+ const half=Math.max(h*.55,w*.65/Math.max(.5,camera.aspect),2);
  const distance=Math.max(7.8,half/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.4);
  const dir=camera.position.clone().sub(controls.target).normalize();
- controls.target.set(0,Math.max(1.4,h*.5),0);
- camera.position.copy(controls.target).addScaledVector(dir,distance);
+ controls.target.copy(center);camera.position.copy(center).addScaledVector(dir,distance);
  controls.update();camera.updateMatrixWorld();
 }
 function rect(){return renderer.domElement.getBoundingClientRect()}
@@ -181,48 +208,67 @@ function rayAt(x,y){
 }
 function pick(x,y){
  rocket.updateMatrixWorld(true);const hit=rayAt(x,y).intersectObjects(meshes,false)[0];
- return hit?hit.object.userData.uid:null;
+ return hit?{uid:hit.object.userData.uid,point:hit.point.clone()}:null;
 }
 function setCursor(x,y){cursor=isInView(x,y)?{x,y}:null}
 function previewMaterial(valid){
  ghost.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(valid?0x1e753f:0x81302e);o.material.emissiveIntensity=.65;o.material.opacity=valid?.72:.44}});
 }
+// Intersect a vertical plane through the original grab point. This keeps the
+// piece under the pointer instead of pinning it to the launch stand.
+function freePosition(){
+ if(!cursor)return null;
+ const normal=camera.getWorldDirection(V());normal.y=0;
+ if(normal.lengthSq()<.001)normal.set(0,0,1);else normal.normalize();
+ const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,held.planePoint);
+ const hit=rayAt(cursor.x,cursor.y).ray.intersectPlane(plane,V());
+ return hit?hit.sub(held.grabOffset):null;
+}
+function floorClamp(center){
+ const low=Math.min(...held.items.map(n=>held.rel.get(n.uid).y-shape(n).h/2));
+ center.y=Math.max(center.y,FLOOR-low);
+ return center;
+}
 function updatePreview(){
  if(!held)return;
- const first=!visibleNodes.length;
  target=null;
+ const first=!visibleNodes.length,free=freePosition();
  if(first){
-  const min=Math.min(...held.items.map(n=>held.rel.get(n.uid).y-shape(n).h/2));
-  ghost.position.set(0,FLOOR-min,0);ghost.visible=true;previewMaterial(true);
-  target={root:true,valid:true};return;
+  // Root placement is free in the construction plane, not locked to (0,0,0).
+  const center=floorClamp(free||held.initialCenter.clone());
+  ghost.position.copy(center);ghost.visible=true;previewMaterial(true);
+  target={root:true,valid:true,center:center.clone()};return;
  }
+ // Match either the cursor aimed at a node or the held part's own
+ // attachment point as it approaches another attachment point.
  let best=null,bestD=Infinity;
- if(cursor){
+ if(cursor&&free){
   const r=rect(),x=cursor.x-r.left,y=cursor.y-r.top;
-  for(const p of points){const s=screen(p.pos);if(!s)continue;
-   const d=Math.hypot(s.x-x,s.y-y);
+  for(const p of points){
+   const s=screen(p.pos);if(!s)continue;
+   const moving=screen(free.clone().add(offset(held.items[0],p.self)));
+   const pointerD=Math.hypot(s.x-x,s.y-y);
+   const portD=moving?Math.hypot(s.x-moving.x,s.y-moving.y):Infinity;
+   const d=Math.min(pointerD,portD+5);
    if(d<bestD){bestD=d;best=p}
   }
  }
- const tolerance=window.matchMedia('(pointer:coarse)').matches?54:42;
+ const tolerance=window.matchMedia('(pointer:coarse)').matches?45:32;
  if(best&&bestD<=tolerance){
   const center=snapCenter(best),valid=!overlaps(center);
   target={...best,valid};ghost.position.copy(center);ghost.visible=true;previewMaterial(valid);return;
  }
- ghost.visible=Boolean(cursor);
- if(cursor){
-  const normal=camera.getWorldDirection(V());normal.y=0;normal.normalize();
-  if(normal.length()<.1)normal.set(0,0,1);
-  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,V(0,controls.target.y,0));
-  const pos=rayAt(cursor.x,cursor.y).ray.intersectPlane(plane,V());
-  if(pos)ghost.position.copy(pos);
-  previewMaterial(false);
+ ghost.visible=Boolean(free);
+ if(free){
+  ghost.position.copy(free);
+  // A neutral translucent preview remains easy to see when not snapped.
+  ghost.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(0x315874);o.material.emissiveIntensity=.35;o.material.opacity=.7}});
  }
 }
 function resetOverlay(){
  const overlay=$('snap-overlay');overlay.replaceChildren();overlayNodes=[];
  if(!held)return;
- const draw=visibleNodes.length?points:[{root:true,pos:V(0,FLOOR,0)}];
+ const draw=visibleNodes.length?points:[];
  for(const p of draw){
   const el=document.createElement('i');el.className='node';
   if(p.port){el.dataset.port=p.port;el.dataset.uid=p.uid}
@@ -244,7 +290,7 @@ function rebuild(){
  const omitted=held?.moving?new Set(held.items.map(n=>n.uid)):new Set();
  visibleNodes=nodes.filter(n=>!omitted.has(n.uid));
  // Keep the original assembly's coordinates during a move to avoid shifting attachment points.
- positions=calcPositions(nodes);
+ positions=assemblyPositions();
  for(const n of visibleNodes){const model=makePart(n);model.position.copy(positions.get(n.uid));rocket.add(model)}
  if(held){
   held.rel=calcPositions(held.items,false);
@@ -256,21 +302,23 @@ function rebuild(){
  if(held){updatePreview();drawNodes()}
 }
 function notice(t){$('notice').textContent=t}
-function snapshot(){history.push(clone(nodes));if(history.length>30)history.shift()}
+function snapshot(){history.push({nodes:clone(nodes),anchor:assemblyAnchor?.slice()||null});if(history.length>30)history.shift()}
 function takeNew(id){
  const p=lookup(id);if(!p)return;
  if(mode==='Career'&&costOf(nodes)+p.cost>BUDGET){notice('Budget exceeded.');return}
  if(held)cancel(false);
  const n={uid:freshId(),id,parent:null,port:null,selfPort:null};
- held={moving:false,items:[n]};controls.enableRotate=true;controls.enablePan=false;rebuild();
- notice('Aim at a green attachment point, then click or tap to place.');
+ held={moving:false,items:[n],initialCenter:controls.target.clone(),planePoint:controls.target.clone(),grabOffset:V()};controls.enableRotate=true;controls.enablePan=false;rebuild();
+ notice(nodes.length?'Drag the part near a green attachment point, then release.':'Drag the first part anywhere in the hangar, then release.');
 }
-function takeExisting(uid){
+function takeExisting(uid,grabPoint=null){
  const orig=nodes.find(n=>n.uid===uid);if(!orig)return;
  if(held)cancel(false);
  const ids=subtree(uid);
  const root={...orig,parent:null,port:null,selfPort:null};
- held={moving:true,items:[root,...clone(nodes.filter(n=>ids.has(n.uid)&&n.uid!==uid))]};
+ const center=assemblyPositions().get(uid).clone();
+ const grab=grabPoint?grabPoint.clone():center.clone();
+ held={moving:true,items:[root,...clone(nodes.filter(n=>ids.has(n.uid)&&n.uid!==uid))],initialCenter:center,planePoint:grab.clone(),grabOffset:grab.sub(center)};
  controls.enableRotate=true;controls.enablePan=false;rebuild();
  notice('Section detached for placement. Its connected parts move with it.');
 }
@@ -283,15 +331,18 @@ function place(x,y){
  if(!target||!target.valid){notice('No valid snap point here. Move to a green circle or diamond.');return false}
  const item=held.items[0],rootTarget=target.root;
  snapshot();
+ if(rootTarget)assemblyAnchor=target.center.toArray();else anchorCurrent();
  if(held.moving){const moving=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!moving.has(n.uid))}
  nodes.push({...item,parent:rootTarget?null:target.uid,port:rootTarget?null:target.port,selfPort:rootTarget?null:target.self},...held.items.slice(1));
- const title=shape(item).name,wasEmpty=rootTarget;
+ const title=shape(item).name;
+ keepAboveFloor();
  held=null;controls.enableRotate=true;controls.enablePan=true;rebuild();
- if(wasEmpty)fit();else ensureVisible();
+ // Do not recenter the camera after a deliberate root move.
+ if(!rootTarget)ensureVisible();
  notice(title+' attached.');return true;
 }
 function ensureVisible(){
- const pos=calcPositions(nodes);
+ const pos=assemblyPositions();
  for(const n of nodes){
   const v=pos.get(n.uid),p=shape(n);
   if([v.clone().add(V(0,p.h/2,0)),v.clone().sub(V(0,p.h/2,0))].some(q=>{const s=q.project(camera);return Math.abs(s.x)>.86||Math.abs(s.y)>.86||s.z>1})){fit();break}
@@ -299,12 +350,12 @@ function ensureVisible(){
 }
 function removeHeld(){
  if(!held)return;
- if(held.moving){snapshot();const ids=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!ids.has(n.uid))}
+ if(held.moving){snapshot();const ids=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!ids.has(n.uid));if(!nodes.length)assemblyAnchor=null}
  cancel(false);notice('Held part or section removed.');
 }
 function undo(){
  if(!history.length)return;if(held)cancel(false);
- nodes=history.pop();rebuild();fit();notice('Previous assembly restored.');
+ const previous=history.pop();nodes=previous.nodes;assemblyAnchor=previous.anchor;rebuild();fit();notice('Previous assembly restored.');
 }
 function costOf(list){return list.reduce((s,n)=>s+shape(n).cost,0)}
 function metrics(){
@@ -335,48 +386,64 @@ function updatePanel(){
  for(const n of [...m.sorted].reverse()){
   const b=document.createElement('button');b.textContent='S'+m.stageOf(n)+' · '+shape(n).name;
   if(held?.items.some(p=>p.uid===n.uid))b.classList.add('held');
-  b.onclick=()=>{if(held?.items.some(p=>p.uid===n.uid))cancel();else takeExisting(n.uid)};
+  b.style.touchAction='none';
+  // The staging list is also a drag handle. Capture on its stable parent,
+  // because rebuilding the list replaces the individual button.
+  b.addEventListener('pointerdown',e=>{
+   if(e.button!==0||e.isPrimary===false)return;
+   setCursor(e.clientX,e.clientY);
+   if(!held?.moving||held.items[0].uid!==n.uid)takeExisting(n.uid);
+   pending={kind:'palette',id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false};
+   capturePointer($('stack'),e);e.preventDefault();
+  });
+  b.onclick=e=>{if(e.detail===0){if(held?.items.some(p=>p.uid===n.uid))cancel();else takeExisting(n.uid)}};
   $('stack').append(b)
  }
  for(const b of $('parts').querySelectorAll('button'))b.classList.toggle('active',held&&!held.moving&&held.items[0].id===b.dataset.part);
  $('held-label').textContent=held?'Holding: '+shape(held.items[0]).name+(held.items.length>1?' + '+(held.items.length-1)+' parts':''):'No part held';
  $('cancel').disabled=!held;$('remove').disabled=!held;$('undo').disabled=!history.length;
  $('clear').disabled=!nodes.length&&!held;
- $('hint').textContent=held?(visibleNodes.length?'Click or tap a green snap point • circles = stack, diamonds = side mounts':'Click or tap the hangar to place the first part'):(nodes.length?'Click a part to move its attached section • drag empty space to orbit • scroll or pinch to zoom':'Choose a part to begin building.');
+ $('hint').textContent=held?(visibleNodes.length?'Drag toward a green snap point, then release • circles = stack, diamonds = side':'Drag the first part anywhere above the floor, then release'):(nodes.length?'Drag a part to move its section • drag empty space to orbit • scroll or pinch to zoom':'Choose a part to begin building.');
  document.body.classList.toggle('holding',Boolean(held));
+}
+function capturePointer(el,e){
+ try{el.setPointerCapture(e.pointerId)}catch{}
 }
 function bindPointer(){
  const canvas=renderer.domElement;
- // Capture before OrbitControls sees the press, so parts cannot accidentally drag the camera.
+ // Intercept primary-button presses on parts before OrbitControls can orbit.
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!e.isPrimary)return;
+  if(e.button!==0||e.isPrimary===false)return;
   if(held){
-   pending={kind:'place',id:e.pointerId,x:e.clientX,y:e.clientY};setCursor(e.clientX,e.clientY);
+   pending={kind:'place',id:e.pointerId};setCursor(e.clientX,e.clientY);
+   capturePointer(canvas,e);
    e.preventDefault();e.stopImmediatePropagation();return;
   }
-  const id=pick(e.clientX,e.clientY);
-  if(id){
-   pending={kind:'existing',uid:id,id:e.pointerId,x:e.clientX,y:e.clientY};
+  const hit=pick(e.clientX,e.clientY);
+  if(hit){
+   pending={kind:'existing',uid:hit.uid,point:hit.point,id:e.pointerId};
+   setCursor(e.clientX,e.clientY);takeExisting(hit.uid,hit.point);
+   capturePointer(canvas,e);
    e.preventDefault();e.stopImmediatePropagation();
+   pending.x=e.clientX;pending.y=e.clientY;pending.dragged=false;
   }
  },true);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  window.addEventListener('pointermove',e=>{
-  if(!e.isPrimary)return;
+  if(e.isPrimary===false)return;
   if(pending&&pending.id===e.pointerId){
-   const moved=Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>7;
-   if(pending.kind==='existing'&&moved){const uid=pending.uid;takeExisting(uid);pending.kind='drag'}
-   if(pending.kind==='palette'&&moved)pending.dragged=true;
+   if((pending.kind==='existing'||pending.kind==='palette')&&Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>4)pending.dragged=true;
   }
-  if(held)setCursor(e.clientX,e.clientY);
- });
+  if(held){setCursor(e.clientX,e.clientY);updatePreview();drawNodes()}
+ },true);
  window.addEventListener('pointerup',e=>{
   if(!pending||pending.id!==e.pointerId)return;
   const p=pending;pending=null;
-  if(p.kind==='existing'){takeExisting(p.uid);setCursor(e.clientX,e.clientY);return}
-  if((p.kind==='place'||p.kind==='drag'||(p.kind==='palette'&&p.dragged))&&isInView(e.clientX,e.clientY))place(e.clientX,e.clientY);
- });
- window.addEventListener('pointercancel',e=>{if(pending?.id===e.pointerId)pending=null});
+  // A quick tap picks the part up. A drag places it at the release position.
+  if((p.kind==='place'||p.dragged)&&isInView(e.clientX,e.clientY))place(e.clientX,e.clientY);
+ },true);
+ window.addEventListener('pointercancel',e=>{if(pending?.id===e.pointerId)pending=null},true);
+ window.addEventListener('blur',()=>{pending=null});
 }
 function open(m){
  mode=m==='Career'?'Career':'Sandbox';$('mode').textContent=mode.toUpperCase();$('menu').hidden=true;$('editor').hidden=false;
@@ -406,25 +473,25 @@ function bindUI(){
   const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.textContent=p.name;
   const s=document.createElement('small');s.textContent=fmt(p.dry)+' kg dry · '+fmt(p.cost)+' cr';b.append(s);
   b.addEventListener('pointerdown',e=>{
-   if(e.button!==0||!e.isPrimary||!renderer)return;
+   if(e.button!==0||e.isPrimary===false||!renderer)return;
    takeNew(p.id);pending={kind:'palette',id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false};
-   e.preventDefault();b.focus({preventScroll:true});
+   capturePointer(b,e);e.preventDefault();b.focus({preventScroll:true});
   });
   // Keyboard activation and accessibility tools still work.
   b.addEventListener('click',e=>{if(e.detail===0)takeNew(p.id)});
   $('parts').append(b);
  }
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  if(held)cancel(false);nodes=[];history=[];$('name').value='Untitled vehicle';open(b.dataset.mode);
+  if(held)cancel(false);nodes=[];assemblyAnchor=null;history=[];$('name').value='Untitled vehicle';open(b.dataset.mode);
  });
  $('home').onclick=()=>{if(held)cancel(false);$('editor').hidden=true;$('menu').hidden=false};
  $('cancel').onclick=()=>cancel();$('remove').onclick=removeHeld;$('undo').onclick=undo;$('fit').onclick=fit;
- $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];rebuild();fit();notice('Assembly cleared.')};
+ $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];assemblyAnchor=null;rebuild();fit();notice('Assembly cleared.')};
  $('save').onclick=()=>{try{
-  localStorage.setItem('orbital-life-v01',JSON.stringify({version:2,nodes,mode,name:$('name').value}));notice('Vehicle saved on this device.');
+  localStorage.setItem('orbital-life-v01',JSON.stringify({version:3,nodes,anchor:assemblyAnchor,mode,name:$('name').value}));notice('Vehicle saved on this device.');
  }catch{notice('Local storage unavailable.')}};
  $('resume').onclick=()=>{try{
-  if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
+  if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);assemblyAnchor=Array.isArray(s.anchor)&&s.anchor.length===3&&s.anchor.every(Number.isFinite)?s.anchor.slice():null;keepAboveFloor();history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
  }catch{alert('No valid saved vehicle.')}};
  $('launch').onclick=()=>{
   if(held){notice('Place or cancel the held section before checking readiness.');return}
