@@ -52,36 +52,86 @@ body.in-flight{overflow:hidden;background:#081522}body.in-flight>header{display:
 .flight-stage-action{display:flex;align-items:center;gap:4px;line-height:1.2;font-size:10px;margin:2px 0}.flight-stage-action .stage-part-icon{width:16px;height:16px;flex:0 0 16px;transform:scale(.8)}.flight-stage-action>span:last-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:650px){.vab-staging{padding:6px}.vab-stage-title>span:last-child{font-size:8px}.stage-action-text strong{font-size:10px}.vab-stage-action{gap:4px}.vab-stage-note{font-size:9px}}
 
+
+/* Screen-sized, paged interface. No scrolling panels. */
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;height:100dvh}body>header{flex:0 0 auto;min-height:48px;padding:8px 12px}#menu{flex:1 1 0;min-height:0;overflow:hidden;gap:clamp(5px,1.2vh,14px);padding:12px}#menu h1{font-size:clamp(24px,6vw,75px)}#menu p{margin:5px 0}#menu button{padding:clamp(4px,1.2vh,10px)}
+#editor{flex:1 1 0;min-height:0;height:0;grid-template-columns:185px minmax(0,1fr) 295px;grid-template-rows:minmax(0,1fr);overflow:hidden}
+#editor aside{overflow:hidden;min-height:0;padding:9px;display:flex;flex-direction:column;gap:5px}
+#editor .catalog{grid-column:1;grid-row:1}#editor #hangar{grid-column:2;grid-row:1;min-height:0}#editor .details{grid-column:3;grid-row:1}
+#editor #view{flex:1 1 0;height:auto;min-height:0}#editor .hangarheading{flex:0 0 auto;padding:7px 9px}#editor .toolbar{flex:0 0 auto;padding:4px;gap:3px}#editor .toolbar button{min-height:28px;padding:5px;font-size:11px}#editor #notice{height:32px;min-height:32px;padding:4px 8px;font-size:11px;line-height:1.2;overflow:hidden}
+#editor h2{font-size:10px;margin:3px 0;letter-spacing:.1em}#parts,#stack{display:flex;flex-direction:column;gap:4px}
+#parts button,#stack button{margin:0;padding:7px 8px;min-height:0;font-size:11px;line-height:1.2}
+#parts button small{font-size:9px;margin-top:3px}
+#editor-switch{display:none}
+.editor-vehicle{display:flex;align-items:center;gap:5px}.editor-vehicle h2{flex-shrink:0}#editor #name{min-width:0;padding:5px 7px;height:30px;font-size:12px}
+.detail-tabs,.editor-actions{display:flex;gap:4px}.detail-tabs button,.editor-actions button{flex:1;min-width:0;padding:6px;font-size:11px;white-space:nowrap}
+.detail-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}.editor-actions{flex:0 0 auto;margin-top:auto}.editor-actions #save,.editor-actions #launch{margin:0;width:auto;min-height:30px}#launch{background:#23594d;border-color:#79d9bd}
+.page-strip{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:0 0 auto;min-height:24px}.page-strip button{padding:1px 10px;min-height:23px;font-size:16px;line-height:1}.page-strip span{font:10px ui-monospace,monospace;color:#b8d1da}
+#editor #vab-stages{max-height:none;overflow:hidden;flex:0 0 auto}.vab-staging-heading{margin:0;gap:4px}.vab-staging-heading #reset-stages{padding:3px 5px;font-size:10px;min-height:22px}.vab-stage-title{padding:1px 2px 4px}.vab-stage-card{padding:4px}
+.vab-stage-action{padding:4px 2px;gap:4px;min-height:34px}.stage-edit-actions{display:flex;gap:2px;align-items:center;flex:none}.stage-edit-actions button{font-size:10px;min-width:24px;min-height:25px;padding:3px 4px;line-height:1}.stage-edit-actions button:last-child{min-width:31px}.vab-stage-note{font-size:9px;margin:0;line-height:1.25}
+#stats{padding:0;line-height:1.35;font-size:11px}#stats .statline{padding:3px 0;border-bottom:1px solid #2f4451}#stats .subtext{margin:4px 0}
+#flight .stage-panel,#flight .flight-panel{overflow:hidden;max-height:none}#flight-controls-home,#full-map-controls{overflow:hidden;max-height:none}
+#flight .stage-panel .page-strip{margin:2px 0}#flight .stage-panel .current-stage{margin-top:3px}#flight .stage-panel .instrument-title{margin-bottom:4px}
+#flight .flight-panel .flight-telemetry{grid-template-columns:1fr 1fr}#flight .flight-panel #orbit-map{height:clamp(65px,15vh,145px)}
+@media(max-height:670px){#flight .stage-panel,#flight .flight-panel{top:110px;padding:5px}.flight-panel .flight-telemetry>div{padding:4px!important}.flight-panel .flight-telemetry strong{font-size:10px!important}.flight-panel .flight-telemetry label{font-size:8px!important}.flight-controls .attitude-control #attitude-dial,#full-map-controls .attitude-control #attitude-dial{width:110px;height:110px}.flight-controls .throttle-meter{height:76px}.throttle-track,.throttle-ticks{height:68px}.flight-controls .throttle-control input[type=range]{width:70px}.flight-controls .orientation-control input[type=range]{margin:3px 0}.orientation-control .sas-options button{padding:3px 2px;gap:1px}.sas-glyph{font-size:14px}.flight-actions button{min-height:30px;font-size:10px}}
+@media(max-width:850px){
+ #editor{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 28px min(37dvh,250px);gap:0}
+ #editor #hangar{grid-column:1;grid-row:1}#editor-switch{display:flex;grid-column:1;grid-row:2;gap:3px;background:#101f2b;padding:2px 5px}#editor-switch button{flex:1;padding:3px;font-size:11px}
+ #editor .catalog,#editor .details{grid-column:1;grid-row:3;padding:5px;gap:3px}
+ #editor[data-panel="catalog"] .details,#editor[data-panel="details"] .catalog{display:none}
+ #parts{display:grid;grid-template-columns:1fr 1fr;gap:4px}#parts button{min-height:40px;padding:5px}
+ #editor .editor-vehicle{height:25px}#editor #name{height:24px}.detail-tabs button,.editor-actions button{padding:3px;font-size:10px;min-height:24px}.editor-actions #save,.editor-actions #launch{min-height:24px}
+ .detail-panel{gap:2px}#editor .vab-staging-heading h2{font-size:9px}.vab-staging-heading #reset-stages{min-height:17px;padding:1px 5px}.page-strip{min-height:18px}.page-strip button{min-height:18px;padding:0 13px;font-size:14px}
+ .vab-stage-card{padding:2px}.vab-stage-title{padding:0 1px 2px}.vab-stage-number{height:16px;flex-basis:16px;font-size:10px}.vab-stage-action{min-height:25px;padding:2px}.vab-stage-note{display:none}
+ #editor #notice{height:25px;min-height:25px}#editor #hint{font-size:10px;padding:4px;bottom:5px}
+ #flight .stage-panel,#flight .flight-panel{top:137px}
+}
+@media(max-height:480px) and (max-width:850px){#editor{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:28px minmax(0,1fr)}#editor #hangar{grid-column:1;grid-row:1/-1}#editor-switch{grid-column:2;grid-row:1}#editor .catalog,#editor .details{grid-column:2;grid-row:2}.flight-message{display:none!important}}
+
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.4</span><span class="version">V0.2.4 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.5</span><span class="version">V0.2.5 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
-<main id="editor" hidden>
-  <aside class="catalog"><h2>PART LIBRARY</h2><p>Drag a part into the hangar or tap it to pick it up.</p><div id="parts"></div></aside>
-  <section id="hangar">
+<main id="editor" data-panel="catalog" hidden>
+ <aside class="catalog"><h2>PART LIBRARY</h2><div id="parts"></div><div class="page-strip"><button id="parts-prev" type="button" aria-label="Previous page">‹</button><span id="parts-page">1 / 1</span><button id="parts-next" type="button" aria-label="Next page">›</button></div></aside>
+ <section id="hangar">
     <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="held-label">No part held</span></div>
     <div id="view"><div id="snap-overlay" aria-hidden="true"></div><div id="hint">Choose a part to begin building.</div></div>
-    <div class="toolbar"><button id="cancel" disabled>Cancel placement</button><button id="remove" disabled>Delete held</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="clear">Clear</button></div>
+    <div class="toolbar"><button id="cancel" disabled>Cancel</button><button id="remove" disabled>Delete</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="clear">Clear</button></div>
     <div id="notice" role="status" aria-live="polite"></div>
+ </section>
+ <div id="editor-switch"><button class="active" data-editor-panel="catalog">Part library</button><button data-editor-panel="details">Rocket details</button></div>
+ <aside class="details">
+  <div class="editor-vehicle"><h2 id="mode"></h2><input id="name" value="Untitled vehicle" aria-label="Vehicle name"></div>
+  <div class="detail-tabs"><button class="active" data-detail-tab="stages">Stages</button><button data-detail-tab="parts">Parts</button><button data-detail-tab="stats">Stats</button></div>
+  <section class="detail-panel" id="detail-stages">
+    <div class="vab-staging-heading"><h2>STAGING</h2><span><b id="vab-stage-count">0</b> stages</span><button id="reset-stages" title="Restore automatic staging">Reset</button></div>
+    <div class="page-strip"><button id="vab-stage-prev" type="button" aria-label="Previous page">‹</button><span id="vab-stage-page">1 / 1</span><button id="vab-stage-next" type="button" aria-label="Next page">›</button></div>
+    <div id="vab-stages"></div>
+    <div class="page-strip" id="vab-action-pager"><button id="vab-action-prev" type="button" aria-label="Previous page">‹</button><span id="vab-action-page">1 / 1</span><button id="vab-action-next" type="button" aria-label="Next page">›</button></div>
+    <small class="vab-stage-note">− Earlier · + Later · New splits a new stage</small>
   </section>
-  <aside class="details"><h2 id="mode"></h2><input id="name" value="Untitled vehicle" aria-label="Vehicle name"><section class="vab-staging" aria-label="Rocket staging preview"><div class="vab-staging-heading"><h2>STAGING</h2><span><b id="vab-stage-count">0</b> stages</span></div><div id="vab-stages"></div><small class="vab-stage-note">Launch order from top to bottom. Stages follow decoupler placement; parachutes deploy manually.</small></section><div id="stats"></div><h2>ASSEMBLY PARTS</h2><div id="stack"></div><button id="save">Save vehicle</button><button id="launch">Launch vehicle</button></aside>
+  <section class="detail-panel" id="detail-parts" hidden><div id="stack"></div><div class="page-strip"><button id="stack-prev" type="button" aria-label="Previous page">‹</button><span id="stack-page">1 / 1</span><button id="stack-next" type="button" aria-label="Next page">›</button></div></section>
+  <section class="detail-panel" id="detail-stats" hidden><div id="stats"></div><div class="page-strip"><button id="stats-prev" type="button" aria-label="Previous page">‹</button><span id="stats-page">1 / 1</span><button id="stats-next" type="button" aria-label="Next page">›</button></div></section>
+  <div class="editor-actions"><button id="save">Save</button><button id="launch">Launch vehicle</button></div>
+ </aside>
 </main>
 <main id="flight" hidden>
  <section class="flight-main">
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.4</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.5</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
   <div class="cockpit-subhead"><span id="fl-status">Ready on launch pad</span><div class="cockpit-tools"><button id="fl-stage-toggle" aria-expanded="true">Stages</button><button id="fl-telemetry-toggle" aria-expanded="true">Telemetry</button><button id="fl-controls-toggle" aria-expanded="true">Controls</button><button id="fl-reset-camera" title="Reset camera">Reset view</button></div></div>
-  <aside class="stage-panel" id="flight-stage-panel"><div class="instrument-title"><h2>STAGES</h2><strong id="fl-stage">1 / 1</strong></div><div id="stage-stack"></div><div class="current-stage"><label>Active stage fuel</label><div class="fuel-track"><div id="fl-fuel-bar"></div></div><span id="fl-fuel" class="fuel-label"></span><div class="thrust-readout"><span>Thrust</span><strong id="fl-thrust">0 kN</strong></div></div></aside>
+  <aside class="stage-panel" id="flight-stage-panel"><div class="instrument-title"><h2>STAGES</h2><strong id="fl-stage">1 / 1</strong></div><div class="page-strip"><button id="flight-stage-prev" type="button" aria-label="Previous page">‹</button><span id="flight-stage-page">1 / 1</span><button id="flight-stage-next" type="button" aria-label="Next page">›</button></div><div id="stage-stack"></div><div class="page-strip" id="flight-action-pager"><button id="flight-action-prev" type="button" aria-label="Previous page">‹</button><span id="flight-action-page">1 / 1</span><button id="flight-action-next" type="button" aria-label="Next page">›</button></div><div class="current-stage"><label>Active stage fuel</label><div class="fuel-track"><div id="fl-fuel-bar"></div></div><span id="fl-fuel" class="fuel-label"></span><div class="thrust-readout"><span>Thrust</span><strong id="fl-thrust">0 kN</strong></div></div></aside>
   <aside class="flight-panel" id="flight-telemetry-panel">
    <div class="instrument-title"><h2>ORBIT / FLIGHT</h2></div>
    <div id="map-home"><canvas id="orbit-map" aria-label="Planet and predicted orbital trajectory"></canvas></div>
@@ -93,7 +143,7 @@ body.in-flight{overflow:hidden;background:#081522}body.in-flight>header{display:
    <div class="control throttle-control"><div class="control-title"><label for="fl-throttle">THROTTLE</label><strong id="fl-throttle-value">100%</strong></div><div class="throttle-meter"><div class="throttle-ticks"><span>100</span><span>50</span><span>0</span></div><div class="throttle-track"><div id="fl-throttle-fill"></div></div><input aria-label="Engine throttle" id="fl-throttle" type="range" min="0" max="100" value="100" step="1"></div><small>Shift + / Ctrl −</small></div>
    <div class="attitude-control"><div class="nav-speed"><small id="nav-reference">SURFACE</small><strong id="nav-speed">0 m/s</strong></div><canvas id="attitude-dial" aria-label="Rotating flight navigation sphere, direction markers, fixed rocket reference"></canvas><div class="nav-bottom"><span>Pitch <b id="nav-pitch">0°</b></span><span>Load <b id="fl-g-load">1.25 g</b></span></div></div>
    <div class="control orientation-control"><div class="control-title"><label for="fl-pitch">PITCH</label><strong id="fl-pitch-value">0°</strong></div><input id="fl-pitch" type="range" min="-180" max="180" value="0" step="1"><div class="steering"><button id="fl-minus">−5°</button><button id="fl-upright">Upright</button><button id="fl-plus">+5°</button></div><div class="sas-bar"><button id="fl-sas" aria-pressed="false" aria-expanded="false" aria-controls="sas-modes">SAS OFF</button><span id="sas-status">Manual steering</span><span id="fl-sas-error"></span><div id="sas-modes" class="sas-options" hidden><button data-sas="hold" aria-pressed="false" title="Stability"><span class="sas-glyph" aria-hidden="true">◇</span><span>Stability</span></button><button data-sas="prograde" aria-pressed="false" title="Prograde"><span class="sas-glyph" aria-hidden="true">⊕</span><span>Prograde</span></button><button data-sas="retrograde" aria-pressed="false" title="Retrograde"><span class="sas-glyph" aria-hidden="true">⊗</span><span>Retrograde</span></button><button data-sas="radialOut" aria-pressed="false" title="Radial out"><span class="sas-glyph" aria-hidden="true">⇈</span><span>Radial out</span></button><button data-sas="radialIn" aria-pressed="false" title="Radial in"><span class="sas-glyph" aria-hidden="true">⇊</span><span>Radial in</span></button></div></div></div>
-   <div class="flight-actions"><button class="primary-flight" id="fl-ignite">Ignite engines</button><button id="fl-stage-button" disabled>Separate stage <span>SPACE</span></button><button id="fl-parachute" disabled>Deploy parachute</button></div>
+   <div class="flight-actions"><button class="primary-flight" id="fl-stage-button">Fire stage 1 · SPACE</button><button id="fl-ignite" disabled>Not launched</button><button id="fl-parachute" disabled>Deploy parachute</button></div>
   </div></div>
  </section>
 </main>
@@ -115,7 +165,7 @@ body.in-flight{overflow:hidden;background:#081522}body.in-flight>header{display:
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.4 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.5 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -602,8 +652,10 @@ function metrics(){
  const stageOf=n=>plan.byId[n.uid];
  const mass=nodes.reduce((s,n)=>s+shape(n).dry+(shape(n).fuel||0),0);
  const fuel=nodes.reduce((s,n)=>s+(shape(n).fuel||0),0);
- const first=nodes.filter(n=>stageOf(n)===1).map(shape);
- const thrust=first.reduce((s,p)=>s+(p.thrust||0),0);
+ const initial=editableStagePlan(nodes,plan)[0]?.actions.filter(a=>a.type==='engine')||[];
+ const initialIds=new Set(initial.map(a=>a.uid)),groups=new Set(nodes.filter(n=>initialIds.has(n.uid)).map(stageOf));
+ const first=nodes.filter(n=>groups.has(stageOf(n))).map(shape);
+ const thrust=nodes.filter(n=>initialIds.has(n.uid)).reduce((v,n)=>v+(shape(n).thrust||0),0);
  let rem=mass,dv=0;
  for(let i=1;i<=cuts.length+1;i++){
   const ps=nodes.filter(n=>stageOf(n)===i).map(shape),f=ps.reduce((a,p)=>a+(p.fuel||0),0),eng=ps.filter(p=>p.thrust),t=eng.reduce((a,p)=>a+p.thrust,0),flow=eng.reduce((a,p)=>a+p.thrust/(p.isp*G),0);
@@ -613,61 +665,115 @@ function metrics(){
  const h=nodes.length?Math.max(...nodes.map(n=>pos.get(n.uid).y+shape(n).h/2))-FLOOR:0;
  return {mass,fuel,thrust,dv,h,first,stageOf,stageIds:plan.byId,maxStage:nodes.length?cuts.length+1:0,sorted,cost:costOf(nodes)};
 }
-// One common stage plan serves both the hangar and the flight display.
-function stageActionPlan(parts,stageOf,maxStage){
- const plan=[];
- for(let number=1;number<=maxStage;number++){
-  const stageParts=parts.filter(n=>stageOf[n.uid]===number);
-  const groups=new Map();
-  for(const n of stageParts){
-   const p=shape(n),type=p.thrust?'engine':n.id==='sep'?'decoupler':n.id==='chute'?'parachute':null;
-   if(!type)continue;
-   const key=type+':'+n.id,previous=groups.get(key);
-   if(previous){previous.count++;previous.parts.push(n.uid)}
-   else groups.set(key,{type,name:p.name,count:1,parts:[n.uid]});
-  }
-  const order={engine:0,decoupler:1,parachute:2};
-  const actions=[...groups.values()].sort((a,b)=>order[a.type]-order[b.type]);
-  plan.push({number,actions,parts:stageParts});
+function stagingType(n){return shape(n).thrust?'engine':n.id==='sep'?'decoupler':n.id==='chute'?'parachute':null}
+// Staging events and physical fuel compartments are deliberately separate.
+function editableStagePlan(parts,physical=flightStages(parts,calcPositions(parts,false))){
+ const map=new Map(),last=physical.cuts.length+1;
+ for(const n of parts){
+  const type=stagingType(n);if(!type)continue;
+  const fallback=type==='engine'?physical.byId[n.uid]:type==='decoupler'?physical.byId[n.uid]+1:last+1;
+  const number=Number.isInteger(n.eventStage)&&n.eventStage>0&&n.eventStage<=1000?n.eventStage:fallback;
+  const action={uid:n.uid,type,name:shape(n).name,number};
+  if(!map.has(number))map.set(number,[]);map.get(number).push(action);
  }
- return plan;
+ return [...map.entries()].sort((a,b)=>a[0]-b[0]).map(([_,actions],i)=>({number:i+1,actions:actions.sort((a,b)=>({decoupler:0,engine:1,parachute:2}[a.type]-{decoupler:0,engine:1,parachute:2}[b.type]))}));
 }
-function stageActionRow(action,stageNumber,maxStage){
+function assignStageNumbers(parts,plan){for(const stage of plan)for(const action of stage.actions){const n=parts.find(n=>n.uid===action.uid);if(n)n.eventStage=stage.number}}
+function changeActionStage(uid,direction,insert=false){
+ if(held){notice('Place or cancel the held part first.');return}
+ const plans=editableStagePlan(nodes),source=plans.findIndex(s=>s.actions.some(a=>a.uid===uid));
+ if(source<0)return;const action=plans[source].actions.find(a=>a.uid===uid);
+ snapshot();
+ if(insert){
+  plans[source].actions=plans[source].actions.filter(a=>a.uid!==uid);
+  plans.splice(source+1,0,{actions:[action]});
+ }else{
+  let target=source+direction;
+  if(target<0){plans.unshift({actions:[]});target=0;plans[source+1].actions=plans[source+1].actions.filter(a=>a.uid!==uid)}
+  else{plans[source].actions=plans[source].actions.filter(a=>a.uid!==uid);if(target>=plans.length)plans.push({actions:[]})}
+  plans[target].actions.push(action);
+ }
+ const next=plans.filter(s=>s.actions.length).map((s,i)=>({...s,number:i+1}));
+ assignStageNumbers(nodes,next);vabStagePage=next.findIndex(s=>s.actions.some(a=>a.uid===uid));vabActionPage=Math.floor(next[vabStagePage].actions.findIndex(a=>a.uid===uid)/compactPageSize('actions'));updatePanel();
+ notice(action.name+' moved to stage '+(vabStagePage+1)+'.');
+}
+let vabStagePage=0,vabActionPage=0,partsPage=0,stackPage=0,statsPage=0,flightStagePage=0,flightActionPage=0;
+function arrowPage(prev,next,label,index,count,onChange){
+ const pages=Math.max(1,count);$(label).textContent=(index+1)+' / '+pages;
+ $(prev).disabled=index<=0;$(next).disabled=index>=pages-1;
+ $(prev).onclick=()=>onChange(index-1);$(next).onclick=()=>onChange(index+1);
+}
+function smallEditor(){return window.innerWidth<=850}
+function compactPageSize(kind){
+ const short=window.innerHeight<620;
+ if(kind==='actions')return smallEditor()?1:short?2:4;
+ if(kind==='parts')return smallEditor()?2:short?5:7;
+ if(kind==='stack')return smallEditor()?2:short?5:8;
+ return smallEditor()?3:short?5:10;
+}
+function pageChildren(id,kind,prev,next,label,page,change){
+ const list=[...$(id).children],size=compactPageSize(kind),count=Math.max(1,Math.ceil(list.length/size));page=clamp(page,0,count-1);
+ list.forEach((child,i)=>child.hidden=i<page*size||i>=(page+1)*size);
+ arrowPage(prev,next,label,page,count,change);return page;
+}
+function pageBuilderLists(){
+ partsPage=pageChildren('parts','parts','parts-prev','parts-next','parts-page',partsPage,n=>{partsPage=n;pageBuilderLists()});
+ stackPage=pageChildren('stack','stack','stack-prev','stack-next','stack-page',stackPage,n=>{stackPage=n;pageBuilderLists()});
+ statsPage=pageChildren('stats','stats','stats-prev','stats-next','stats-page',statsPage,n=>{statsPage=n;pageBuilderLists()});
+}
+function stageActionRow(action,stageNumber,maxStage,actionCount=2){
  const row=document.createElement('div');row.className='vab-stage-action';
  const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;icon.setAttribute('aria-hidden','true');
  const text=document.createElement('div');text.className='stage-action-text';
  const name=document.createElement('strong');name.textContent=action.name;
- const detail=document.createElement('small');
- detail.textContent=action.type==='engine'?(stageNumber===1?'Ignite at launch':'Activate after separation'):action.type==='decoupler'?(stageNumber<maxStage?'Separate → stage '+(stageNumber+1):'Separation device'):'Manual deployment';
- const count=document.createElement('span');count.className='stage-action-count';count.textContent='×'+action.count;count.setAttribute('aria-label',action.count+' parts');
- text.append(name,detail);row.append(icon,text,count);return row;
-}
-function updateVabStages(m){
- const container=$('vab-stages');container.replaceChildren();
- if(!nodes.length){$('vab-stage-count').textContent='0';const empty=document.createElement('div');empty.className='vab-stage-empty';empty.textContent='Add an engine, decoupler or parachute to begin staging.';container.append(empty);return}
- const stages=stageActionPlan(nodes,m.stageIds,m.maxStage);
- $('vab-stage-count').textContent=String(stages.length);
- for(const stage of stages){
-  const card=document.createElement('section');card.className='vab-stage-card';
-  const header=document.createElement('div');header.className='vab-stage-title';
-  const id=document.createElement('span');id.className='vab-stage-number';id.textContent=stage.number;
-  const title=document.createElement('strong');title.textContent='Stage '+stage.number;
-  const subtitle=document.createElement('span');subtitle.textContent=stage.number===1?'Launch':stage.number===stages.length?'Final stage':'Upper stage';
-  header.append(id,title,subtitle);card.append(header);
-  for(const action of stage.actions)card.append(stageActionRow(action,stage.number,stages.length));
-  if(!stage.actions.length){const empty=document.createElement('div');empty.className='vab-stage-empty';empty.textContent='No stage actions';card.append(empty)}
-  container.append(card);
+ const detail=document.createElement('small');detail.textContent=action.type==='engine'?'Ignite':action.type==='decoupler'?'Separate':'Arm recovery';
+ text.append(name,detail);
+ const controls=document.createElement('div');controls.className='stage-edit-actions';
+ for(const [label,desc,dir,insert] of [['−','Move to earlier stage',-1,false],['+','Move to later stage',1,false],['New','Split into a new stage after this one',1,true]]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.title=desc;b.setAttribute('aria-label',desc+' for '+action.name);
+  b.disabled=insert&&actionCount===1;
+  b.onclick=()=>changeActionStage(action.uid,dir,insert);
+  controls.append(b);
  }
+ row.append(icon,text,controls);return row;
+}
+function updateVabStages(){
+ const container=$('vab-stages');container.replaceChildren();
+ const stages=editableStagePlan(nodes);$('vab-stage-count').textContent=String(stages.length);
+ vabStagePage=clamp(vabStagePage,0,Math.max(0,stages.length-1));
+ arrowPage('vab-stage-prev','vab-stage-next','vab-stage-page',vabStagePage,stages.length,n=>{vabStagePage=n;vabActionPage=0;updateVabStages()});
+ const stage=stages[vabStagePage];
+ if(!stage){const empty=document.createElement('div');empty.className='vab-stage-empty';empty.textContent='Add an engine, decoupler or parachute.';container.append(empty);$('vab-action-pager').hidden=true;return}
+ const card=document.createElement('section');card.className='vab-stage-card';
+ const header=document.createElement('div');header.className='vab-stage-title';
+ const id=document.createElement('span');id.className='vab-stage-number';id.textContent=stage.number;
+ const title=document.createElement('strong');title.textContent='Stage '+stage.number;header.append(id,title);card.append(header);
+ const size=compactPageSize('actions'),count=Math.ceil(stage.actions.length/size);vabActionPage=clamp(vabActionPage,0,count-1);
+ for(const action of stage.actions.slice(vabActionPage*size,(vabActionPage+1)*size))card.append(stageActionRow(action,stage.number,stages.length,stage.actions.length));
+ container.append(card);$('vab-action-pager').hidden=count<=1;
+ arrowPage('vab-action-prev','vab-action-next','vab-action-page',vabActionPage,count,n=>{vabActionPage=n;updateVabStages()});
+}
+function bindBuilderPages(){
+ for(const b of document.querySelectorAll('[data-editor-panel]'))b.onclick=()=>{
+  $('editor').dataset.panel=b.dataset.editorPanel;
+  for(const x of document.querySelectorAll('[data-editor-panel]'))x.classList.toggle('active',x===b);
+  resize();
+ };
+ for(const b of document.querySelectorAll('[data-detail-tab]'))b.onclick=()=>{
+  for(const x of document.querySelectorAll('[data-detail-tab]')){x.classList.toggle('active',x===b);$('detail-'+x.dataset.detailTab).hidden=x!==b}
+ };
+ $('reset-stages').onclick=()=>{if(held){notice('Finish placement first.');return}snapshot();for(const n of nodes)delete n.eventStage;vabStagePage=vabActionPage=0;updatePanel();notice('Automatic staging restored.')};
+ window.addEventListener('resize',()=>{if(!$('editor').hidden){pageBuilderLists();updateVabStages()}if(flight){cockpitStageKey='';drawCockpitStages()}});
 }
 
 function updatePanel(){
- const m=metrics(),rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Asterra gravity',(PLANET.g/G).toFixed(2)+' g'],['Initial TWR',m.mass?(m.thrust/(m.mass*PLANET.g)).toFixed(2):'0.00'],['Ideal Δv',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
+ const m=metrics(),rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Asterra gravity',(PLANET.g/G).toFixed(2)+' g'],['Initial TWR',m.mass?(m.thrust/(m.mass*PLANET.g)).toFixed(2):'0.00'],['Ideal Δv (stack)',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
  if(mode==='Career')rows.push(['Budget remaining',fmt(BUDGET-m.cost)+' cr']);
  const shroudPositions=assemblyPositions(),fitted=nodes.map(n=>engineShroudSpec(n,nodes,shroudPositions)).filter(Boolean);
  if(fitted.length)rows.push(['Engine shrouds',String(fitted.length)]);
  $('stats').replaceChildren(...rows.map(([label,value])=>{const row=document.createElement('div');row.className='statline';const span=document.createElement('span');span.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(span,b);return row}));
  if(nodes.some(n=>RADIAL.includes(n.port))){const p=document.createElement('p');p.className='subtext';p.textContent='Stage and fuel estimates for side-mounted tanks are simplified.';$('stats').append(p)}
- updateVabStages(m);
+ updateVabStages();
  $('stack').replaceChildren();
  for(const n of [...m.sorted].reverse()){
   const b=document.createElement('button');b.textContent='S'+m.stageOf(n)+' · '+shape(n).name+(fitted.some(shroud=>shroud.owner===n.uid)?' · Shroud fitted':fitted.some(shroud=>shroud.engine===n.uid)?' · Enclosed':'');
@@ -685,6 +791,7 @@ function updatePanel(){
   b.onclick=e=>{if(e.detail===0){if(held?.items.some(p=>p.uid===n.uid))cancel();else takeExisting(n.uid)}};
   $('stack').append(b)
  }
+ pageBuilderLists();
  for(const b of $('parts').querySelectorAll('button'))b.classList.toggle('active',held&&!held.moving&&held.items[0].id===b.dataset.part);
  $('held-label').textContent=held?'Holding: '+shape(held.items[0]).name+(held.items.length>1?' + '+(held.items.length-1)+' parts':''):'No part held';
  $('cancel').disabled=!held;$('remove').disabled=!held;$('undo').disabled=!history.length;
@@ -745,7 +852,7 @@ function validateSave(s){
   if(a.length&&a.filter(n=>n.parent==null).length!==1)throw Error('Missing root');
   calcPositions(a);
   for(const n of a){const count=Number(n.uid.replace(/^p/,''));if(Number.isFinite(count))uidCounter=Math.max(uidCounter,count)}
-  return clone(a);
+  return clone(a).map(n=>{if(!Number.isInteger(n.eventStage)||n.eventStage<1||n.eventStage>1000)delete n.eventStage;return n});
  }
  // Migrate original 0.1 saves: top-to-bottom part IDs.
  if(Array.isArray(s.parts)){
@@ -799,7 +906,7 @@ function bindUI(){
   if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);assemblyAnchor=Array.isArray(s.anchor)&&s.anchor.length===3&&s.anchor.every(Number.isFinite)?s.anchor.slice():null;keepAboveFloor();history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
  }catch{alert('No valid saved vehicle.')}};
  $('launch').onclick=openFlight;
- bindFlightUI();
+ bindBuilderPages();bindFlightUI();
  window.addEventListener('keydown',e=>{if($('editor').hidden||e.target instanceof HTMLInputElement)return;
   if(e.key==='Escape')cancel();
   if(e.key==='Delete'&&held){e.preventDefault();removeHeld()}
@@ -919,14 +1026,66 @@ function flightStages(assembly,ps){
  return {cuts,byId:Object.fromEntries(assembly.map(n=>[n.uid,1+cuts.filter(y=>y<ps.get(n.uid).y-.0001).length]))};
 }
 function createFlight(assembly){
- const parts=clone(assembly),ps=calcPositions(parts,false),stages=flightStages(parts,ps);
- return {parts,ps,stageOf:stages.byId,stage:1,maxStage:stages.cuts.length+1,
+ const parts=clone(assembly),ps=calcPositions(parts,false),stages=flightStages(parts,ps),events=editableStagePlan(parts,stages);
+ return {parts,ps,stageOf:stages.byId,stage:0,maxStage:events.length,events,detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),
   fuel:Object.fromEntries(parts.map(n=>[n.uid,shape(n).fuel||0])),x:PLANET.radius+.1,y:0,vx:0,vy:0,t:0,throttle:1,pitch:0,
   running:false,ignited:false,airborne:false,ended:false,result:'Ready on the launch pad',warp:1,chute:false,sasEnabled:false,sasMode:'hold',sasHeading:0,
   path:[{x:PLANET.radius+.1,y:0}],nextTrail:0,lastThrust:0,dynamicPressure:0,acceleration:0,gLoad:1.25,peakAltitude:0,stageEvents:[]};
 }
-function activeParts(f){return f.parts.filter(n=>f.stageOf[n.uid]>=f.stage)}
-function stageParts(f){return f.parts.filter(n=>f.stageOf[n.uid]===f.stage)}
+function activeParts(f){return f.parts.filter(n=>!f.detached.has(n.uid))}
+function fuelCompartments(f,engineIds=f.engines){
+ const active=activeParts(f),groups=new Map();
+ for(const n of active)if(engineIds.has(n.uid)&&shape(n).thrust){
+  const group=f.stageOf[n.uid];
+  if(!groups.has(group))groups.set(group,{engines:[],parts:active.filter(p=>f.stageOf[p.uid]===group)});
+  groups.get(group).engines.push(n);
+ }
+ return [...groups.values()];
+}
+function stageParts(f){
+ const ids=f.stage===0?new Set((f.events[0]?.actions||[]).filter(a=>a.type==='engine').map(a=>a.uid)):f.engines;
+ return fuelCompartments(f,ids).flatMap(g=>g.parts);
+}
+function canOpenChute(f,s=flightState(f)){
+ return !f.ended&&f.airborne&&s.altitude<=8000&&s.speed<=250&&s.vertical<0;
+}
+function updateArmedChutes(f){
+ if(!canOpenChute(f))return false;
+ let opened=false;
+ for(const uid of [...f.armedChutes])if(!f.detached.has(uid)){f.openChutes.add(uid);f.armedChutes.delete(uid);opened=true}
+ if(opened){f.chute=true;f.throttle=0;f.sasEnabled=false}
+ return opened;
+}
+function fireFlightStage(f){
+ if(f.ended||f.stage>=f.maxStage)return false;
+ const event=f.events[f.stage],removed=[],activated=[],armed=[];
+ // Disconnect the lower compartment(s) before lighting the retained engines.
+ for(const action of event.actions.filter(a=>a.type==='decoupler')){
+  if(f.detached.has(action.uid))continue;
+  const cut=f.stageOf[action.uid];
+  for(const n of activeParts(f))if(f.stageOf[n.uid]<=cut){
+   f.detached.add(n.uid);f.engines.delete(n.uid);f.armedChutes.delete(n.uid);f.openChutes.delete(n.uid);removed.push(n.uid);
+  }
+ }
+ f.chute=f.openChutes.size>0;
+ for(const a of event.actions){
+  if(f.detached.has(a.uid))continue;
+  if(a.type==='engine'){f.engines.add(a.uid);activated.push(a.uid)}
+  else if(a.type==='parachute'&&!f.openChutes.has(a.uid)){f.armedChutes.add(a.uid);armed.push(a.uid)}
+ }
+ f.stage++;f.lastThrust=0;
+ f.stageEvents.push({time:f.t,stage:f.stage,removed,activated,armed});
+ if(!activeParts(f).some(n=>n.id==='pod')){f.ended=true;f.running=false;f.result='Command pod lost during staging';return true}
+ if(!f.ignited){f.ignited=true;f.running=true}
+ updateArmedChutes(f);f.result='Stage '+f.stage+' activated';
+ return true;
+}
+function deployFlightChute(f){
+ if(!canOpenChute(f))return false;
+ for(const n of activeParts(f))if(n.id==='chute'&&!f.openChutes.has(n.uid))f.armedChutes.add(n.uid);
+ return updateArmedChutes(f);
+}
+
 function remainingFuel(f,list){return list.reduce((sum,n)=>sum+(f.fuel[n.uid]||0),0)}
 function flightMass(f){return activeParts(f).reduce((sum,n)=>sum+shape(n).dry+(f.fuel[n.uid]||0),0)}
 function flightState(f){
@@ -944,23 +1103,23 @@ function orbitElements(f){
  return {peri,apo,eccentricity,p,angle:Math.atan2(ey,ex),stable:energy<0&&peri>=PLANET.atmosphere};
 }
 function densityAt(altitude){return altitude>=PLANET.atmosphere?0:PLANET.rho0*Math.exp(-Math.max(0,altitude)/PLANET.scaleHeight)}
-function stageThrust(f){return stageParts(f).reduce((sum,n)=>sum+(shape(n).thrust||0),0)}
+function stageThrust(f){const ids=f.stage===0?new Set((f.events[0]?.actions||[]).filter(a=>a.type==='engine').map(a=>a.uid)):f.engines;return activeParts(f).filter(n=>ids.has(n.uid)).reduce((sum,n)=>sum+(shape(n).thrust||0),0)}
 function simulateFlight(f,dt){
  if(!f.ignited||!f.running||f.ended)return;
  applySAS(f,dt);
- const s=flightState(f),stage=stageParts(f),available=remainingFuel(f,stage),mass0=flightMass(f);
- const engines=stage.map(shape).filter(p=>p.thrust);
- const maxThrust=engines.reduce((sum,p)=>sum+p.thrust,0);
- const maxFlow=engines.reduce((sum,p)=>sum+p.thrust/(p.isp*G),0);
- const demanded=maxFlow*f.throttle*dt,used=Math.min(available,demanded);
- if(used>0){
-  for(const n of stage)if(f.fuel[n.uid]>0)f.fuel[n.uid]=Math.max(0,f.fuel[n.uid]-used*f.fuel[n.uid]/available);
+ updateArmedChutes(f);
+ const s=flightState(f),mass0=flightMass(f),groups=fuelCompartments(f);
+ let thrust=0,used=0,available=0;
+ for(const group of groups){
+  const fuel=remainingFuel(f,group.parts),engines=group.engines.map(shape),maxThrust=engines.reduce((v,p)=>v+p.thrust,0),flow=engines.reduce((v,p)=>v+p.thrust/(p.isp*G),0);
+  const demanded=flow*f.throttle*dt,burned=Math.min(fuel,demanded);available+=fuel;
+  if(burned>0){for(const n of group.parts)if(f.fuel[n.uid]>0)f.fuel[n.uid]=Math.max(0,f.fuel[n.uid]-burned*f.fuel[n.uid]/fuel)}
+  used+=burned;thrust+=demanded>0?maxThrust*f.throttle*burned/demanded:0;
  }
- const thrust=demanded>0?maxThrust*f.throttle*used/demanded:0;
  const mass=Math.max(1,mass0-used/2),angle=f.pitch*deg;
  const dx=s.ux*Math.cos(angle)+s.ex*Math.sin(angle),dy=s.uy*Math.cos(angle)+s.ey*Math.sin(angle);
  const rho=densityAt(s.altitude),area=Math.PI*Math.max(...activeParts(f).map(n=>shape(n).r),.25)**2;
- const dragArea=f.chute?200:area*.38;
+ const dragArea=f.chute?200*f.openChutes.size:area*.38;
  const drag=Math.min(.5*rho*s.speed*s.speed*dragArea,s.speed*mass/Math.max(dt,1e-5));
  const grav=PLANET.mu/(s.r*s.r);
  let ax=thrust/mass*dx-grav*s.ux,ay=thrust/mass*dy-grav*s.uy;
@@ -969,7 +1128,7 @@ function simulateFlight(f,dt){
  // Semi-implicit integration in inertial coordinates. Small substeps keep
  // the calculation stable through burns, atmosphere and accelerated time.
  if(!f.airborne&&s.altitude<.5&&ax*s.ux+ay*s.uy<=0){
-  f.vx=0;f.vy=0;f.gLoad=PLANET.g/G;f.result=available<=.001?'Stage fuel depleted on pad':'Waiting for upward thrust';return;
+  f.vx=0;f.vy=0;f.gLoad=PLANET.g/G;f.result=f.engines.size===0?'No active engines — fire next stage':available<=.001?'Engine fuel depleted on pad':'Waiting for upward thrust';return;
  }
  f.vx+=ax*dt;f.vy+=ay*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
  const next=flightState(f);
@@ -988,19 +1147,7 @@ function simulateFlight(f,dt){
  else if(available<=.001&&f.stage<f.maxStage)f.result='Stage empty — separate or coast';
  else f.result=next.altitude>=PLANET.atmosphere?'Coasting in space':'Coasting in atmosphere';
 }
-function separateFlightStage(f){
- if(!f.ignited||f.ended||!f.airborne)return false;
- if(f.stage>=f.maxStage)return false;
- const removed=stageParts(f).map(n=>n.uid);
- f.stageEvents.push({time:f.t,removed});f.stage++;f.lastThrust=0;
- return true;
-}
-function deployFlightChute(f){
- const s=flightState(f);
- if(f.ended||!f.airborne||f.chute||!activeParts(f).some(n=>n.id==='chute'))return false;
- if(s.altitude>8000||s.speed>250||s.vertical>=0)return false;
- f.chute=true;f.throttle=0;f.sasEnabled=false;return true;
-}
+function separateFlightStage(f){return fireFlightStage(f)}
 function flightNotice(msg){$('flight-message').textContent=msg}
 function makeFlightScene(){
  flightScene=new THREE.Scene();flightScene.background=new THREE.Color(0x76aed5);
@@ -1023,9 +1170,9 @@ function buildFlightVehicle(){
  const shifted=new Map(list.map(n=>[n.uid,ps.get(n.uid).clone().sub(V(0,middle,0))]));
  for(const n of list){
   const model=makePart(n);model.position.copy(shifted.get(n.uid));flightCraft.add(model);
-  if(flight.stageOf[n.uid]===flight.stage&&shape(n).thrust){
+  if(flight.engines.has(n.uid)&&shape(n).thrust){
    const engine=shape(n),flame=new THREE.Mesh(new THREE.CylinderGeometry(engine.r*.68,.035,2.6,20,1),new THREE.MeshBasicMaterial({color:0xffc76d,transparent:true,opacity:.88}));
-   flame.position.copy(shifted.get(n.uid));flame.position.y-=engine.h/2+1.3;flame.visible=false;flightCraft.add(flame);flightFlames.push(flame);
+   flame.position.copy(shifted.get(n.uid));flame.position.y-=engine.h/2+1.3;flame.visible=false;flame.userData.engineUid=n.uid;flightCraft.add(flame);flightFlames.push(flame);
   }
  }
  addAssemblyShrouds(list,shifted,flightCraft);
@@ -1048,7 +1195,7 @@ function setCockpitPanel(panelId,buttonId,show){
 }
 function resetCockpitCamera(){cameraYaw=.42;cameraElevation=.12;cameraZoom=1;cameraDrag=null}
 function resetCockpitView(){
- cockpitStageKey='';resetCockpitCamera();
+ cockpitStageKey='';flightStagePage=flightActionPage=0;resetCockpitCamera();
  const wide=window.innerWidth>740&&window.innerHeight>460;
  setCockpitPanel('flight-stage-panel','fl-stage-toggle',wide);
  setCockpitPanel('flight-telemetry-panel','fl-telemetry-toggle',wide);
@@ -1056,21 +1203,24 @@ function resetCockpitView(){
 }
 function drawCockpitStages(){
  if(!flight)return;
- const key=flight.stage+'/'+flight.maxStage;if(key===cockpitStageKey)return;cockpitStageKey=key;
+ const key=flight.stage+'/'+flightStagePage+'/'+flightActionPage+'/'+window.innerHeight;if(key===cockpitStageKey)return;cockpitStageKey=key;
  const stack=$('stage-stack');stack.replaceChildren();
- for(const stage of stageActionPlan(flight.parts,flight.stageOf,flight.maxStage)){
-  const i=stage.number,row=document.createElement('div');row.className='stage-row'+(i===flight.stage?' active':i<flight.stage?' spent':'');
-  const index=document.createElement('span');index.className='stage-number';index.textContent=i;
-  const desc=document.createElement('div');desc.className='stage-description';
-  for(const action of stage.actions){
-   const label=document.createElement('div');label.className='flight-stage-action';
-   const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;icon.setAttribute('aria-hidden','true');
-   const text=document.createElement('span');text.textContent=action.count+' × '+action.name;label.append(icon,text);desc.append(label);
-  }
-  if(!stage.actions.length)desc.textContent='Payload / coast';
-  const state=document.createElement('small');state.style.display='block';state.textContent=i<flight.stage?'Separated':i===flight.stage?'Active stage':'Standby';
-  desc.append(state);row.append(index,desc);stack.append(row);
+ flightStagePage=clamp(flightStagePage,0,Math.max(0,flight.events.length-1));
+ const stage=flight.events[flightStagePage];
+ arrowPage('flight-stage-prev','flight-stage-next','flight-stage-page',flightStagePage,flight.events.length,n=>{flightStagePage=n;flightActionPage=0;drawCockpitStages()});
+ if(!stage){$('flight-action-pager').hidden=true;return}
+ const i=stage.number,row=document.createElement('div');row.className='stage-row'+(i===flight.stage+1?' active':i<=flight.stage?' spent':'');
+ const index=document.createElement('span');index.className='stage-number';index.textContent=i;
+ const desc=document.createElement('div');desc.className='stage-description';
+ const size=window.innerHeight<650?1:3,count=Math.ceil(stage.actions.length/size);flightActionPage=clamp(flightActionPage,0,count-1);
+ for(const action of stage.actions.slice(flightActionPage*size,(flightActionPage+1)*size)){
+  const label=document.createElement('div');label.className='flight-stage-action';
+  const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;
+  const text=document.createElement('span');text.textContent=action.name;label.append(icon,text);desc.append(label)
  }
+ const state=document.createElement('small');state.style.display='block';state.textContent=i<=flight.stage?'Fired':i===flight.stage+1?'Next to fire':'Standby';
+ desc.append(state);row.append(index,desc);stack.append(row);$('flight-action-pager').hidden=count<=1;
+ arrowPage('flight-action-prev','flight-action-next','flight-action-page',flightActionPage,count,n=>{flightActionPage=n;drawCockpitStages()});
 }
 function attitudeDirection(angle,radius){return [Math.sin(angle*deg)*radius,-Math.cos(angle*deg)*radius]}
 // Position vectors are planar: the nav sphere projects their angular positions
@@ -1204,7 +1354,7 @@ function renderFlight3D(now){
  flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;
  if(flightChute)flightChute.visible=flight.chute;
  for(const [i,flame] of flightFlames.entries()){
-  flame.visible=flight.lastThrust>0&&!flight.ended;
+  flame.visible=flight.lastThrust>0&&!flight.ended&&activeParts(flight).some(n=>flight.stageOf[n.uid]===flight.stageOf[flame.userData.engineUid]&&(flight.fuel[n.uid]||0)>0);
   flame.scale.y=.5+flight.throttle*.6+Math.sin(now*.025+i)*.12;
   flame.material.opacity=.65+Math.sin(now*.02+i)*.15;
  }
@@ -1254,10 +1404,11 @@ function updateFlightPanel(){
  $('fl-stage').textContent=flight.stage+' / '+flight.maxStage;$('fl-fuel').textContent=fmt(fuel)+' kg / '+fmt(capacity)+' kg';$('fl-fuel-bar').style.width=(capacity?clamp(fuel/capacity*100,0,100):0)+'%';
  $('fl-throttle-value').textContent=Math.round(flight.throttle*100)+'%';$('fl-pitch-value').textContent=Math.round(flight.pitch)+'°';
  $('fl-throttle').value=Math.round(flight.throttle*100);$('fl-pitch').value=flight.pitch;$('fl-warp').value=String(flight.warp);
- $('fl-ignite').textContent=flight.ended?'Flight ended':!flight.ignited?'Ignite engines':flight.running?'Pause':'Resume';
- $('fl-ignite').disabled=flight.ended;$('fl-stage-button').disabled=!flight.ignited||!flight.airborne||flight.ended||flight.stage>=flight.maxStage;
+ $('fl-ignite').textContent=flight.ended?'Flight ended':!flight.ignited?'Not launched':flight.running?'Pause':'Resume';
+ $('fl-ignite').disabled=flight.ended||!flight.ignited;$('fl-stage-button').disabled=flight.ended||flight.stage>=flight.maxStage;
+ $('fl-stage-button').textContent=flight.stage>=flight.maxStage?'All stages fired':'Fire stage '+(flight.stage+1)+' · SPACE';
  $('fl-parachute').disabled=flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
- $('fl-parachute').textContent=flight.chute?'Chute deployed':'Deploy parachute';
+ $('fl-parachute').textContent=flight.chute?'Chute deployed':flight.armedChutes.size?'Chute armed':'Deploy parachute';
  updateSASPanel();
  $('fl-local-g').textContent=(PLANET.mu/(s.r*s.r)/G).toFixed(2)+' g';
  $('fl-g-load').textContent=(flight.gLoad||0).toFixed(2)+' g';
@@ -1289,13 +1440,12 @@ function openFlight(){
  if(held){notice('Place or cancel the held part before launching.');return}
  const m=metrics();
  if(!nodes.some(n=>n.id==='pod')){notice('Add a command pod.');return}
- if(!m.first.some(p=>p.fuel)){notice('Add fuel to the first stage.');return}
- if(m.thrust<=0){notice('Add an engine to the first stage.');return}
- if(m.thrust<=m.mass*PLANET.g){notice('Initial thrust is too low for liftoff. Add thrust or reduce mass.');return}
+ if(!nodes.some(n=>shape(n).fuel)){notice('Add fuel to the rocket.');return}
+ if(!nodes.some(n=>shape(n).thrust)){notice('Add an engine.');return}
  flight=createFlight(nodes);flightLast=0;flightUiAt=0;throttleKeys.clear();resetMapTransform();
  $('editor').hidden=true;$('menu').hidden=true;$('flight').hidden=false;document.body.classList.add('in-flight');
  $('flight-name').textContent=$('name').value||'Untitled vehicle';$('flight-view').prepend(renderer.domElement);controls.enabled=false;
- try{makeFlightScene();resizeFlight();resetCockpitView();updateFlightPanel();flightNotice('Ready: ignite at full throttle. Steer gradually east once airborne.')}
+ try{makeFlightScene();resizeFlight();resetCockpitView();updateFlightPanel();flightNotice('Ready: press SPACE or Fire stage 1 to start the sequence.')}
  catch(err){console.error(err);leaveFlight();notice('Flight graphics could not start.')}
 }
 function leaveFlight(){
@@ -1309,14 +1459,17 @@ function leaveFlight(){
 }
 function toggleFlight(){
  if(!flight||flight.ended)return;
- if(!flight.ignited){flight.ignited=true;flight.running=true;flight.result='Ignition';flightNotice('Ignition! Keep the rocket upright until it climbs.')}
- else flight.running=!flight.running;
- updateFlightPanel();
+ if(!flight.ignited){stageFlight();return}
+ flight.running=!flight.running;updateFlightPanel();
 }
 function stageFlight(){
  if(!flight)return;
- if(separateFlightStage(flight)){buildFlightVehicle();flightNotice('Stage separated. Upper stage selected; throttle is unchanged.');updateFlightPanel()}
- else flightNotice('No next stage available yet.');
+ if(fireFlightStage(flight)){
+  buildFlightVehicle();flightStagePage=Math.min(flight.stage,flight.maxStage-1);flightActionPage=0;cockpitStageKey='';
+  const event=flight.stageEvents.at(-1);
+  const details=[event.removed.length?'Separation':null,event.activated.length?'Ignition':null,event.armed.length?'Recovery armed':null].filter(Boolean);
+  flightNotice('Stage '+flight.stage+' fired'+(details.length?' · '+details.join(' · '):'')+'.');updateFlightPanel()
+ }else flightNotice('All stages have fired.');
 }
 function chuteFlight(){
  if(!flight)return;
@@ -1338,6 +1491,7 @@ function bindFlightUI(){
  const throttleKey=e=>['Shift','Control'].includes(e.key)?(e.code||e.key):null;
  window.addEventListener('keydown',e=>{
   if(!flight||$('flight').hidden)return;
+  if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)stageFlight();return}
   const key=throttleKey(e);
   if(key){
    if(!throttleKeys.has(key)){throttleKeys.add(key);updateHeldThrottle(flight,.045);updateFlightPanel()}
@@ -1374,7 +1528,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.4 ready';$('build-indicator').textContent='0.2.4';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.5 ready';$('build-indicator').textContent='0.2.5';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
