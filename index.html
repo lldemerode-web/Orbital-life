@@ -113,10 +113,64 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .flight-stage-action{padding:2px 0;border-radius:3px;cursor:default}
 @media(max-width:850px){#editor .vab-stage-note{display:block;font-size:8px;line-height:1.15}.stage-drop-gap{flex-basis:12px;min-height:12px}.stage-grip{width:25px;min-height:28px}.vab-stage-action{min-height:34px}.vab-stage-title .stage-grip{min-height:22px}.vab-stage-title{padding:0 1px 2px}}
 
+
+/* Transparent flight HUD: no opaque control cards or backdrop blur. */
+#flight .cockpit-shade{display:none}
+#flight .flight-head,#flight .flight-head .flight-hud>div,
+#flight .cockpit-subhead #fl-status,#flight .stage-panel,#flight .flight-panel,
+#flight .flight-panel .flight-telemetry>div,#flight .flight-message,
+#flight-controls-home,#full-map-controls,#flight-controls-home .flight-controls,
+#full-map-controls .flight-controls,#flight-controls .control,
+#flight-controls .sas-bar,#flight-controls .nav-speed,
+#flight .stage-row,#flight .stage-row .stage-number,
+#full-map .full-map-header,#full-map .map-flight-readout>div,#full-map .full-map-legend{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ box-shadow:none!important;border-color:transparent!important;
+}
+#flight .flight-head,#flight .stage-panel,#flight .flight-panel,#flight-controls-home,#full-map-controls{border:0!important}
+#flight .stage-row.active{outline:1px solid #9af3c9;outline-offset:-1px}
+#flight .stage-row .stage-number{border:1px solid #c5e6e0!important}
+#flight .stage-row.active .stage-number{border-color:#a3ffcf!important;color:#a3ffcf}
+#flight .stage-row.spent{opacity:.65}
+#flight .flight-hud span,#flight .flight-hud big,#flight .mission-block,
+#flight .flight-head label,#flight .cockpit-subhead,#flight .stage-panel,
+#flight .flight-panel,#flight .flight-message,#flight-controls,
+#full-map .full-map-header,#full-map .map-flight-readout,#full-map .full-map-legend{
+ color:#f7fbff;text-shadow:0 1px 3px #000,0 0 3px #000,0 0 6px #000;
+}
+#flight .instrument-title h2,#flight .flight-telemetry label,#flight .current-stage label,#flight .thrust-readout span,
+#flight .map-legend,#flight-controls .control-title label,#flight-controls small,
+#flight-controls .throttle-ticks,#flight-controls .nav-bottom,#flight-controls #sas-status,
+#flight .stage-description small,#flight .mission-block small,#flight .flight-hud span{
+ color:#e8f5fb!important;
+}
+#flight button,#flight select,#full-map button,#full-map select{
+ background:transparent!important;color:#fff!important;border:1px solid #c4dce0!important;
+ text-shadow:0 1px 3px #000,0 0 4px #000;box-shadow:none!important;
+}
+#flight button:hover,#full-map button:hover,#flight button:focus-visible,#full-map button:focus-visible{
+ border-color:#b6fff0!important;outline:1px solid #b6fff0;outline-offset:1px;
+}
+#flight-controls #fl-sas.active,#flight-controls .sas-options button.active{
+ background:transparent!important;border:2px solid #8affba!important;color:#a9ffcc!important;
+}
+#flight-controls #fl-stage-button:not(:disabled){border-color:#ffd095!important;color:#ffe7bb!important}
+#flight select option,#full-map select option{background:#15232d;color:white;text-shadow:none}
+#flight .fuel-track,#flight-controls .throttle-track{background:transparent!important;border-color:#c4dce0!important}
+#flight .flight-stage-action:hover,#flight .flight-stage-action:focus-visible{
+ background:transparent!important;outline:1px solid #8af0c4;outline-offset:1px;
+}
+#flight #map-home,#flight #orbit-map{background:transparent!important;border-color:transparent!important}
+#full-map #orbit-map{background:#081521}
+#flight .flight-head,#flight .flight-panel,#flight .stage-panel,
+#flight-controls-home,#flight-controls,.flight-message,#full-map-controls{pointer-events:none}
+#flight button,#flight select,#flight input,#full-map button,#full-map select,#full-map input,
+#flight .stage-stack,#flight #stage-stack,#flight-controls #sas-modes{pointer-events:auto}
+
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.6</span><span class="version">V0.2.6 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.7</span><span class="version">V0.2.7 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
@@ -151,7 +205,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.6</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.7</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -190,7 +244,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.6 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.7 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -1481,12 +1535,12 @@ function drawFlightMap(){
  const ratio=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;
  if(cv.width!==Math.round(w*ratio)||cv.height!==Math.round(h*ratio)){cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio)}
  const c=cv.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);
- c.fillStyle='#081521';c.fillRect(0,0,w,h);if(!flight)return;
+ c.clearRect(0,0,w,h);if(mapExpanded){c.fillStyle='#081521';c.fillRect(0,0,w,h)}if(!flight)return;
  const s=flightState(flight),orb=orbitElements(flight),R=PLANET.radius,range=Math.max(R*1.42,s.r*1.15,Number.isFinite(orb.apo)?Math.min(R*5,R+Math.max(0,orb.apo))*1.13:R*1.42);
  const scale=Math.max(1,Math.min(w,h)/2-17)/range*(mapExpanded?mapZoom:1),cx=w/2+(mapExpanded?mapPan.x:0),cy=h/2+(mapExpanded?mapPan.y:0);
  // The planet is drawn with launch position at the top of the map.
  const toScreen=(x,y)=>[cx+y*scale,cy-x*scale];
- c.strokeStyle='#183143';c.lineWidth=1;for(let x=cx%24;x<w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=cy%24;y<h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+ if(mapExpanded){ c.strokeStyle='#183143';c.lineWidth=1;for(let x=cx%24;x<w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=cy%24;y<h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}}
  c.fillStyle='#163746';c.strokeStyle='#42a0bb';c.beginPath();c.arc(cx,cy,(R+PLANET.atmosphere)*scale,0,Math.PI*2);c.fill();c.stroke();
  const g=c.createRadialGradient(cx-R*scale*.32,cy-R*scale*.4,0,cx,cy,R*scale);g.addColorStop(0,'#579ac3');g.addColorStop(.7,'#2d6484');g.addColorStop(1,'#153648');
  c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*scale,0,Math.PI*2);c.fill();
@@ -1644,7 +1698,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.6 ready';$('build-indicator').textContent='0.2.6';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.7 ready';$('build-indicator').textContent='0.2.7';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
