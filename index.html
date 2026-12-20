@@ -185,10 +185,12 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 @media(max-width:650px){#map-maneuver{width:min(230px,58vw);top:153px;left:6px;padding:6px;max-height:calc(100dvh - 187px)}.maneuver-data{gap:3px}.maneuver-data strong{font-size:10px}#map-maneuver button,#map-maneuver select{padding:4px;font-size:9px;min-height:25px}.maneuver-axis input{font-size:10px}.maneuver-data span{font-size:8px}}
 @media(max-height:490px){#map-maneuver{top:110px;max-height:calc(100dvh - 140px)}}
 
+
+.transfer-summary{border-bottom:1px solid #97b3c23a;padding-bottom:7px;margin:3px 0 7px}.transfer-summary small{font-size:10px;color:#bdcfdf}.transfer-summary p{color:#aabfce!important;margin:4px 0!important}.transfer-summary p.has-encounter{color:#ffc679!important;font-weight:700}.transfer-summary button,.warp-node-button{width:100%;margin-top:3px}.warp-node-button{border-color:#a4b6dd!important;color:#e4edff!important}#map-system[aria-pressed="true"]{color:#b8e0fb;border-color:#8ec9ec}.nav-speed #nav-reference{font-size:9px;white-space:nowrap}#map-maneuver{max-height:calc(100dvh - 180px)}@media(max-width:580px){#map-maneuver{max-height:calc(100dvh - 190px)}.transfer-summary small{font-size:9px}}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.11</span><span class="version">V0.2.11 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.12</span><span class="version">V0.2.12 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
@@ -223,7 +225,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.11</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.12</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -247,17 +249,18 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 
 <section id="full-map" hidden aria-label="Full screen orbital map">
  <div class="full-map-header">
-  <div><strong>ASTERRA / ORBITAL MAP</strong><small id="map-time">T+00:00</small></div>
+  <div><strong id="map-body-name">ASTERRA / ORBITAL MAP</strong><small id="map-time">T+00:00</small></div>
   <div class="map-top-actions"><button id="map-controls-toggle" aria-pressed="true">Hide controls</button><label>Warp <select id="map-warp" aria-label="Time warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="map-close">Return to flight (M)</button></div>
  </div>
  <div id="full-map-canvas"></div>
  <div class="map-flight-readout">
   <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong></div><div><span>STAGE FUEL</span><strong id="map-fuel">0 kg</strong></div>
  </div>
- <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button></div>
+ <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-system" aria-pressed="false" title="Toggle system map">System</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button></div>
  <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span></div>
  <aside id="map-maneuver" aria-label="Maneuver planner">
  <div class="maneuver-head"><h2>Maneuver node</h2><button id="maneuver-clear" disabled>Clear</button></div>
+ <div class="transfer-summary"><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><button id="moon-transfer" title="Create an editable transfer node from a near-circular orbit">Plan Selene transfer</button></div>
  <p id="maneuver-hint">Click the dashed blue orbit to place a node. Drag to pan.</p>
  <div id="maneuver-details" hidden>
   <div class="maneuver-step"><label for="maneuver-step">Adjustment</label><select id="maneuver-step"><option value="1">1 m/s</option><option value="10" selected>10 m/s</option><option value="50">50 m/s</option><option value="100">100 m/s</option></select></div>
@@ -266,7 +269,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <label class="maneuver-label" for="maneuver-radial">Radial</label>
   <div class="maneuver-axis"><button data-dv-axis="radial" data-dv-sign="-1" title="Radial inward">− In</button><input id="maneuver-radial" type="number" min="-20000" max="20000" step="1" value="0" aria-label="Radial delta-v, meters per second"><button data-dv-axis="radial" data-dv-sign="1" title="Radial outward">+ Out</button></div>
   <div class="maneuver-data"><div><span>Δv</span><strong id="maneuver-dv">0 m/s</strong></div><div><span>Node time</span><strong id="maneuver-eta">—</strong></div><div><span>Full-throttle burn</span><strong id="maneuver-burn">—</strong></div><div><span>Start burn</span><strong id="maneuver-start">—</strong></div><div><span>Predicted apo</span><strong id="maneuver-apo">—</strong></div><div><span>Predicted peri</span><strong id="maneuver-peri">—</strong></div></div>
-  <div class="maneuver-actions"><button id="maneuver-sas" disabled>Point to maneuver</button><button id="maneuver-reset">Zero Δv</button></div>
+  <div class="maneuver-actions"><button id="maneuver-sas" disabled>Point to maneuver</button><button id="maneuver-reset">Zero Δv</button></div><button id="warp-node" class="warp-node-button" disabled>Warp to burn</button>
  </div>
  <p id="maneuver-note" role="status"></p>
 </aside><div id="full-map-controls"></div>
@@ -275,7 +278,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.11 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.12 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -1118,7 +1121,209 @@ function bindUI(){
 // --------------------- Flight dynamics / Asterra ---------------------
 // Inertial, planar flight about a fictional spherical world. Units are SI.
 const PLANET={name:'Asterra',radius:600000,g:G,atmosphere:65000,scaleHeight:7000,rho0:1.225};
-PLANET.mu=PLANET.g*PLANET.radius**2;
+PLANET.mu=PLANET.g*PLANET.radius**2;PLANET.id="planet";
+// Circular ephemeris and patched-conic gravity. Local position and velocity
+// always belong to the current reference body; frame changes preserve inertial state.
+const MOON={id:'moon',name:'Selene',radius:100000,g:1.6,atmosphere:0,scaleHeight:1,rho0:0,orbitRadius:5400000,phase:1.15};
+MOON.mu=MOON.g*MOON.radius**2;
+MOON.rate=Math.sqrt(PLANET.mu/MOON.orbitRadius**3);
+MOON.soi=MOON.orbitRadius*(MOON.mu/PLANET.mu)**.4;
+const bodyOf=f=>f?.body==='moon'?MOON:PLANET;
+function moonAt(t){
+ const a=MOON.phase+MOON.rate*t,r=MOON.orbitRadius;
+ return {x:r*Math.cos(a),y:r*Math.sin(a),vx:-r*MOON.rate*Math.sin(a),vy:r*MOON.rate*Math.cos(a),angle:a};
+}
+function convertReference(f,target,t=f.t){
+ const m=moonAt(t),sign=target==='moon'?-1:1;
+ return {x:f.x+sign*m.x,y:f.y+sign*m.y,vx:f.vx+sign*m.vx,vy:f.vy+sign*m.vy,body:target,t};
+}
+function transitionReference(f){
+ const isMoon=f.body==='moon',m=moonAt(f.t);
+ const d=isMoon?Math.hypot(f.x,f.y):Math.hypot(f.x-m.x,f.y-m.y);
+ if((!isMoon&&d>=MOON.soi)||(isMoon&&d<=MOON.soi*1.002))return false;
+ const target=isMoon?'planet':'moon',heading=Math.atan2(f.y,f.x)+f.pitch*deg;
+ Object.assign(f,convertReference(f,target));
+ f.pitch=wrapPitch((heading-Math.atan2(f.y,f.x))/deg);
+ f.maneuver=null;f.warpTarget=null;f.warp=1;f.path=[{x:f.x,y:f.y}];f.nextTrail=f.t;
+ if(f.sasMode==='maneuver'){f.sasMode='hold';f.sasHeading=heading}
+ encounterCache={key:'',at:0,result:null};
+ f.referenceEvent='Entered '+bodyOf(f).name+' sphere of influence';
+ f.referenceEventUntil=f.t+15;f.result=f.referenceEvent;
+ f.peakAltitude=flightState(f).altitude;f.airborne=true;
+ return true;
+}
+// Exact two-body coast, using Kepler's equation in all three conic regimes.
+// Returned states are in the same reference frame and do not consume fuel.
+function makeCoastPredictor(state){
+ const o=orbitElements(state),mu=o.mu,h=state.x*state.vy-state.y*state.vx,direction=Math.sign(h);
+ if(o.p<1||!direction||!Number.isFinite(o.p))return null;
+ const initial=conicFlightTime(o,direction,Math.atan2(state.y,state.x));
+ if(!initial)return null;
+ const e=o.eccentricity,p=o.p;
+ return dt=>{
+  const t=initial.time+dt;let nu;
+  if(e<1-1e-7){
+   const a=p/(1-e*e),n=Math.sqrt(mu/a**3),M=signedAngle(n*t);
+   let lo=-Math.PI,hi=Math.PI;
+   for(let i=0;i<43;i++){const mid=(lo+hi)/2;if(mid-e*Math.sin(mid)<M)lo=mid;else hi=mid}
+   const E=(lo+hi)/2;nu=Math.atan2(Math.sqrt(1-e*e)*Math.sin(E),Math.cos(E)-e);
+  }else if(e>1+1e-7){
+   const a=p/(e*e-1),n=Math.sqrt(mu/a**3),M=n*t;
+   let H=Math.asinh(M/e);
+   for(let i=0;i<30;i++){const d=(e*Math.sinh(H)-H-M)/(e*Math.cosh(H)-1);H-=d;if(Math.abs(d)<1e-11)break}
+   nu=2*Math.atan2(Math.sqrt(e+1)*Math.tanh(H/2),Math.sqrt(e-1));
+  }else{
+   const B=t/(.5*Math.sqrt(p**3/mu));nu=2*Math.atan(2*Math.sinh(Math.asinh(1.5*B)/3));
+  }
+  const q=stateOnConic(o,direction,o.angle+direction*nu);
+  return q?{...q,body:state.body||'planet',t:(state.t||0)+dt}:null;
+ };
+}
+function afterNodeState(node){
+ const v=maneuverVector(node);
+ return v?{x:node.x,y:node.y,vx:node.vx+v.dx,vy:node.vy+v.dy,body:node.body,t:node.time}:null;
+}
+function firstImpactTime(state,o){
+ const R=bodyOf(state).radius;
+ if(o.peri>=0||o.eccentricity<1e-9)return Infinity;
+ const c=(o.p/R-1)/o.eccentricity;
+ if(c<-1||c>1)return Infinity;
+ const direction=Math.sign(state.x*state.vy-state.y*state.vx);
+ const dt=timeToConicAngle(o,direction,Math.atan2(state.y,state.x),o.angle-direction*Math.acos(c));
+ return dt===null?Infinity:dt;
+}
+function firstReferenceEncounter(start){
+ if(!start)return null;
+ const o=orbitElements(start),predict=makeCoastPredictor(start);
+ if(!predict)return null;
+ const time=start.t||0,impact=firstImpactTime(start,o);
+ if(start.body==='moon'){
+  if(Number.isFinite(o.apo)&&o.apo+MOON.radius<MOON.soi*1.002)return null;
+  const c=(o.p/(MOON.soi*1.002)-1)/o.eccentricity;
+  if(!Number.isFinite(c)||Math.abs(c)>1)return null;
+  const dir=Math.sign(start.x*start.vy-start.y*start.vx),angle=o.angle+dir*Math.acos(c);
+  const dt=timeToConicAngle(o,dir,Math.atan2(start.y,start.x),angle);
+  if(dt===null||dt>=impact)return null;
+  const from=predict(dt),next=from&&convertReference(from,'planet',time+dt);
+  return next?{kind:'exit',time:time+dt,from,next,orbit:orbitElements(next)}:null;
+ }
+ if(Number.isFinite(o.apo)&&o.apo+PLANET.radius<MOON.orbitRadius-MOON.soi)return null;
+ const horizon=Math.min(2*TAU/MOON.rate,impact);
+ function distance(dt){
+  const q=predict(dt);if(!q)return Infinity;
+  const m=moonAt(time+dt);return Math.hypot(q.x-m.x,q.y-m.y)-MOON.soi;
+ }
+ let prev=0,d=distance(0);
+ if(d<=0){const from=predict(0),next=convertReference(from,'moon',time);return {kind:'entry',time,from,next,orbit:orbitElements(next)}}
+ for(let dt=0;dt<horizon;){
+  // The orbital separation sets a conservative sampling interval near encounters.
+  const q=predict(dt);if(!q)break;
+  const m=moonAt(time+dt),relative=Math.hypot(q.vx-m.vx,q.vy-m.vy);
+  const stride=clamp((d+MOON.soi*.18)/Math.max(relative,100)*.35,3,90);
+  const nextTime=Math.min(horizon,dt+stride);if(nextTime<=dt)break;
+  prev=dt;dt=nextTime;d=distance(dt);
+  if(d<=0){
+   let lo=prev,hi=dt;
+   for(let j=0;j<27;j++){const mid=(lo+hi)/2;if(distance(mid)>0)lo=mid;else hi=mid}
+   const from=predict(hi),next=convertReference(from,'moon',time+hi);
+   return {kind:'entry',time:time+hi,from,next,orbit:orbitElements(next)};
+  }
+ }
+ return null;
+}
+let encounterCache={key:'',at:0,result:null};
+function encounterFor(f){
+ const n=f.maneuver,planned=n&&n.body===(f.body||'planet')&&maneuverVector(n)?.dv>1e-6&&n.time>=f.t;
+ const key=planned?[n.time,n.x,n.y,n.prograde,n.radial,n.body].join(':'):'live:'+f.body;
+ const now=Date.now();
+ if(key===encounterCache.key&&(planned||now-encounterCache.at<1100))return encounterCache.result;
+ const state=planned?afterNodeState(n):f;
+ const result=f.airborne&&!f.ended?firstReferenceEncounter(state):null;
+ encounterCache={key,at:now,result};return result;
+}
+function planLunarTransfer(f){
+ if(!f||f.body==='moon'||!f.airborne||f.ended)return null;
+ const s=flightState(f),o=orbitElements(f),r=s.r;
+ if(!o.stable||o.eccentricity>.08||r>=MOON.orbitRadius-MOON.soi)return null;
+ const dir=Math.sign(f.x*f.vy-f.y*f.vx),predict=makeCoastPredictor(f);
+ if(!predict||!dir)return null;
+ const n=Math.sqrt(PLANET.mu/r**3),synodic=TAU/Math.abs(n-dir*MOON.rate);
+ // Aim inside the lunar orbit by a flyby impact parameter rather than
+ // targeting the centre of the moon. The encounter remains manually editable.
+ const vArrival=Math.sqrt(PLANET.mu*(2/MOON.orbitRadius-2/(r+MOON.orbitRadius)));
+ const relative=Math.max(100,Math.abs(dir*vArrival-MOON.rate*MOON.orbitRadius));
+ const rp=MOON.radius+50000,impactParameter=rp*Math.sqrt(1+2*MOON.mu/(rp*relative**2));
+ const target=MOON.orbitRadius-clamp(impactParameter,MOON.radius*1.3,MOON.soi*.65);
+ function solution(t){
+  const q=predict(t);if(!q)return null;
+  const transferA=(q.r+target)/2,T=Math.PI*Math.sqrt(transferA**3/PLANET.mu);
+  const theta=Math.atan2(q.y,q.x),error=signedAngle(dir*(moonAt(f.t+t+T).angle-theta)-Math.PI);
+  return {q,theta,transferA,error,t}
+ }
+ let before=solution(45);if(!before)return null;
+ const increment=Math.max(1,Math.min(15,synodic/180));
+ for(let t=45+increment;t<45+synodic*2;t+=increment){
+  const next=solution(t);if(!next)return null;
+  if(before.error>=0&&next.error<=0&&before.error-next.error<Math.PI){
+   let lo=before.t,hi=t;
+   for(let i=0;i<35;i++){const mid=(lo+hi)/2;if(solution(mid).error>0)lo=mid;else hi=mid}
+   const {q,theta,transferA}=solution((lo+hi)/2),local=flightState(q);
+   const speed=dir*Math.sqrt(PLANET.mu*(2/q.r-1/transferA));
+   const prograde=(speed-local.horizontal)*local.speed/local.horizontal;
+   const radial=-local.vertical-prograde*local.vertical/local.speed;
+   return {...q,time:q.t,theta,prograde,radial}
+  }
+  before=next;
+ }
+ return null;
+}
+// Warp-to-node stops before burn start; normal engine and drag integration is retained.
+function startNodeWarp(f){
+ const node=f?.maneuver,v=maneuverVector(node);
+ if(!node||!v||f.ended||!f.airborne||flightState(f).altitude<bodyOf(f).atmosphere+100)return 'Create a future node while coasting in space.';
+ if(f.throttle>0&&fuelCompartments(f).some(g=>remainingFuel(f,g.parts)>.001))return 'Set throttle to zero before warping.';
+ const burn=maneuverBurnEstimate(f,v.dv);
+ if(!burn.enough)return 'Not enough active-engine fuel for the planned burn.';
+ const target=node.time-burn.seconds/2-10;
+ if(target<=f.t)return 'Burn is too close to warp to.';
+ f.warpTarget=target;f.warp=10000;f.running=true;return null;
+}
+function cancelNodeWarp(f){if(f){f.warpTarget=null;f.warp=1}}
+function coastStepLimit(f,remaining){
+ if(f.warp<25||!f.airborne||f.chute||f.ended)return .04;
+ if(f.throttle>0&&fuelCompartments(f).some(g=>remainingFuel(f,g.parts)>.001))return .04;
+ const s=flightState(f),b=bodyOf(f),clearance=s.altitude-b.atmosphere;
+ if(clearance<150||s.speed<.01)return .04;
+ const m=moonAt(f.t),moonDistance=f.body==='moon'?s.r:Math.hypot(f.x-m.x,f.y-m.y);
+ const boundary=Math.abs(moonDistance-(f.body==='moon'?MOON.soi*1.002:MOON.soi));
+ const relative=f.body==='moon'?s.speed:Math.hypot(f.vx-m.vx,f.vy-m.vy);
+ return Math.min(remaining,30,Math.max(.04,clearance/Math.max(s.speed,50)*.35),Math.max(.04,boundary/Math.max(relative,50)*.4));
+}
+function coastFlight(f,dt){
+ const predict=makeCoastPredictor(f),q=predict&&predict(dt);
+ if(!q||q.r<bodyOf(f).radius+bodyOf(f).atmosphere+20)return false;
+ Object.assign(f,{x:q.x,y:q.y,vx:q.vx,vy:q.vy,t:q.t,lastThrust:0,gLoad:0,dynamicPressure:0,acceleration:bodyOf(f).mu/(q.r*q.r)});
+ applySAS(f,dt);
+ if(transitionReference(f))return true;
+ const s=flightState(f);f.peakAltitude=Math.max(f.peakAltitude,s.altitude);
+ if(f.t>=f.nextTrail){f.path.push({x:f.x,y:f.y});if(f.path.length>1800)f.path.shift();f.nextTrail=f.t+Math.max(.5,f.warp*.25)}
+ f.result=orbitElements(f).stable?'Stable '+bodyOf(f).name+' orbit':'Coasting in space';return true;
+}
+function advanceFlightFrame(f,seconds){
+ let remaining=seconds,iterations=0;
+ while(remaining>1e-8&&f.running&&!f.ended&&iterations++<36000){
+  if(f.warpTarget!=null&&f.t>=f.warpTarget-1e-7){cancelNodeWarp(f);f.result='Ready for maneuver burn';break}
+  if(f.warpTarget!=null&&flightState(f).altitude<bodyOf(f).atmosphere+100){cancelNodeWarp(f);f.result='Warp stopped near surface or atmosphere';break}
+  let step=Math.min(remaining,coastStepLimit(f,remaining));
+  if(f.warpTarget!=null)step=Math.min(step,f.warpTarget-f.t);
+  const oldWarp=f.warp,oldBody=f.body;
+  if(step<=.04||!coastFlight(f,step)){step=Math.min(.04,step);simulateFlight(f,step)}
+  remaining-=step;
+  if(f.warpTarget!=null&&f.t>=f.warpTarget-1e-7){cancelNodeWarp(f);f.result='Ready for maneuver burn';break}
+  if(f.body!==oldBody||f.warp<oldWarp)break;
+ }
+}
+
 let flight=null,flightScene=null,flightCamera=null,flightCraft=null,flightFlames=[],flightChute=null,flightFloor=null,flightLast=0,flightUiAt=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),deg=Math.PI/180;
 const SAS_MODES={hold:'Stability hold',prograde:'Prograde',retrograde:'Retrograde',radialOut:'Radial out',radialIn:'Radial in',maneuver:'Maneuver'};
@@ -1157,6 +1362,7 @@ function updateHeldThrottle(f,realDt,keys=throttleKeys){
  if(!f||f.ended)return;
  f.throttle=clamp(f.throttle+throttleDirection(keys)*.40*realDt,0,1);
 }
+let mapSystem=false;
 let mapExpanded=false,mapZoom=1,mapPan={x:0,y:0},mapDrag=null;
 function resetMapTransform(){mapZoom=1;mapPan={x:0,y:0};mapDrag=null}
 function zoomMap(mult,point=null){
@@ -1206,7 +1412,7 @@ function bindExpandedMap(){
   $('map-controls-toggle').textContent=dock.hidden?'Show controls':'Hide controls';
   $('map-controls-toggle').setAttribute('aria-pressed',String(!dock.hidden));
  };
- $('map-warp').onchange=e=>{if(flight){flight.warp=Number(e.target.value);updateFlightPanel()}};
+ $('map-warp').onchange=e=>{if(flight){flight.warpTarget=null;flight.warp=Number(e.target.value);updateFlightPanel()}};
  const cv=$('orbit-map');
  cv.addEventListener('wheel',e=>{
   if(!mapExpanded)return;e.preventDefault();
@@ -1236,7 +1442,7 @@ function createFlight(assembly){
  return {parts,ps,stageOf:stages.byId,stage:0,maxStage:events.length,events,detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),
   fuel:Object.fromEntries(parts.map(n=>[n.uid,shape(n).fuel||0])),x:PLANET.radius+.1,y:0,vx:0,vy:0,t:0,throttle:1,pitch:0,
   running:false,ignited:false,airborne:false,ended:false,result:'Ready on the launch pad',warp:1,chute:false,sasEnabled:false,sasMode:'hold',sasHeading:0,
-  path:[{x:PLANET.radius+.1,y:0}],nextTrail:0,lastThrust:0,dynamicPressure:0,acceleration:0,gLoad:PLANET.g/G,peakAltitude:0,stageEvents:[],maneuver:null};
+  path:[{x:PLANET.radius+.1,y:0}],nextTrail:0,lastThrust:0,dynamicPressure:0,acceleration:0,gLoad:PLANET.g/G,peakAltitude:0,stageEvents:[],maneuver:null,body:"planet",warpTarget:null,referenceEvent:"",referenceEventUntil:0,lunarLanded:false};
 }
 function activeParts(f){return f.parts.filter(n=>!f.detached.has(n.uid))}
 function fuelCompartments(f,engineIds=f.engines){
@@ -1253,7 +1459,7 @@ function stageParts(f){
  return fuelCompartments(f,ids).flatMap(g=>g.parts);
 }
 function canOpenChute(f,s=flightState(f)){
- return !f.ended&&f.airborne&&s.altitude<=8000&&s.speed<=250&&s.vertical<0;
+ return f.body!=="moon"&&!f.ended&&f.airborne&&s.altitude<=8000&&s.speed<=250&&s.vertical<0;
 }
 function updateArmedChutes(f){
  if(!canOpenChute(f))return false;
@@ -1297,16 +1503,16 @@ function flightMass(f){return activeParts(f).reduce((sum,n)=>sum+shape(n).dry+(f
 function flightState(f){
  const r=Math.hypot(f.x,f.y),ux=f.x/r,uy=f.y/r,ex=-uy,ey=ux;
  const speed=Math.hypot(f.vx,f.vy),vertical=f.vx*ux+f.vy*uy,horizontal=f.vx*ex+f.vy*ey;
- return {r,altitude:Math.max(0,r-PLANET.radius),ux,uy,ex,ey,speed,vertical,horizontal};
+ return {r,altitude:Math.max(0,r-bodyOf(f).radius),ux,uy,ex,ey,speed,vertical,horizontal};
 }
 function orbitElements(f){
- const s=flightState(f),mu=PLANET.mu,v2=s.speed*s.speed,rv=f.x*f.vx+f.y*f.vy;
+ const s=flightState(f),body=bodyOf(f),mu=body.mu,v2=s.speed*s.speed,rv=f.x*f.vx+f.y*f.vy;
  const energy=v2/2-mu/s.r,h=f.x*f.vy-f.y*f.vx;
  const ex=((v2-mu/s.r)*f.x-rv*f.vx)/mu,ey=((v2-mu/s.r)*f.y-rv*f.vy)/mu;
  const eccentricity=Math.hypot(ex,ey),p=h*h/mu;
- const peri=p/(1+eccentricity)-PLANET.radius;
- const apo=energy<0?-mu/energy-(peri+PLANET.radius)-PLANET.radius:Infinity;
- return {peri,apo,eccentricity,p,angle:Math.atan2(ey,ex),stable:energy<0&&peri>=PLANET.atmosphere};
+ const peri=p/(1+eccentricity)-body.radius;
+ const apo=energy<0?-mu/energy-(peri+body.radius)-body.radius:Infinity;
+ return {peri,apo,eccentricity,p,angle:Math.atan2(ey,ex),mu,body:body.id,stable:energy<0&&peri>=Math.max(body.atmosphere,1)};
 }
 // Maneuver planning is a separate two-body prediction. It never modifies the
 // live flight position, velocity, gravity, drag, propellant or integration.
@@ -1317,17 +1523,17 @@ function conicFlightTime(o,direction,theta){
  const e=o.eccentricity,p=o.p,nu=signedAngle(direction*(theta-o.angle)),den=1+e*Math.cos(nu);
  if(!(p>0)||den<=0)return null;
  if(e<1-1e-7){
-  const a=p/(1-e*e),n=Math.sqrt(PLANET.mu/(a*a*a));
+  const a=p/(1-e*e),n=Math.sqrt(o.mu/(a*a*a));
   const E=Math.atan2(Math.sqrt(1-e*e)*Math.sin(nu),e+Math.cos(nu));
   return {time:(E-e*Math.sin(E))/n,period:TAU/n};
  }
  if(e>1+1e-7){
-  const a=p/(e*e-1),n=Math.sqrt(PLANET.mu/(a*a*a));
+  const a=p/(e*e-1),n=Math.sqrt(o.mu/(a*a*a));
   const H=Math.asinh(Math.sqrt(e*e-1)*Math.sin(nu)/den);
   return {time:(e*Math.sinh(H)-H)/n,period:null};
  }
  const d=Math.tan(nu/2);
- return {time:.5*Math.sqrt(p*p*p/PLANET.mu)*(d+d*d*d/3),period:null};
+ return {time:.5*Math.sqrt(p*p*p/o.mu)*(d+d*d*d/3),period:null};
 }
 function timeToConicAngle(o,direction,from,to){
  const a=conicFlightTime(o,direction,from),b=conicFlightTime(o,direction,to);
@@ -1339,27 +1545,27 @@ function timeToConicAngle(o,direction,from,to){
 function stateOnConic(o,direction,theta){
  const nu=signedAngle(direction*(theta-o.angle)),den=1+o.eccentricity*Math.cos(nu);
  if(!(o.p>0)||den<=0)return null;
- const r=o.p/den,ux=Math.cos(theta),uy=Math.sin(theta),speedScale=Math.sqrt(PLANET.mu/o.p);
+ const r=o.p/den,ux=Math.cos(theta),uy=Math.sin(theta),speedScale=Math.sqrt(o.mu/o.p);
  const vr=speedScale*o.eccentricity*Math.sin(nu),vt=direction*speedScale*den;
  return {x:r*ux,y:r*uy,vx:vr*ux-vt*uy,vy:vr*uy+vt*ux,r};
 }
 function predictNodeAtAngle(f,theta){
  if(!f||!f.airborne||f.ended)return null;
- const o=orbitElements(f),h=f.x*f.vy-f.y*f.vx;
+ const o=orbitElements(f),R=bodyOf(f).radius,h=f.x*f.vy-f.y*f.vx;
  if(!Number.isFinite(o.p)||o.p<1||Math.abs(h)<1)return null;
  const direction=Math.sign(h),from=Math.atan2(f.y,f.x),state=stateOnConic(o,direction,theta);
- if(!state||state.r<PLANET.radius)return null;
+ if(!state||state.r<R)return null;
  const eta=timeToConicAngle(o,direction,from,theta);
  if(eta===null)return null;
  // A suborbital ellipse is not a valid future path beyond its first impact.
  if(o.peri<0&&o.eccentricity>1e-9){
-  const crossing=(o.p/PLANET.radius-1)/o.eccentricity;
+  const crossing=(o.p/R-1)/o.eccentricity;
   if(crossing>=-1&&crossing<=1){
    const impact=o.angle-direction*Math.acos(crossing),impactIn=timeToConicAngle(o,direction,from,impact);
    if(impactIn!==null&&impactIn>1e-5&&eta>impactIn+.2)return null;
   }
  }
- return {...state,theta,time:f.t+eta,prograde:0,radial:0};
+ return {...state,body:f.body||"planet",theta,time:f.t+eta,prograde:0,radial:0};
 }
 function maneuverVector(node){
  if(!node)return null;
@@ -1370,7 +1576,7 @@ function maneuverVector(node){
 }
 function predictedManeuverOrbit(node){
  const v=maneuverVector(node);if(!v)return null;
- return orbitElements({x:node.x,y:node.y,vx:node.vx+v.dx,vy:node.vy+v.dy});
+ return orbitElements({x:node.x,y:node.y,vx:node.vx+v.dx,vy:node.vy+v.dy,body:node.body});
 }
 function maneuverPitch(f){
  const v=maneuverVector(f.maneuver);
@@ -1397,16 +1603,20 @@ function maneuverBurnEstimate(f,dv){
  return {seconds:total,enough:false};
 }
 function mapGeometry(f,w,h){
- const s=flightState(f),orb=orbitElements(f),R=PLANET.radius;
+ const body=bodyOf(f),s=flightState(f),orb=orbitElements(f),R=body.radius,system=mapExpanded&&mapSystem,m=moonAt(f.t);
  let range=Math.max(R*1.42,s.r*1.15,Number.isFinite(orb.apo)?Math.min(R*5,R+Math.max(0,orb.apo))*1.13:R*1.42);
  if(mapExpanded&&f.maneuver){
   const after=predictedManeuverOrbit(f.maneuver);
   range=Math.max(range,f.maneuver.r*1.12);
-  if(after&&Number.isFinite(after.apo))range=Math.max(range,Math.min(R*12,R+Math.max(0,after.apo))*1.13);
+  if(after&&Number.isFinite(after.apo))range=Math.max(range,Math.min(R*20,R+Math.max(0,after.apo))*1.13);
  }
+ if(system)range=Math.max(MOON.orbitRadius*1.23,range,f.body==='moon'?MOON.orbitRadius+s.r:0);
  const scale=Math.max(1,Math.min(w,h)/2-17)/range*(mapExpanded?mapZoom:1),
  cx=w/2+(mapExpanded?mapPan.x:0),cy=h/2+(mapExpanded?mapPan.y:0);
- return {orb,range,scale,cx,cy,toScreen:(x,y)=>[cx+y*scale,cy-x*scale]};
+ const origin=system&&f.body==='moon'?m:{x:0,y:0};
+ const globalScreen=(x,y)=>[cx+y*scale,cy-x*scale];
+ const toScreen=(x,y)=>globalScreen(x+origin.x,y+origin.y);
+ return {orb,body,range,scale,cx,cy,toScreen,globalScreen,system,moon:m};
 }
 function closestOrbitPoint(f,w,h,x,y){
  const g=mapGeometry(f,w,h),o=g.orb;
@@ -1414,7 +1624,7 @@ function closestOrbitPoint(f,w,h,x,y){
  let best=null;
  function check(theta){
   const den=1+o.eccentricity*Math.cos(theta-o.angle);if(den<=0)return;
-  const r=o.p/den;if(r<PLANET.radius||r>g.range*1.6)return;
+  const r=o.p/den;if(r<g.body.radius||r>g.range*1.6)return;
   const [sx,sy]=g.toScreen(r*Math.cos(theta),r*Math.sin(theta)),d=Math.hypot(sx-x,sy-y);
   if(!best||d<best.distance)best={theta,distance:d};
  }
@@ -1433,6 +1643,7 @@ function placeManeuverAtPointer(clientX,clientY){
  if(!node){setManeuverFeedback('That point is not on a reachable future coast trajectory.');return}
  // Moving an existing node keeps the chosen burn components.
  if(flight.maneuver){node.prograde=flight.maneuver.prograde;node.radial=flight.maneuver.radial}
+ if(flight.warpTarget!=null)cancelNodeWarp(flight);
  flight.maneuver=node;maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');
  syncManeuverInputs();updateFlightPanel();
 }
@@ -1442,11 +1653,12 @@ function formatManeuverTime(t){
 }
 function syncManeuverInputs(){
  const n=flight?.maneuver;if(!n)return;
- $('maneuver-prograde').value=String(n.prograde);$('maneuver-radial').value=String(n.radial);
+ $('maneuver-prograde').value=String(Math.round(n.prograde*10)/10);$('maneuver-radial').value=String(Math.round(n.radial*10)/10);
 }
 function updateManeuverPanel(){
  if(!flight)return;
  const n=flight.maneuver,v=maneuverVector(n);
+ updateTransferPanel();
  $('maneuver-details').hidden=!n;
  $('maneuver-clear').disabled=!n;
  $('maneuver-hint').hidden=!!n;
@@ -1463,27 +1675,31 @@ function updateManeuverPanel(){
  $('maneuver-summary').textContent='Maneuver '+formatManeuverTime(eta)+' · '+dv.toFixed(0)+' m/s';
  let note='Vacuum prediction. Burn manually at the planned time.';
  if(eta<0)note='Node time passed. Reposition or clear the node after burning.';
- else if(n.r<PLANET.radius+PLANET.atmosphere)note='Node is in atmosphere; drag makes this ideal prediction less accurate.';
+ else if(n.r<bodyOf(n).radius+bodyOf(n).atmosphere)note='Node is in atmosphere; drag makes this ideal prediction less accurate.';
  else if(flight.lastThrust>1)note='Trajectory changes during thrust. Reposition the node if needed.';
  $('maneuver-note').textContent=Date.now()<maneuverFeedbackUntil?maneuverFeedback:note;
 }
 function changeManeuverComponent(axis,delta){
  if(!flight?.maneuver)return;
+ if(flight.warpTarget!=null)cancelNodeWarp(flight);
  const n=flight.maneuver;n[axis]=clamp(Number(n[axis])+delta,-20000,20000);
  syncManeuverInputs();updateFlightPanel();
 }
 function clearManeuver(){
  if(!flight)return;
- flight.maneuver=null;maneuverFeedbackUntil=0;if(flight.sasMode==='maneuver'){if(flight.sasEnabled)setSASMode(flight,'hold');else flight.sasMode='hold'}
+ if(flight.warpTarget!=null)cancelNodeWarp(flight);flight.maneuver=null;maneuverFeedbackUntil=0;if(flight.sasMode==='maneuver'){if(flight.sasEnabled)setSASMode(flight,'hold');else flight.sasMode='hold'}
  updateFlightPanel();
 }
 function bindManeuverUI(){
  $('map-plan-toggle').onclick=()=>{const p=$('map-maneuver');p.hidden=!p.hidden;$('map-plan-toggle').setAttribute('aria-expanded',String(!p.hidden))};
  $('maneuver-clear').onclick=clearManeuver;
- $('maneuver-reset').onclick=()=>{if(flight?.maneuver){flight.maneuver.prograde=flight.maneuver.radial=0;syncManeuverInputs();updateFlightPanel()}};
+ $('moon-transfer').onclick=()=>{if(!flight)return;const node=planLunarTransfer(flight);if(!node){setManeuverFeedback('First reach a near-circular Asterra orbit above the atmosphere.');return}if(flight.warpTarget!=null)cancelNodeWarp(flight);flight.maneuver=node;maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=true;resetMapTransform();updateFlightPanel()};
+ $('warp-node').onclick=()=>{if(!flight)return;if(flight.warpTarget!=null){cancelNodeWarp(flight);updateFlightPanel();return}const error=startNodeWarp(flight);if(error)setManeuverFeedback(error);updateFlightPanel()};
+ $('map-system').onclick=()=>{mapSystem=!mapSystem;resetMapTransform();updateFlightPanel()};
+ $('maneuver-reset').onclick=()=>{if(flight?.maneuver){if(flight.warpTarget!=null)cancelNodeWarp(flight);flight.maneuver.prograde=flight.maneuver.radial=0;syncManeuverInputs();updateFlightPanel()}};
  $('maneuver-sas').onclick=()=>{if(flight&&maneuverPitch(flight)!==null){setSASMode(flight,'maneuver');updateFlightPanel()}};
  for(const axis of ['prograde','radial']){
-  $('maneuver-'+axis).addEventListener('change',e=>{if(!flight?.maneuver)return;const value=Number(e.target.value);if(Number.isFinite(value))flight.maneuver[axis]=clamp(value,-20000,20000);syncManeuverInputs();updateFlightPanel()});
+  $('maneuver-'+axis).addEventListener('change',e=>{if(!flight?.maneuver)return;if(flight.warpTarget!=null)cancelNodeWarp(flight);const value=Number(e.target.value);if(Number.isFinite(value))flight.maneuver[axis]=clamp(value,-20000,20000);syncManeuverInputs();updateFlightPanel()});
  }
  for(const b of $('maneuver-details').querySelectorAll('[data-dv-axis]'))b.onclick=()=>changeManeuverComponent(b.dataset.dvAxis,Number(b.dataset.dvSign)*Number($('maneuver-step').value));
 }
@@ -1492,7 +1708,7 @@ function drawMapConic(c,o,g,color){
  c.strokeStyle=color;c.lineWidth=1.6;c.setLineDash([5,4]);c.beginPath();let started=false;
  for(let i=0;i<=720;i++){
   const a=i/720*TAU,den=1+o.eccentricity*Math.cos(a),r=den>0?o.p/den:-1;
-  if(r<PLANET.radius||r>g.range*1.6){started=false;continue}
+  if(r<g.body.radius||r>g.range*1.6){started=false;continue}
   const [x,y]=g.toScreen(r*Math.cos(a+o.angle),r*Math.sin(a+o.angle));if(started)c.lineTo(x,y);else{c.moveTo(x,y);started=true}
  }
  c.stroke();c.setLineDash([]);
@@ -1502,7 +1718,7 @@ function drawManeuverMap(c,f,g){
  const o=g.orb;
  for(const [angle,alt,label] of [[o.angle,o.peri,'PE'],[o.angle+Math.PI,o.apo,'AP']]){
   if(!Number.isFinite(alt)||alt<0)continue;
-  const r=PLANET.radius+alt,[x,y]=g.toScreen(r*Math.cos(angle),r*Math.sin(angle));
+  const r=g.body.radius+alt,[x,y]=g.toScreen(r*Math.cos(angle),r*Math.sin(angle));
   c.strokeStyle='#80dcfa';c.lineWidth=1.4;c.beginPath();c.arc(x,y,4,0,TAU);c.stroke();
   c.fillStyle='#afe5fa';c.font='11px system-ui';c.textAlign='left';c.fillText(label,x+7,y-5);
  }
@@ -1517,13 +1733,13 @@ function drawManeuverMap(c,f,g){
  }
 }
 
-function densityAt(altitude){return altitude>=PLANET.atmosphere?0:PLANET.rho0*Math.exp(-Math.max(0,altitude)/PLANET.scaleHeight)}
+function densityAt(altitude,body=PLANET){return altitude>=body.atmosphere?0:body.rho0*Math.exp(-Math.max(0,altitude)/body.scaleHeight)}
 function stageThrust(f){const ids=f.stage===0?new Set((f.events[0]?.actions||[]).filter(a=>a.type==='engine').map(a=>a.uid)):f.engines;return activeParts(f).filter(n=>ids.has(n.uid)).reduce((sum,n)=>sum+(shape(n).thrust||0),0)}
 function simulateFlight(f,dt){
  if(!f.ignited||!f.running||f.ended)return;
  applySAS(f,dt);
  updateArmedChutes(f);
- const s=flightState(f),mass0=flightMass(f),groups=fuelCompartments(f);
+ const s=flightState(f),body=bodyOf(f),mass0=flightMass(f),groups=fuelCompartments(f);
  let thrust=0,used=0,available=0;
  for(const group of groups){
   const fuel=remainingFuel(f,group.parts),engines=group.engines.map(shape),maxThrust=engines.reduce((v,p)=>v+p.thrust,0),flow=engines.reduce((v,p)=>v+p.thrust/(p.isp*G),0);
@@ -1533,34 +1749,36 @@ function simulateFlight(f,dt){
  }
  const mass=Math.max(1,mass0-used/2),angle=f.pitch*deg;
  const dx=s.ux*Math.cos(angle)+s.ex*Math.sin(angle),dy=s.uy*Math.cos(angle)+s.ey*Math.sin(angle);
- const rho=densityAt(s.altitude),area=Math.PI*Math.max(...activeParts(f).map(n=>shape(n).r),.25)**2;
+ const rho=densityAt(s.altitude,body),area=Math.PI*Math.max(...activeParts(f).map(n=>shape(n).r),.25)**2;
  const dragArea=f.chute?200*f.openChutes.size:area*.38;
  const drag=Math.min(.5*rho*s.speed*s.speed*dragArea,s.speed*mass/Math.max(dt,1e-5));
- const grav=PLANET.mu/(s.r*s.r);
+ const grav=body.mu/(s.r*s.r);
  let ax=thrust/mass*dx-grav*s.ux,ay=thrust/mass*dy-grav*s.uy;
  if(s.speed>.001){ax-=drag/mass*f.vx/s.speed;ay-=drag/mass*f.vy/s.speed}
  f.lastThrust=thrust;f.gLoad=Math.hypot(ax+grav*s.ux,ay+grav*s.uy)/G;f.dynamicPressure=.5*rho*s.speed*s.speed;f.acceleration=Math.hypot(ax,ay);f.t+=dt;
  // Semi-implicit integration in inertial coordinates. Small substeps keep
  // the calculation stable through burns, atmosphere and accelerated time.
  if(!f.airborne&&s.altitude<.5&&ax*s.ux+ay*s.uy<=0){
-  f.vx=0;f.vy=0;f.gLoad=PLANET.g/G;f.result=f.engines.size===0?'No active engines — fire next stage':available<=.001?'Engine fuel depleted on pad':'Waiting for upward thrust';return;
+  f.vx=0;f.vy=0;f.gLoad=body.g/G;f.result=f.body==="moon"?"Landed on Selene — increase throttle to lift off":f.engines.size===0?'No active engines — fire next stage':available<=.001?'Engine fuel depleted on pad':'Waiting for upward thrust';return;
  }
  f.vx+=ax*dt;f.vy+=ay*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
  const next=flightState(f);
- if(next.altitude>1)f.airborne=true;
+ if(next.altitude>1){f.airborne=true;f.lunarLanded=false}
  f.peakAltitude=Math.max(f.peakAltitude,next.altitude);
- if(next.r<=PLANET.radius){
+ if(next.r<=body.radius){
   const gentle=next.speed<=(f.chute?12:4)&&Math.abs(next.horizontal)<8;
-  const scale=PLANET.radius/next.r;f.x*=scale;f.y*=scale;f.vx=f.vy=0;
-  f.running=false;f.ended=true;f.lastThrust=0;f.gLoad=PLANET.g/G;f.result=gentle?'Safely landed':'Vehicle crashed on impact';return;
+  const scale=(body.radius+(gentle&&f.body==="moon"?.1:0))/next.r;f.x*=scale;f.y*=scale;f.vx=f.vy=0;
+  f.running=false;f.ended=!(gentle&&f.body==='moon');f.lastThrust=0;f.gLoad=body.g/G;f.warp=1;f.warpTarget=null;
+  if(!f.ended){f.airborne=false;f.lunarLanded=true;f.throttle=0;f.pitch=0;f.sasEnabled=false;f.maneuver=null;f.result='Selene landing successful — resume to relaunch'}else f.result=gentle?'Safely landed':'Vehicle crashed on impact';return;
  }
+ if(transitionReference(f))return;
  if(f.t>=f.nextTrail){f.path.push({x:f.x,y:f.y});if(f.path.length>1800)f.path.shift();f.nextTrail=f.t+Math.max(.5,f.warp*.25)}
  const orbit=orbitElements(f);
- if(orbit.stable)f.result='Stable orbit achieved';
+ if(orbit.stable)f.result='Stable '+body.name+' orbit achieved';
  else if(f.chute)f.result='Parachute descent';
  else if(f.lastThrust>0)f.result='Powered flight';
  else if(available<=.001&&f.stage<f.maxStage)f.result='Stage empty — separate or coast';
- else f.result=next.altitude>=PLANET.atmosphere?'Coasting in space':'Coasting in atmosphere';
+ else f.result=next.altitude>=body.atmosphere?'Coasting in space':'Coasting in atmosphere';
 }
 function separateFlightStage(f){return fireFlightStage(f)}
 function flightNotice(msg){$('flight-message').textContent=msg}
@@ -1761,13 +1979,13 @@ function resizeFlight(){
 }
 function renderFlight3D(now){
  if(!flight||!flightScene||$('flight').hidden)return;
- const s=flightState(flight),fade=clamp(s.altitude/PLANET.atmosphere,0,1);
+ const s=flightState(flight),b=bodyOf(flight),fade=b.atmosphere?clamp(s.altitude/b.atmosphere,0,1):1;
  flightScene.background.setRGB(.46*(1-fade)+.013*fade,.68*(1-fade)+.025*fade,.84*(1-fade)+.055*fade);
  const height=flight.height||2,cameraDist=Math.max(7,height*2.1)*cameraZoom*(flightCamera.aspect<.75?1.2:1);
  const targetY=-height*.18,flat=cameraDist*Math.cos(cameraElevation);
  flightCamera.position.set(flat*Math.sin(cameraYaw),targetY+cameraDist*Math.sin(cameraElevation),flat*Math.cos(cameraYaw));flightCamera.lookAt(0,targetY,0);
  flightCraft.rotation.z=-flight.pitch*deg*(flight.chute?0:1);
- flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;
+ flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;flightFloor.material.color.set(flight.body==="moon"?0x77777d:0x506b67);flightFloor.children.forEach(p=>p.visible=flight.body!=="moon");
  if(flightChute)flightChute.visible=flight.chute;
  for(const [i,flame] of flightFlames.entries()){
   flame.visible=flight.lastThrust>0&&!flight.ended&&activeParts(flight).some(n=>flight.stageOf[n.uid]===flight.stageOf[flame.userData.engineUid]&&(flight.fuel[n.uid]||0)>0);
@@ -1776,41 +1994,84 @@ function renderFlight3D(now){
  }
  renderer.render(flightScene,flightCamera);
 }
+function paintMapBody(c,x,y,body,scale,label=true){
+ const R=body.radius*scale;
+ if(body.atmosphere){c.fillStyle='#163746';c.strokeStyle='#42a0bb';c.beginPath();c.arc(x,y,(body.radius+body.atmosphere)*scale,0,TAU);c.fill();c.stroke()}
+ const colors=body===MOON?['#d6d3cd','#8b8990','#51515b']:['#579ac3','#2d6484','#153648'];
+ const g=c.createRadialGradient(x-R*.32,y-R*.4,0,x,y,Math.max(.01,R));g.addColorStop(0,colors[0]);g.addColorStop(.7,colors[1]);g.addColorStop(1,colors[2]);
+ c.fillStyle=g;c.beginPath();c.arc(x,y,Math.max(1.5,R),0,TAU);c.fill();
+ if(label){c.fillStyle='#dae6ec';c.font='11px system-ui';c.textAlign='center';c.fillText(body.name,x,y+4)}
+}
+function drawEncounter(c,f,g){
+ if(!g.system)return;
+ const e=encounterFor(f);if(!e)return;
+ const at=moonAt(e.time),p=e.kind==='entry'?e.from:e.next,[x,y]=g.globalScreen(p.x,p.y);
+ c.strokeStyle='#ffc679';c.fillStyle='#ffc679';c.lineWidth=1.6;c.beginPath();c.arc(x,y,7,0,TAU);c.stroke();
+ c.font='bold 11px system-ui';c.textAlign='left';c.fillText(e.kind==='entry'?'LUNAR ENCOUNTER':'ASTERRA RETURN',x+9,y-6);
+ if(e.kind==='entry'){
+  const [mx,my]=g.globalScreen(at.x,at.y);
+  c.setLineDash([3,5]);c.strokeStyle='#d6b783';c.beginPath();c.arc(mx,my,MOON.soi*g.scale,0,TAU);c.stroke();c.setLineDash([]);
+  paintMapBody(c,mx,my,MOON,g.scale,false);
+  c.fillStyle='#ffddaa';c.font='10px system-ui';c.textAlign='center';c.fillText('Selene at encounter',mx,my+MOON.radius*g.scale+12);
+  // First lunar patch, translated to Selene's predicted encounter location.
+  const predict=makeCoastPredictor(e.next);
+  if(predict){
+   const impact=firstImpactTime(e.next,e.orbit),limit=Math.min(14000,impact);
+   c.strokeStyle='#ffc679';c.lineWidth=1.8;c.beginPath();c.moveTo(x,y);
+   for(let t=10;t<=limit;t+=Math.max(10,limit/450)){
+    const q=predict(t);if(!q||q.r<MOON.radius||q.r>MOON.soi*1.005)break;
+    const [px,py]=g.globalScreen(q.x+at.x,q.y+at.y);c.lineTo(px,py)
+   }
+   c.stroke()
+  }
+ }else drawMapConic(c,e.orbit,{...g,body:PLANET,toScreen:g.globalScreen},'#ffc679');
+}
+function updateTransferPanel(){
+ if(!flight)return;
+ const f=flight,n=f.maneuver,body=bodyOf(f),canTransfer=body===PLANET&&f.airborne&&!f.ended&&flightState(f).altitude>=PLANET.atmosphere;
+ $('moon-transfer').hidden=body===MOON;$('moon-transfer').disabled=!canTransfer;
+ $('warp-node').textContent=f.warpTarget!=null?'Cancel node warp':'Warp to burn';
+ $('warp-node').disabled=!n||f.ended||(f.warpTarget==null&&n.time<=f.t);
+ $('map-reference').textContent='Gravity: '+body.name+' · '+(body.g/G).toFixed(2)+' g at surface';
+ if(!mapExpanded)return;
+ const encounter=encounterFor(f),line=$('map-encounter');
+ if(encounter){
+  const peri=encounter.orbit.peri,approach=peri<0?'impact course':'periapsis '+(peri/1000).toFixed(1)+' km';
+  line.textContent=(encounter.kind==='entry'?'Selene encounter':'Return to Asterra')+' '+formatManeuverTime(encounter.time-f.t)+' · '+approach;
+  line.classList.add('has-encounter')
+ }else{line.textContent=body===MOON?'No predicted exit from Selene':'No predicted lunar encounter';line.classList.remove('has-encounter')}
+}
 function drawFlightMap(){
  const cv=$('orbit-map'),r=cv.getBoundingClientRect();if(!r.width||!r.height)return;
  const ratio=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;
  if(cv.width!==Math.round(w*ratio)||cv.height!==Math.round(h*ratio)){cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio)}
  const c=cv.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);
  c.clearRect(0,0,w,h);if(mapExpanded){c.fillStyle='#081521';c.fillRect(0,0,w,h)}if(!flight)return;
- const gMap=mapGeometry(flight,w,h),{orb,range,scale,cx,cy,toScreen}=gMap,R=PLANET.radius;
- if(mapExpanded){ c.strokeStyle='#183143';c.lineWidth=1;for(let x=cx%24;x<w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=cy%24;y<h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}}
- c.fillStyle='#163746';c.strokeStyle='#42a0bb';c.beginPath();c.arc(cx,cy,(R+PLANET.atmosphere)*scale,0,Math.PI*2);c.fill();c.stroke();
- const g=c.createRadialGradient(cx-R*scale*.32,cy-R*scale*.4,0,cx,cy,R*scale);g.addColorStop(0,'#579ac3');g.addColorStop(.7,'#2d6484');g.addColorStop(1,'#153648');
- c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*scale,0,Math.PI*2);c.fill();
- // Predicted Keplerian orbit, ignoring subsequent thrust and atmospheric drag.
- c.strokeStyle='#79cde3';c.lineWidth=1.4;c.setLineDash([4,4]);c.beginPath();let started=false;
- if(orb.p>.01)for(let i=0;i<=360;i++){
-  const a=i/360*Math.PI*2,den=1+orb.eccentricity*Math.cos(a),rad=den>0?orb.p/den:-1;
-  if(rad<R||rad>range*1.6){started=false;continue}
-  const [px,py]=toScreen(rad*Math.cos(a+orb.angle),rad*Math.sin(a+orb.angle));if(started)c.lineTo(px,py);else{c.moveTo(px,py);started=true}
- }
- c.stroke();c.setLineDash([]);
- drawManeuverMap(c,flight,gMap);
+ const g=mapGeometry(flight,w,h),{orb,range,scale,cx,cy,toScreen,body}=g,R=body.radius;
+ if(mapExpanded){c.strokeStyle='#183143';c.lineWidth=1;for(let x=cx%24;x<w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=cy%24;y<h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}}
+ if(g.system){
+  const [ax,ay]=g.globalScreen(0,0),[mx,my]=g.globalScreen(g.moon.x,g.moon.y);
+  c.strokeStyle='#486779';c.lineWidth=1;c.setLineDash([3,5]);c.beginPath();c.arc(ax,ay,MOON.orbitRadius*scale,0,TAU);c.stroke();c.setLineDash([]);
+  c.strokeStyle='#a3a6b873';c.beginPath();c.arc(mx,my,MOON.soi*scale,0,TAU);c.stroke();
+  paintMapBody(c,ax,ay,PLANET,scale);paintMapBody(c,mx,my,MOON,scale);
+ }else{const [bx,by]=toScreen(0,0);paintMapBody(c,bx,by,body,scale);if(body===MOON&&mapExpanded){c.strokeStyle='#a3a6b85a';c.beginPath();c.arc(bx,by,MOON.soi*scale,0,TAU);c.stroke()}}
+ // Predicted Keplerian orbit in the current body frame.
+ drawMapConic(c,orb,g,'#79cde3');
+ drawManeuverMap(c,flight,g);drawEncounter(c,flight,g);
  c.strokeStyle='#eac06b';c.lineWidth=2;c.beginPath();flight.path.forEach((p,i)=>{const [x,y]=toScreen(p.x,p.y);if(i===0)c.moveTo(x,y);else c.lineTo(x,y)});c.stroke();
- const [px,py]=toScreen(flight.x,flight.y);c.fillStyle='#fdf4ce';c.beginPath();c.arc(px,py,4,0,Math.PI*2);c.fill();
+ const [px,py]=toScreen(flight.x,flight.y);c.fillStyle='#fdf4ce';c.beginPath();c.arc(px,py,4,0,TAU);c.fill();
  if(mapExpanded){
   const heading=Math.atan2(flight.y,flight.x)+flight.pitch*deg,dx=Math.sin(heading),dy=-Math.cos(heading);
   c.strokeStyle='#92edc1';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(px+dx*23,py+dy*23);c.stroke();
   c.fillStyle='#92edc1';c.beginPath();c.moveTo(px+dx*23,py+dy*23);c.lineTo(px+dx*15-dy*4,py+dy*15+dx*4);c.lineTo(px+dx*15+dy*4,py+dy*15-dx*4);c.closePath();c.fill();
  }
- c.fillStyle='#a7c8d6';c.font='11px system-ui';c.textAlign='center';c.fillText(PLANET.name,cx,cy+4);
 }
 function updateFlightPanel(){
  if(!flight)return;
  const s=flightState(flight),o=orbitElements(flight),stage=stageParts(flight),fuel=remainingFuel(flight,stage),capacity=stage.reduce((v,n)=>v+(shape(n).fuel||0),0);
  const km=x=>Number.isFinite(x)?(x/1000).toFixed(1)+' km':'Escape';
  $('fl-time').textContent='T+'+Math.floor(flight.t/60).toString().padStart(2,'0')+':'+Math.floor(flight.t%60).toString().padStart(2,'0');
- $('fl-status').textContent=flight.running?flight.result:flight.ended?flight.result:flight.ignited?'Paused':flight.result;
+ $('fl-status').textContent=flight.referenceEventUntil>flight.t?flight.referenceEvent:flight.lunarLanded?flight.result:flight.running?flight.result:flight.ended?flight.result:flight.ignited?'Paused':flight.result;
  $('fl-alt').textContent=km(s.altitude);$('fl-speed').textContent=fmt(s.speed)+' m/s';
  $('fl-vertical').textContent=fmt(s.vertical)+' m/s';$('fl-horizontal').textContent=fmt(s.horizontal)+' m/s';
  $('fl-apo').textContent=km(o.apo);$('fl-peri').textContent=o.peri<0?'Impact path':km(o.peri);
@@ -1821,18 +2082,19 @@ function updateFlightPanel(){
  $('fl-ignite').textContent=flight.ended?'Flight ended':!flight.ignited?'Not launched':flight.running?'Pause':'Resume';
  $('fl-ignite').disabled=flight.ended||!flight.ignited;$('fl-stage-button').disabled=flight.ended||flight.stage>=flight.maxStage;
  $('fl-stage-button').textContent=flight.stage>=flight.maxStage?'All stages fired':'Fire stage '+(flight.stage+1)+' · SPACE';
- $('fl-parachute').disabled=flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
+ $('fl-parachute').disabled=flight.body==='moon'||flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
  $('fl-parachute').textContent=flight.chute?'Chute deployed':flight.armedChutes.size?'Chute armed':'Deploy parachute';
  updateSASPanel();
- $('fl-local-g').textContent=(PLANET.mu/(s.r*s.r)/G).toFixed(2)+' g';
+ $('fl-local-g').textContent=(bodyOf(flight).mu/(s.r*s.r)/G).toFixed(2)+' g';
  $('fl-g-load').textContent=(flight.gLoad||0).toFixed(2)+' g';
  $('nav-speed').textContent=fmt(s.speed)+' m/s';
- $('nav-reference').textContent=s.altitude>=PLANET.atmosphere?'ORBIT':'SURFACE';
+ $('nav-reference').textContent=bodyOf(flight).name.toUpperCase()+' · '+(flight.airborne&&s.altitude>=bodyOf(flight).atmosphere?'ORBIT':'SURFACE');
  $('nav-pitch').textContent=Math.round(flight.pitch)+'°';
  $('fl-thrust').textContent=(flight.lastThrust/1000).toFixed(1)+' kN';
  $('fl-throttle-fill').style.height=Math.round(flight.throttle*100)+'%';
  updateManeuverPanel();drawCockpitStages();drawAttitudeDial();updateCockpitLayout();
  if(mapExpanded){
+  $('map-body-name').textContent=(mapSystem?'ASTERRA SYSTEM':bodyOf(flight).name.toUpperCase())+' / ORBITAL MAP';$('map-system').textContent=mapSystem?'Local':'System';$('map-system').setAttribute('aria-pressed',String(mapSystem));
   $('map-time').textContent=$('fl-time').textContent+' · '+$('fl-status').textContent;
   $('map-alt').textContent=$('fl-alt').textContent;$('map-speed').textContent=$('fl-speed').textContent;
   $('map-apo').textContent=$('fl-apo').textContent;$('map-peri').textContent=$('fl-peri').textContent;
@@ -1845,8 +2107,8 @@ function flightFrame(now){
  if(!flight||$('flight').hidden)return;
  const realDt=flightLast?Math.min(.12,Math.max(0,(now-flightLast)/1000)):0;flightLast=now;
  updateHeldThrottle(flight,realDt);
- let remaining=realDt*flight.warp;
- if(flight.running)while(remaining>1e-8&&!flight.ended){const step=Math.min(.04,remaining);simulateFlight(flight,step);remaining-=step}
+ if(flight.warpTarget!=null&&flight.throttle>0&&fuelCompartments(flight).some(g=>remainingFuel(flight,g.parts)>.001))cancelNodeWarp(flight);
+ if(flight.running)advanceFlightFrame(flight,realDt*flight.warp);
  if(!mapExpanded)renderFlight3D(now);
  if(now-flightUiAt>100){updateFlightPanel();flightUiAt=now}
 }
@@ -1856,7 +2118,7 @@ function openFlight(){
  if(!nodes.some(n=>n.id==='pod')){notice('Add a command pod.');return}
  if(!nodes.some(n=>shape(n).fuel)){notice('Add fuel to the rocket.');return}
  if(!nodes.some(n=>shape(n).thrust)){notice('Add an engine.');return}
- flight=createFlight(nodes);maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');flightLast=0;flightUiAt=0;throttleKeys.clear();resetMapTransform();
+ flight=createFlight(nodes);mapSystem=false;encounterCache={key:'',at:0,result:null};maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');flightLast=0;flightUiAt=0;throttleKeys.clear();resetMapTransform();
  $('editor').hidden=true;$('menu').hidden=true;$('flight').hidden=false;document.body.classList.add('in-flight');
  $('flight-name').textContent=$('name').value||'Untitled vehicle';$('flight-view').prepend(renderer.domElement);controls.enabled=false;
  try{makeFlightScene();resizeFlight();resetCockpitView();updateFlightPanel();flightNotice('Ready: press SPACE or Fire stage 1 to start the sequence.')}
@@ -1873,11 +2135,13 @@ function leaveFlight(){
 }
 function toggleFlight(){
  if(!flight||flight.ended)return;
+ if(flight.warpTarget!=null)cancelNodeWarp(flight);
  if(!flight.ignited){stageFlight();return}
  flight.running=!flight.running;updateFlightPanel();
 }
 function stageFlight(){
  if(!flight)return;
+ if(flight.warpTarget!=null)cancelNodeWarp(flight);
  if(fireFlightStage(flight)){
   buildFlightVehicle();cockpitStageKey='';
   const event=flight.stageEvents.at(-1);
@@ -1894,7 +2158,7 @@ function bindFlightUI(){
  $('fl-ignite').onclick=toggleFlight;$('fl-stage-button').onclick=stageFlight;$('fl-parachute').onclick=chuteFlight;$('fl-return').onclick=leaveFlight;
  $('fl-throttle').oninput=e=>{if(flight){flight.throttle=Number(e.target.value)/100;updateFlightPanel()}};
  $('fl-pitch').oninput=e=>{if(flight){manualPitch(flight,Number(e.target.value));updateFlightPanel()}};
- $('fl-warp').onchange=e=>{if(flight){flight.warp=Number(e.target.value);updateFlightPanel()}};
+ $('fl-warp').onchange=e=>{if(flight){flight.warpTarget=null;flight.warp=Number(e.target.value);updateFlightPanel()}};
  $('fl-sas').onclick=()=>{if(flight){toggleSAS(flight);updateFlightPanel()}};
  for(const b of $('sas-modes').querySelectorAll('[data-sas]'))b.onclick=()=>{if(flight){setSASMode(flight,b.dataset.sas);updateFlightPanel()}};
  bindExpandedMap();bindCockpitUI();
@@ -1904,6 +2168,7 @@ function bindFlightUI(){
  const throttleKey=e=>['Shift','Control'].includes(e.key)?(e.code||e.key):null;
  window.addEventListener('keydown',e=>{
   if(!flight||$('flight').hidden)return;
+  if(flight.warpTarget!=null&&['Shift','Control','z','x','w','s'].includes(e.key))cancelNodeWarp(flight);
   if(e.target instanceof HTMLInputElement&&e.target.type==='number')return;
   if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)stageFlight();return}
   const key=throttleKey(e);
@@ -1942,7 +2207,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.11 ready';$('build-indicator').textContent='0.2.11';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.12 ready';$('build-indicator').textContent='0.2.12';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
