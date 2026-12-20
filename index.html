@@ -10,13 +10,15 @@
 
 .build-indicator{font-size:10px;padding:4px 6px;letter-spacing:.06em;border:1px solid #5b8c9f;color:#a7e9f5;border-radius:4px;background:#193540;white-space:nowrap}.version{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header .build-indicator{flex:none}header{gap:12px}@media(max-width:420px){header{gap:7px}.build-indicator{font-size:9px}}
 .test-rocket{border-color:#71dfb0;background:#1b5145;color:#e4fff0}.test-rocket:hover{background:#286953}.build-indicator{background:#b8f3ce;color:#103427;border-color:#7ee6a5;font-weight:800}
+#flight{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100dvh - 58px);background:#0e1925}.flight-main{min-width:0;display:flex;flex-direction:column}.flight-head{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 16px;background:#152833;border-bottom:1px solid #2a4755}.flight-head h2{font-size:14px;color:#e8f6fa;letter-spacing:0;margin:3px 0 0}.flight-clock{font:12px ui-monospace,monospace;color:#99d7e8}#fl-status{font-size:13px;color:#a6e6b9;text-align:center}#flight-view{height:49dvh;min-height:300px;position:relative;overflow:hidden;background:#6496bf;touch-action:none}#flight-view canvas{width:100%;height:100%;display:block}.flight-hud{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}.flight-hud div{padding:9px 12px;background:#102231bf;border:1px solid #6397ab77;border-radius:8px;font-size:10px;letter-spacing:.10em;color:#a8c8d5;min-width:105px}.flight-hud big{display:block;margin-top:4px;font-size:23px;letter-spacing:0;color:#f6fafb;font-variant-numeric:tabular-nums}.flight-message{padding:10px 14px;background:#152733;color:#c0e3eb;font-size:13px;min-height:36px}.flight-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;background:#13232f}.flight-controls .control{padding:12px;border:1px solid #334c5d;border-radius:8px;background:#192c39;min-width:0}.control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650}.control strong{color:#8ce8bc;font-variant-numeric:tabular-nums}.control input[type=range]{display:block;width:100%;padding:0;border:0;margin:14px 0 5px;accent-color:#7dd7bc;cursor:pointer;background:transparent;touch-action:pan-y}.steering{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}.steering button{padding:6px 8px;font-size:12px;flex:1}.flight-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.flight-actions button{flex:1;min-height:44px}.primary-flight{background:#177650;border-color:#80e2af;color:#f1fff7;font-weight:700}.flight-panel{padding:16px;border-left:1px solid #2b4656;background:#14242f;min-width:0}.flight-panel h2{margin-top:12px;margin-bottom:10px;letter-spacing:.08em}#orbit-map{width:100%;height:250px;background:#081521;border:1px solid #344d5b;border-radius:7px}.map-legend{display:flex;justify-content:space-between;font-size:10px;color:#afc5d0;margin:6px 0 12px}.map-legend i{display:inline-block;width:18px;border-top:2px solid #eac06b;vertical-align:middle;margin-right:3px}.map-legend .predicted{border-top:2px dashed #79cde3}.flight-telemetry{display:grid;grid-template-columns:1fr 1fr;gap:7px}.flight-telemetry>div{background:#1c303d;border:1px solid #2c4656;border-radius:6px;padding:9px;min-width:0}.flight-telemetry label{display:block;color:#a6c0cf;font-size:11px}.flight-telemetry strong{display:block;margin-top:4px;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.flight-stage-row{display:flex;justify-content:space-between;font-size:13px}.fuel-track{height:12px;margin:10px 0 4px;background:#0c1d29;border:1px solid #385762;border-radius:10px;overflow:hidden}#fl-fuel-bar{height:100%;width:100%;background:#70d2a6;transition:width .1s linear}.fuel-label{font-size:12px;color:#a9c4d3}.warp-label{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px}.warp-label select{color:#e2f0f6;background:#213946;border:1px solid #4e6d7c;padding:9px;border-radius:5px;font:inherit}.flight-tip{color:#96b2c1;line-height:1.45;font-size:12px}@media(max-width:850px){#flight{grid-template-columns:1fr}.flight-panel{border-left:0;border-top:1px solid #2b4656}.flight-panel #orbit-map{height:245px}#flight-view{height:43dvh;min-height:260px}.flight-head{padding:8px;gap:6px}.flight-head button{font-size:11px;padding:8px}.flight-controls{padding:9px;gap:8px}}@media(max-width:440px){.flight-controls{grid-template-columns:1fr}.flight-actions{grid-column:1}.flight-hud big{font-size:18px}#flight-view{height:38dvh}.flight-head h2{font-size:12px}#fl-status{font-size:11px}}
+
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.1.7</span><span class="version">V0.1.7 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.0</span><span class="version">V0.2.0 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
-  <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Test window &amp; engine shroud</button>
+  <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
 <main id="editor" hidden>
@@ -27,11 +29,32 @@
     <div class="toolbar"><button id="cancel" disabled>Cancel placement</button><button id="remove" disabled>Delete held</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="clear">Clear</button></div>
     <div id="notice" role="status" aria-live="polite"></div>
   </section>
-  <aside class="details"><h2 id="mode"></h2><input id="name" value="Untitled vehicle" aria-label="Vehicle name"><div id="stats"></div><h2>ASSEMBLY / STAGING</h2><div id="stack"></div><button id="save">Save vehicle</button><button id="launch">Flight readiness</button></aside>
+  <aside class="details"><h2 id="mode"></h2><input id="name" value="Untitled vehicle" aria-label="Vehicle name"><div id="stats"></div><h2>ASSEMBLY / STAGING</h2><div id="stack"></div><button id="save">Save vehicle</button><button id="launch">Launch vehicle</button></aside>
 </main>
+<main id="flight" hidden>
+ <section class="flight-main">
+  <div class="flight-head"><div><span class="flight-clock" id="fl-time">T+00:00</span><h2 id="flight-name">Vehicle</h2></div><span id="fl-status">Ready on launch pad</span><button id="fl-return">Return to hangar</button></div>
+  <div id="flight-view"><div class="flight-hud"><div>ALTITUDE<big id="fl-alt">0 km</big></div><div>SPEED<big id="fl-speed">0 m/s</big></div></div></div>
+  <div class="flight-message" id="flight-message" role="status"></div>
+  <div class="flight-controls">
+   <div class="control"><label for="fl-throttle">Throttle <strong id="fl-throttle-value">100%</strong></label><input id="fl-throttle" type="range" min="0" max="100" value="100" step="1"><small>W / S to adjust</small></div>
+   <div class="control"><label for="fl-pitch">Pitch from vertical <strong id="fl-pitch-value">0°</strong></label><input id="fl-pitch" type="range" min="-180" max="180" value="0" step="1"><div class="steering"><button id="fl-minus">−5°</button><button id="fl-upright">Upright</button><button id="fl-prograde">Prograde</button><button id="fl-plus">+5°</button></div></div>
+   <div class="flight-actions"><button class="primary-flight" id="fl-ignite">Ignite engines</button><button id="fl-stage-button" disabled>Separate stage</button><button id="fl-parachute" disabled>Deploy parachute</button></div>
+  </div>
+ </section>
+ <aside class="flight-panel">
+  <h2>ORBITAL MAP</h2><canvas id="orbit-map" aria-label="Planet and predicted orbital trajectory"></canvas>
+  <div class="map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Prediction</span></div>
+  <div class="flight-telemetry"><div><label>Apoapsis</label><strong id="fl-apo">0 km</strong></div><div><label>Periapsis</label><strong id="fl-peri">Impact path</strong></div><div><label>Vertical speed</label><strong id="fl-vertical">0 m/s</strong></div><div><label>Horizontal speed</label><strong id="fl-horizontal">0 m/s</strong></div><div><label>Vehicle mass</label><strong id="fl-mass">0 kg</strong></div><div><label>Dynamic pressure</label><strong id="fl-q">0 kPa</strong></div></div>
+  <h2>PROPULSION</h2><div class="flight-stage-row"><span>Stage</span><strong id="fl-stage">1 / 1</strong></div><div class="fuel-track"><div id="fl-fuel-bar"></div></div><span id="fl-fuel" class="fuel-label"></span>
+  <label class="warp-label" for="fl-warp">Time warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option></select></label>
+  <p class="flight-tip">A stable orbit requires a periapsis above Asterra's 65 km atmosphere. Space separates stages; P pauses.</p>
+ </aside>
+</main>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-// Orbital Life 0.1.7 — inset capsule window, interstage verification rocket.
+// Orbital Life 0.2.0 — flight dynamics, engine burns, staging and orbital map.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -308,7 +331,8 @@ function buildScene(){
  rocket=new THREE.Group();ghost=new THREE.Group();scene.add(rocket,ghost);ghost.visible=false;raycaster=new THREE.Raycaster();
  if(window.ResizeObserver)new ResizeObserver(resize).observe($('view'));else window.addEventListener('resize',resize);
  bindPointer();
- renderer.setAnimationLoop(()=>{
+ renderer.setAnimationLoop(now=>{
+  if(flight&&!$('flight').hidden){flightFrame(now);return}
   if($('editor').hidden)return;
   controls.update();camera.updateMatrixWorld();
   if(held){updatePreview();drawNodes()}
@@ -566,7 +590,7 @@ function bindPointer(){
  const canvas=renderer.domElement;
  // Intercept primary-button presses on parts before OrbitControls can orbit.
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.isPrimary===false)return;
+  if($('editor').hidden||e.button!==0||e.isPrimary===false)return;
   if(held){
    pending={kind:'place',id:e.pointerId};setCursor(e.clientX,e.clientY);
    capturePointer(canvas,e);
@@ -583,7 +607,7 @@ function bindPointer(){
  },true);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  window.addEventListener('pointermove',e=>{
-  if(e.isPrimary===false)return;
+  if($('editor').hidden||e.isPrimary===false)return;
   if(pending&&pending.id===e.pointerId){
    if((pending.kind==='existing'||pending.kind==='palette')&&Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>4)pending.dragged=true;
   }
@@ -656,7 +680,7 @@ function bindUI(){
   if(held)cancel(false);nodes=[];assemblyAnchor=null;history=[];$('name').value='Untitled vehicle';open(b.dataset.mode);
  });
  $('test-rocket').onclick=loadInspectionRocket;
- $('home').onclick=()=>{if(held)cancel(false);$('editor').hidden=true;$('menu').hidden=false};
+ $('home').onclick=()=>{if(flight)leaveFlight();if(held)cancel(false);$('editor').hidden=true;$('menu').hidden=false};
  $('cancel').onclick=()=>cancel();$('remove').onclick=removeHeld;$('undo').onclick=undo;$('fit').onclick=fit;
  $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];assemblyAnchor=null;rebuild();fit();notice('Assembly cleared.')};
  $('save').onclick=()=>{try{
@@ -665,21 +689,283 @@ function bindUI(){
  $('resume').onclick=()=>{try{
   if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);assemblyAnchor=Array.isArray(s.anchor)&&s.anchor.length===3&&s.anchor.every(Number.isFinite)?s.anchor.slice():null;keepAboveFloor();history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
  }catch{alert('No valid saved vehicle.')}};
- $('launch').onclick=()=>{
-  if(held){notice('Place or cancel the held section before checking readiness.');return}
-  const m=metrics();notice(!nodes.some(n=>n.id==='pod')?'Add a command pod.':!m.first.some(p=>p.fuel)?'Add fuel to the first stage.':m.thrust<=m.mass*G?'Initial thrust is too low for liftoff.':'Vehicle passes basic readiness checks. Flight simulation is not yet included.');
- };
+ $('launch').onclick=openFlight;
+ bindFlightUI();
  window.addEventListener('keydown',e=>{if($('editor').hidden||e.target instanceof HTMLInputElement)return;
   if(e.key==='Escape')cancel();
   if(e.key==='Delete'&&held){e.preventDefault();removeHeld()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
  });
 }
+// --------------------- Flight dynamics / Asterra ---------------------
+// Inertial, planar flight about a fictional spherical world. Units are SI.
+const PLANET={name:'Asterra',radius:600000,g:9.81,atmosphere:65000,scaleHeight:7000,rho0:1.225};
+PLANET.mu=PLANET.g*PLANET.radius**2;
+let flight=null,flightScene=null,flightCamera=null,flightCraft=null,flightFlames=[],flightChute=null,flightFloor=null,flightLast=0,flightUiAt=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),deg=Math.PI/180;
+function flightStages(assembly,ps){
+ const cuts=[...new Set(assembly.filter(n=>n.id==='sep').map(n=>Math.round(ps.get(n.uid).y*10000)/10000))].sort((a,b)=>a-b);
+ return {cuts,byId:Object.fromEntries(assembly.map(n=>[n.uid,1+cuts.filter(y=>y<ps.get(n.uid).y-.0001).length]))};
+}
+function createFlight(assembly){
+ const parts=clone(assembly),ps=calcPositions(parts,false),stages=flightStages(parts,ps);
+ return {parts,ps,stageOf:stages.byId,stage:1,maxStage:stages.cuts.length+1,
+  fuel:Object.fromEntries(parts.map(n=>[n.uid,shape(n).fuel||0])),x:PLANET.radius+.1,y:0,vx:0,vy:0,t:0,throttle:1,pitch:0,
+  running:false,ignited:false,airborne:false,ended:false,result:'Ready on the launch pad',warp:1,chute:false,
+  path:[{x:PLANET.radius+.1,y:0}],nextTrail:0,lastThrust:0,dynamicPressure:0,acceleration:0,peakAltitude:0,stageEvents:[]};
+}
+function activeParts(f){return f.parts.filter(n=>f.stageOf[n.uid]>=f.stage)}
+function stageParts(f){return f.parts.filter(n=>f.stageOf[n.uid]===f.stage)}
+function remainingFuel(f,list){return list.reduce((sum,n)=>sum+(f.fuel[n.uid]||0),0)}
+function flightMass(f){return activeParts(f).reduce((sum,n)=>sum+shape(n).dry+(f.fuel[n.uid]||0),0)}
+function flightState(f){
+ const r=Math.hypot(f.x,f.y),ux=f.x/r,uy=f.y/r,ex=-uy,ey=ux;
+ const speed=Math.hypot(f.vx,f.vy),vertical=f.vx*ux+f.vy*uy,horizontal=f.vx*ex+f.vy*ey;
+ return {r,altitude:Math.max(0,r-PLANET.radius),ux,uy,ex,ey,speed,vertical,horizontal};
+}
+function orbitElements(f){
+ const s=flightState(f),mu=PLANET.mu,v2=s.speed*s.speed,rv=f.x*f.vx+f.y*f.vy;
+ const energy=v2/2-mu/s.r,h=f.x*f.vy-f.y*f.vx;
+ const ex=((v2-mu/s.r)*f.x-rv*f.vx)/mu,ey=((v2-mu/s.r)*f.y-rv*f.vy)/mu;
+ const eccentricity=Math.hypot(ex,ey),p=h*h/mu;
+ const peri=p/(1+eccentricity)-PLANET.radius;
+ const apo=energy<0?-mu/energy-(peri+PLANET.radius)-PLANET.radius:Infinity;
+ return {peri,apo,eccentricity,p,angle:Math.atan2(ey,ex),stable:energy<0&&peri>=PLANET.atmosphere};
+}
+function densityAt(altitude){return altitude>=PLANET.atmosphere?0:PLANET.rho0*Math.exp(-Math.max(0,altitude)/PLANET.scaleHeight)}
+function stageThrust(f){return stageParts(f).reduce((sum,n)=>sum+(shape(n).thrust||0),0)}
+function simulateFlight(f,dt){
+ if(!f.ignited||!f.running||f.ended)return;
+ const s=flightState(f),stage=stageParts(f),available=remainingFuel(f,stage),mass0=flightMass(f);
+ const engines=stage.map(shape).filter(p=>p.thrust);
+ const maxThrust=engines.reduce((sum,p)=>sum+p.thrust,0);
+ const maxFlow=engines.reduce((sum,p)=>sum+p.thrust/(p.isp*G),0);
+ const demanded=maxFlow*f.throttle*dt,used=Math.min(available,demanded);
+ if(used>0){
+  for(const n of stage)if(f.fuel[n.uid]>0)f.fuel[n.uid]=Math.max(0,f.fuel[n.uid]-used*f.fuel[n.uid]/available);
+ }
+ const thrust=demanded>0?maxThrust*f.throttle*used/demanded:0;
+ const mass=Math.max(1,mass0-used/2),angle=f.pitch*deg;
+ const dx=s.ux*Math.cos(angle)+s.ex*Math.sin(angle),dy=s.uy*Math.cos(angle)+s.ey*Math.sin(angle);
+ const rho=densityAt(s.altitude),area=Math.PI*Math.max(...activeParts(f).map(n=>shape(n).r),.25)**2;
+ const dragArea=f.chute?200:area*.38;
+ const drag=Math.min(.5*rho*s.speed*s.speed*dragArea,s.speed*mass/Math.max(dt,1e-5));
+ const grav=PLANET.mu/(s.r*s.r);
+ let ax=thrust/mass*dx-grav*s.ux,ay=thrust/mass*dy-grav*s.uy;
+ if(s.speed>.001){ax-=drag/mass*f.vx/s.speed;ay-=drag/mass*f.vy/s.speed}
+ f.lastThrust=thrust;f.dynamicPressure=.5*rho*s.speed*s.speed;f.acceleration=Math.hypot(ax,ay);f.t+=dt;
+ // Semi-implicit integration in inertial coordinates. Small substeps keep
+ // the calculation stable through burns, atmosphere and accelerated time.
+ if(!f.airborne&&s.altitude<.5&&ax*s.ux+ay*s.uy<=0){
+  f.vx=0;f.vy=0;f.result=available<=.001?'Stage fuel depleted on pad':'Waiting for upward thrust';return;
+ }
+ f.vx+=ax*dt;f.vy+=ay*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+ const next=flightState(f);
+ if(next.altitude>1)f.airborne=true;
+ f.peakAltitude=Math.max(f.peakAltitude,next.altitude);
+ if(next.r<=PLANET.radius){
+  const gentle=next.speed<=(f.chute?12:4)&&Math.abs(next.horizontal)<8;
+  const scale=PLANET.radius/next.r;f.x*=scale;f.y*=scale;f.vx=f.vy=0;
+  f.running=false;f.ended=true;f.lastThrust=0;f.result=gentle?'Safely landed':'Vehicle crashed on impact';return;
+ }
+ if(f.t>=f.nextTrail){f.path.push({x:f.x,y:f.y});if(f.path.length>1800)f.path.shift();f.nextTrail=f.t+Math.max(.5,f.warp*.25)}
+ const orbit=orbitElements(f);
+ if(orbit.stable)f.result='Stable orbit achieved';
+ else if(f.chute)f.result='Parachute descent';
+ else if(f.lastThrust>0)f.result='Powered flight';
+ else if(available<=.001&&f.stage<f.maxStage)f.result='Stage empty — separate or coast';
+ else f.result=next.altitude>=PLANET.atmosphere?'Coasting in space':'Coasting in atmosphere';
+}
+function separateFlightStage(f){
+ if(!f.ignited||f.ended||!f.airborne)return false;
+ if(f.stage>=f.maxStage)return false;
+ const removed=stageParts(f).map(n=>n.uid);
+ f.stageEvents.push({time:f.t,removed});f.stage++;f.lastThrust=0;
+ return true;
+}
+function deployFlightChute(f){
+ const s=flightState(f);
+ if(f.ended||!f.airborne||f.chute||!activeParts(f).some(n=>n.id==='chute'))return false;
+ if(s.altitude>8000||s.speed>250||s.vertical>=0)return false;
+ f.chute=true;f.throttle=0;return true;
+}
+function flightNotice(msg){$('flight-message').textContent=msg}
+function makeFlightScene(){
+ flightScene=new THREE.Scene();flightScene.background=new THREE.Color(0x76aed5);
+ flightCamera=new THREE.PerspectiveCamera(40,1,.05,5000);
+ flightScene.add(new THREE.HemisphereLight(0xdbeaff,0x536c7c,1.9));
+ const sun=new THREE.DirectionalLight(0xfff5dd,3.1);sun.position.set(8,15,10);flightScene.add(sun);
+ const fill=new THREE.DirectionalLight(0x91c5ed,1);fill.position.set(-8,5,-10);flightScene.add(fill);
+ flightFloor=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),material(0x506b67,.95,.03));flightFloor.rotation.x=-Math.PI/2;flightScene.add(flightFloor);
+ const platform=new THREE.Mesh(new THREE.CylinderGeometry(5,6,.25,64),material(0x71818c,.7,.2));platform.position.z=.08;flightFloor.add(platform);
+ // Rotate the pad back to horizontal in the floor's local frame.
+ platform.rotation.x=Math.PI/2;
+ flightCraft=new THREE.Group();flightScene.add(flightCraft);buildFlightVehicle();
+}
+function buildFlightVehicle(){
+ disposeGroup(flightCraft);flightFlames=[];flightChute=null;
+ const list=activeParts(flight),ps=flight.ps;
+ if(!list.length)return;
+ const bottom=Math.min(...list.map(n=>ps.get(n.uid).y-shape(n).h/2)),top=Math.max(...list.map(n=>ps.get(n.uid).y+shape(n).h/2));
+ const middle=(bottom+top)/2;flight.height=top-bottom;
+ const shifted=new Map(list.map(n=>[n.uid,ps.get(n.uid).clone().sub(V(0,middle,0))]));
+ for(const n of list){
+  const model=makePart(n);model.position.copy(shifted.get(n.uid));flightCraft.add(model);
+  if(flight.stageOf[n.uid]===flight.stage&&shape(n).thrust){
+   const engine=shape(n),flame=new THREE.Mesh(new THREE.CylinderGeometry(engine.r*.68,.035,2.6,20,1),new THREE.MeshBasicMaterial({color:0xffc76d,transparent:true,opacity:.88}));
+   flame.position.copy(shifted.get(n.uid));flame.position.y-=engine.h/2+1.3;flame.visible=false;flightCraft.add(flame);flightFlames.push(flame);
+  }
+ }
+ addAssemblyShrouds(list,shifted,flightCraft);
+ if(list.some(n=>n.id==='chute')){
+  flightChute=new THREE.Group();const canopy=new THREE.Mesh(new THREE.SphereGeometry(2.15,32,12,0,2*Math.PI,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xe79245,roughness:.85,side:THREE.DoubleSide}));canopy.scale.y=.6;canopy.position.y=flight.height/2+2.4;flightChute.add(canopy);
+  const cordMat=new THREE.LineBasicMaterial({color:0xcbd9dd});
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,geo=new THREE.BufferGeometry().setFromPoints([V(Math.cos(a)*2.13,flight.height/2+2.4,Math.sin(a)*2.13),V(0,flight.height/2,0)]);flightChute.add(new THREE.Line(geo,cordMat))}
+  flightChute.visible=flight.chute;flightCraft.add(flightChute);
+ }
+}
+function resizeFlight(){
+ if(!flightCamera||!renderer||$('flight').hidden)return;
+ const w=$('flight-view').clientWidth,h=$('flight-view').clientHeight;if(w<1||h<1)return;
+ renderer.setSize(w,h,false);flightCamera.aspect=w/h;flightCamera.updateProjectionMatrix();
+}
+function renderFlight3D(now){
+ if(!flight||!flightScene||$('flight').hidden)return;
+ const s=flightState(flight),fade=clamp(s.altitude/PLANET.atmosphere,0,1);
+ flightScene.background.setRGB(.46*(1-fade)+.013*fade,.68*(1-fade)+.025*fade,.84*(1-fade)+.055*fade);
+ const height=flight.height||2,cameraDist=Math.max(7,height*1.85);
+ flightCamera.position.set(cameraDist*.42,height*.23,cameraDist);flightCamera.lookAt(0,0,0);
+ flightCraft.rotation.z=-flight.pitch*deg*(flight.chute?0:1);
+ flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;
+ if(flightChute)flightChute.visible=flight.chute;
+ for(const [i,flame] of flightFlames.entries()){
+  flame.visible=flight.lastThrust>0&&!flight.ended;
+  flame.scale.y=.5+flight.throttle*.6+Math.sin(now*.025+i)*.12;
+  flame.material.opacity=.65+Math.sin(now*.02+i)*.15;
+ }
+ renderer.render(flightScene,flightCamera);
+}
+function drawFlightMap(){
+ const cv=$('orbit-map'),r=cv.getBoundingClientRect();if(!r.width||!r.height)return;
+ const ratio=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;
+ if(cv.width!==Math.round(w*ratio)||cv.height!==Math.round(h*ratio)){cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio)}
+ const c=cv.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);
+ c.fillStyle='#081521';c.fillRect(0,0,w,h);if(!flight)return;
+ const s=flightState(flight),orb=orbitElements(flight),R=PLANET.radius,range=Math.max(R*1.42,s.r*1.15,Number.isFinite(orb.apo)?Math.min(R*5,R+Math.max(0,orb.apo))*1.13:R*1.42);
+ const scale=(Math.min(w,h)/2-17)/range,cx=w/2,cy=h/2;
+ // The planet is drawn with launch position at the top of the map.
+ const toScreen=(x,y)=>[cx+y*scale,cy-x*scale];
+ c.strokeStyle='#183143';c.lineWidth=1;for(let x=cx%24;x<w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=cy%24;y<h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+ c.fillStyle='#163746';c.strokeStyle='#42a0bb';c.beginPath();c.arc(cx,cy,(R+PLANET.atmosphere)*scale,0,Math.PI*2);c.fill();c.stroke();
+ const g=c.createRadialGradient(cx-R*scale*.32,cy-R*scale*.4,0,cx,cy,R*scale);g.addColorStop(0,'#579ac3');g.addColorStop(.7,'#2d6484');g.addColorStop(1,'#153648');
+ c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*scale,0,Math.PI*2);c.fill();
+ // Predicted Keplerian orbit, ignoring subsequent thrust and atmospheric drag.
+ c.strokeStyle='#79cde3';c.lineWidth=1.4;c.setLineDash([4,4]);c.beginPath();let started=false;
+ if(orb.p>.01)for(let i=0;i<=360;i++){
+  const a=i/360*Math.PI*2,den=1+orb.eccentricity*Math.cos(a),rad=den>0?orb.p/den:-1;
+  if(rad<R||rad>range*1.6){started=false;continue}
+  const [px,py]=toScreen(rad*Math.cos(a+orb.angle),rad*Math.sin(a+orb.angle));if(started)c.lineTo(px,py);else{c.moveTo(px,py);started=true}
+ }
+ c.stroke();c.setLineDash([]);
+ c.strokeStyle='#eac06b';c.lineWidth=2;c.beginPath();flight.path.forEach((p,i)=>{const [x,y]=toScreen(p.x,p.y);if(i===0)c.moveTo(x,y);else c.lineTo(x,y)});c.stroke();
+ const [px,py]=toScreen(flight.x,flight.y);c.fillStyle='#fdf4ce';c.beginPath();c.arc(px,py,4,0,Math.PI*2);c.fill();
+ c.fillStyle='#a7c8d6';c.font='11px system-ui';c.textAlign='center';c.fillText(PLANET.name,cx,cy+4);
+}
+function updateFlightPanel(){
+ if(!flight)return;
+ const s=flightState(flight),o=orbitElements(flight),stage=stageParts(flight),fuel=remainingFuel(flight,stage),capacity=stage.reduce((v,n)=>v+(shape(n).fuel||0),0);
+ const km=x=>Number.isFinite(x)?(x/1000).toFixed(1)+' km':'Escape';
+ $('fl-time').textContent='T+'+Math.floor(flight.t/60).toString().padStart(2,'0')+':'+Math.floor(flight.t%60).toString().padStart(2,'0');
+ $('fl-status').textContent=flight.running?flight.result:flight.ended?flight.result:flight.ignited?'Paused':flight.result;
+ $('fl-alt').textContent=km(s.altitude);$('fl-speed').textContent=fmt(s.speed)+' m/s';
+ $('fl-vertical').textContent=fmt(s.vertical)+' m/s';$('fl-horizontal').textContent=fmt(s.horizontal)+' m/s';
+ $('fl-apo').textContent=km(o.apo);$('fl-peri').textContent=o.peri<0?'Impact path':km(o.peri);
+ $('fl-mass').textContent=fmt(flightMass(flight))+' kg';$('fl-q').textContent=(flight.dynamicPressure/1000).toFixed(1)+' kPa';
+ $('fl-stage').textContent=flight.stage+' / '+flight.maxStage;$('fl-fuel').textContent=fmt(fuel)+' kg / '+fmt(capacity)+' kg';$('fl-fuel-bar').style.width=(capacity?clamp(fuel/capacity*100,0,100):0)+'%';
+ $('fl-throttle-value').textContent=Math.round(flight.throttle*100)+'%';$('fl-pitch-value').textContent=Math.round(flight.pitch)+'°';
+ $('fl-throttle').value=Math.round(flight.throttle*100);$('fl-pitch').value=flight.pitch;$('fl-warp').value=String(flight.warp);
+ $('fl-ignite').textContent=flight.ended?'Flight ended':!flight.ignited?'Ignite engines':flight.running?'Pause':'Resume';
+ $('fl-ignite').disabled=flight.ended;$('fl-stage-button').disabled=!flight.ignited||!flight.airborne||flight.ended||flight.stage>=flight.maxStage;
+ $('fl-parachute').disabled=flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
+ $('fl-parachute').textContent=flight.chute?'Chute deployed':'Deploy parachute';
+ drawFlightMap();
+}
+function flightFrame(now){
+ if(!flight||$('flight').hidden)return;
+ const realDt=flightLast?Math.min(.12,Math.max(0,(now-flightLast)/1000)):0;flightLast=now;
+ let remaining=realDt*flight.warp;
+ if(flight.running)while(remaining>1e-8&&!flight.ended){const step=Math.min(.04,remaining);simulateFlight(flight,step);remaining-=step}
+ renderFlight3D(now);
+ if(now-flightUiAt>100){updateFlightPanel();flightUiAt=now}
+}
+function openFlight(){
+ if(held){notice('Place or cancel the held part before launching.');return}
+ const m=metrics();
+ if(!nodes.some(n=>n.id==='pod')){notice('Add a command pod.');return}
+ if(!m.first.some(p=>p.fuel)){notice('Add fuel to the first stage.');return}
+ if(m.thrust<=0){notice('Add an engine to the first stage.');return}
+ if(m.thrust<=m.mass*G){notice('Initial thrust is too low for liftoff. Add thrust or reduce mass.');return}
+ flight=createFlight(nodes);flightLast=0;flightUiAt=0;
+ $('editor').hidden=true;$('menu').hidden=true;$('flight').hidden=false;
+ $('flight-name').textContent=$('name').value||'Untitled vehicle';$('flight-view').prepend(renderer.domElement);controls.enabled=false;
+ try{makeFlightScene();resizeFlight();updateFlightPanel();flightNotice('Ready: ignite at full throttle. Steer gradually east once airborne.')}
+ catch(err){console.error(err);leaveFlight();notice('Flight graphics could not start.')}
+}
+function leaveFlight(){
+ if(!flight)return;
+ flight.running=false;
+ if(flightCraft)disposeGroup(flightCraft);
+ if(flightScene)disposeGroup(flightScene);
+ flightScene=flightCraft=flightCamera=flightFloor=flightChute=null;flightFlames=[];flight=null;
+ $('flight').hidden=true;$('editor').hidden=false;$('view').prepend(renderer.domElement);controls.enabled=true;resize();rebuild();fit();notice('Returned to assembly hangar. Your design is unchanged.');
+}
+function toggleFlight(){
+ if(!flight||flight.ended)return;
+ if(!flight.ignited){flight.ignited=true;flight.running=true;flight.result='Ignition';flightNotice('Ignition! Keep the rocket upright until it climbs.')}
+ else flight.running=!flight.running;
+ updateFlightPanel();
+}
+function stageFlight(){
+ if(!flight)return;
+ if(separateFlightStage(flight)){buildFlightVehicle();flightNotice('Stage separated. Upper stage selected; throttle is unchanged.');updateFlightPanel()}
+ else flightNotice('No next stage available yet.');
+}
+function chuteFlight(){
+ if(!flight)return;
+ if(deployFlightChute(flight)){flightNotice('Parachute deployed. Engines throttled down.');updateFlightPanel()}
+ else flightNotice('Deploy while descending below 8 km and slower than 250 m/s.');
+}
+function bindFlightUI(){
+ $('fl-ignite').onclick=toggleFlight;$('fl-stage-button').onclick=stageFlight;$('fl-parachute').onclick=chuteFlight;$('fl-return').onclick=leaveFlight;
+ $('fl-throttle').oninput=e=>{if(flight){flight.throttle=Number(e.target.value)/100;updateFlightPanel()}};
+ $('fl-pitch').oninput=e=>{if(flight){flight.pitch=Number(e.target.value);updateFlightPanel()}};
+ $('fl-warp').onchange=e=>{if(flight){flight.warp=Number(e.target.value);updateFlightPanel()}};
+ $('fl-upright').onclick=()=>{if(flight){flight.pitch=0;updateFlightPanel()}};
+ $('fl-prograde').onclick=()=>{if(flight){const s=flightState(flight);if(s.speed>1){flight.pitch=Math.atan2(s.horizontal,s.vertical)/deg;updateFlightPanel()}}};
+ $('fl-minus').onclick=()=>{if(flight){flight.pitch=clamp(flight.pitch-5,-180,180);updateFlightPanel()}};
+ $('fl-plus').onclick=()=>{if(flight){flight.pitch=clamp(flight.pitch+5,-180,180);updateFlightPanel()}};
+ if(window.ResizeObserver)new ResizeObserver(resizeFlight).observe($('flight-view'));else window.addEventListener('resize',resizeFlight);
+ window.addEventListener('keydown',e=>{
+  if(!flight||$('flight').hidden||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
+  let handled=true;
+  switch(e.key.toLowerCase()){
+   case 'a':flight.pitch=clamp(flight.pitch-2,-180,180);break;
+   case 'd':flight.pitch=clamp(flight.pitch+2,-180,180);break;
+   case 'w':flight.throttle=clamp(flight.throttle+.05,0,1);break;
+   case 's':flight.throttle=clamp(flight.throttle-.05,0,1);break;
+   case 'p':if(!e.repeat)toggleFlight();break;
+   case ' ':if(!e.repeat)stageFlight();break;
+   default:handled=false;
+  }
+  if(handled){e.preventDefault();updateFlightPanel()}
+ });
+}
+
 (async()=>{
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.1.7 ready';$('build-indicator').textContent='0.1.7';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.0 ready';$('build-indicator').textContent='0.2.0';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
