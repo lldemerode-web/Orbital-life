@@ -190,7 +190,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.12</span><span class="version">V0.2.12 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.13</span><span class="version">V0.2.13 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
@@ -225,7 +225,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.12</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.13</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -260,7 +260,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
  <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span></div>
  <aside id="map-maneuver" aria-label="Maneuver planner">
  <div class="maneuver-head"><h2>Maneuver node</h2><button id="maneuver-clear" disabled>Clear</button></div>
- <div class="transfer-summary"><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><button id="moon-transfer" title="Create an editable transfer node from a near-circular orbit">Plan Selene transfer</button></div>
+ <div class="transfer-summary"><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><button id="moon-transfer" title="Plan a transfer from your current orbital position">Plan Selene transfer now</button></div>
  <p id="maneuver-hint">Click the dashed blue orbit to place a node. Drag to pan.</p>
  <div id="maneuver-details" hidden>
   <div class="maneuver-step"><label for="maneuver-step">Adjustment</label><select id="maneuver-step"><option value="1">1 m/s</option><option value="10" selected>10 m/s</option><option value="50">50 m/s</option><option value="100">100 m/s</option></select></div>
@@ -278,7 +278,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.12 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.13 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -1233,7 +1233,7 @@ function firstReferenceEncounter(start){
 }
 let encounterCache={key:'',at:0,result:null};
 function encounterFor(f){
- const n=f.maneuver,planned=n&&n.body===(f.body||'planet')&&maneuverVector(n)?.dv>1e-6&&n.time>=f.t;
+ const n=f.maneuver,planned=n&&n.body===(f.body||'planet')&&maneuverVector(n)?.dv>1e-6&&(n.time>=f.t||(n.immediate&&!n.burnStarted));
  const key=planned?[n.time,n.x,n.y,n.prograde,n.radial,n.body].join(':'):'live:'+f.body;
  const now=Date.now();
  if(key===encounterCache.key&&(planned||now-encounterCache.at<1100))return encounterCache.result;
@@ -1241,45 +1241,107 @@ function encounterFor(f){
  const result=f.airborne&&!f.ended?firstReferenceEncounter(state):null;
  encounterCache={key,at:now,result};return result;
 }
+// Zero-revolution Lambert solver: find the inertial departure and arrival
+// velocities that join two positions in the selected time under Asterra gravity.
+function stumpff(z){
+ if(Math.abs(z)<1e-5)return {C:.5-z/24+z*z/720-z*z*z/40320,S:1/6-z/120+z*z/5040-z*z*z/362880};
+ if(z>0){const u=Math.sqrt(z);return {C:(1-Math.cos(u))/z,S:(u-Math.sin(u))/(u*u*u)}}
+ const u=Math.sqrt(-z);return {C:(Math.cosh(u)-1)/(-z),S:(Math.sinh(u)-u)/(u*u*u)};
+}
+function lambertNow(from,to,dt,dir,mu=PLANET.mu){
+ const r1=Math.hypot(from.x,from.y),r2=Math.hypot(to.x,to.y);
+ const cosine=clamp((from.x*to.x+from.y*to.y)/(r1*r2),-1,1);
+ const cross=from.x*to.y-from.y*to.x;
+ if(!r1||!r2||dt<=0||Math.abs(cross)/(r1*r2)<1e-7)return null;
+ const A=Math.sign(cross*dir)*Math.sqrt(r1*r2*(1+cosine));
+ if(Math.abs(A)<1e-6*Math.sqrt(r1*r2))return null;
+ function at(z){
+  const {C,S}=stumpff(z);if(!(C>0))return null;
+  const y=r1+r2+A*(z*S-1)/Math.sqrt(C);
+  if(!(y>0))return null;
+  const time=(Math.pow(y/C,1.5)*S+A*Math.sqrt(y))/Math.sqrt(mu);
+  return Number.isFinite(time)?{y,time}:null
+ }
+ let lo=-100,hi=4*Math.PI*Math.PI-1e-3;
+ const bottom=at(lo),top=at(hi);
+ if((bottom&&bottom.time>dt)||!top||top.time<dt)return null;
+ for(let i=0;i<58;i++){
+  const z=(lo+hi)/2,q=at(z);
+  if(!q||q.time<dt)lo=z;else hi=z;
+ }
+ const q=at((lo+hi)/2);if(!q||Math.abs(q.time-dt)>Math.max(.02,dt*1e-7))return null;
+ const F=1-q.y/r1,g=A*Math.sqrt(q.y/mu),Gdot=1-q.y/r2;
+ if(Math.abs(g)<1e-6)return null;
+ return {vx:(to.x-F*from.x)/g,vy:(to.y-F*from.y)/g,arrivalVx:(Gdot*to.x-from.x)/g,arrivalVy:(Gdot*to.y-from.y)/g};
+}
+// An outbound arc may have a low periapsis behind it; reject only atmospheric
+// intersections occurring before the planned lunar encounter.
+function firstAtmosphereTime(state,o){
+ const safeRadius=PLANET.radius+PLANET.atmosphere+50;
+ if(o.peri+PLANET.radius>=safeRadius)return Infinity;
+ if(o.eccentricity<1e-8)return 0;
+ const k=(o.p/safeRadius-1)/o.eccentricity;
+ if(k<-1||k>1)return Infinity;
+ const dir=Math.sign(state.x*state.vy-state.y*state.vx);
+ const t=timeToConicAngle(o,dir,Math.atan2(state.y,state.x),o.angle-dir*Math.acos(k));
+ return t===null?Infinity:t;
+}
 function planLunarTransfer(f){
  if(!f||f.body==='moon'||!f.airborne||f.ended)return null;
- const s=flightState(f),o=orbitElements(f),r=s.r;
- if(!o.stable||o.eccentricity>.08||r>=MOON.orbitRadius-MOON.soi)return null;
- const dir=Math.sign(f.x*f.vy-f.y*f.vx),predict=makeCoastPredictor(f);
- if(!predict||!dir)return null;
- const n=Math.sqrt(PLANET.mu/r**3),synodic=TAU/Math.abs(n-dir*MOON.rate);
- // Aim inside the lunar orbit by a flyby impact parameter rather than
- // targeting the centre of the moon. The encounter remains manually editable.
- const vArrival=Math.sqrt(PLANET.mu*(2/MOON.orbitRadius-2/(r+MOON.orbitRadius)));
- const relative=Math.max(100,Math.abs(dir*vArrival-MOON.rate*MOON.orbitRadius));
- const rp=MOON.radius+50000,impactParameter=rp*Math.sqrt(1+2*MOON.mu/(rp*relative**2));
- const target=MOON.orbitRadius-clamp(impactParameter,MOON.radius*1.3,MOON.soi*.65);
- function solution(t){
-  const q=predict(t);if(!q)return null;
-  const transferA=(q.r+target)/2,T=Math.PI*Math.sqrt(transferA**3/PLANET.mu);
-  const theta=Math.atan2(q.y,q.x),error=signedAngle(dir*(moonAt(f.t+t+T).angle-theta)-Math.PI);
-  return {q,theta,transferA,error,t}
+ const s=flightState(f),r=s.r;
+ if(s.altitude<PLANET.atmosphere+100||Math.abs(s.horizontal)<10||r>=MOON.orbitRadius-MOON.soi)return null;
+ const dir=Math.sign(s.horizontal),candidates=[],keys=new Set();
+ function candidate(dt,travel,offset,angle){
+  const key=[Math.round(dt),travel,offset,angle].join(':');if(keys.has(key))return;keys.add(key);
+  const m=moonAt(f.t+dt),u=m.angle+angle,target={x:m.x+offset*Math.cos(u),y:m.y+offset*Math.sin(u)};
+  const v=lambertNow(f,target,dt,travel);if(!v)return;
+  const vx=v.vx-f.vx,vy=v.vy-f.vy,dv=Math.hypot(vx,vy);
+  // Resolve the Lambert impulse into exactly the same nonorthogonal along-
+  // velocity and radial basis as the manual maneuver controls.
+  const prograde=(vx*s.ex+vy*s.ey)*s.speed/s.horizontal;
+  const radial=vx*s.ux+vy*s.uy-prograde*s.vertical/s.speed;
+  if(!Number.isFinite(dv)||Math.abs(prograde)>20000||Math.abs(radial)>20000||dv>12000)return;
+  const node={x:f.x,y:f.y,vx:f.vx,vy:f.vy,r,body:'planet',theta:Math.atan2(f.y,f.x),time:f.t,prograde,radial,immediate:true,burnStarted:false};
+  const state=afterNodeState(node),o=orbitElements(state);
+  if(firstAtmosphereTime(state,o)<dt-5)return;
+  candidates.push({node,dv,dt,travel,offset,angle})
  }
- let before=solution(45);if(!before)return null;
- const increment=Math.max(1,Math.min(15,synodic/180));
- for(let t=45+increment;t<45+synodic*2;t+=increment){
-  const next=solution(t);if(!next)return null;
-  if(before.error>=0&&next.error<=0&&before.error-next.error<Math.PI){
-   let lo=before.t,hi=t;
-   for(let i=0;i<35;i++){const mid=(lo+hi)/2;if(solution(mid).error>0)lo=mid;else hi=mid}
-   const {q,theta,transferA}=solution((lo+hi)/2),local=flightState(q);
-   const speed=dir*Math.sqrt(PLANET.mu*(2/q.r-1/transferA));
-   const prograde=(speed-local.horizontal)*local.speed/local.horizontal;
-   const radial=-local.vertical-prograde*local.vertical/local.speed;
-   return {...q,time:q.t,theta,prograde,radial}
+ // Search departure directions, arrival epochs and different flyby offsets.
+ // This does not teleport or advance the flight clock.
+ const minT=1500,maxT=30000,step=450;
+ for(let dt=minT;dt<=maxT;dt+=step){
+  for(const travel of [dir,-dir]){
+   for(const angle of [0,Math.PI,Math.PI/2,3*Math.PI/2])candidate(dt,travel,230000,angle);
   }
-  before=next;
  }
- return null;
+ if(!candidates.length)return null;
+ candidates.sort((a,b)=>a.dv-b.dv);
+ const seeds=candidates.slice(0,10);
+ for(const seed of seeds){
+  for(let dt=Math.max(minT,seed.dt-step);dt<=Math.min(maxT,seed.dt+step);dt+=75){
+   for(const off of [150000,230000,310000])candidate(dt,seed.travel,off,seed.angle)
+  }
+ }
+ candidates.sort((a,b)=>a.dv-b.dv);
+ let best=null,checked=0;
+ for(const c of candidates){
+  if(best&&c.dv>best.score+80)break;
+  if(checked++>=55)break;
+  const encounter=firstReferenceEncounter(afterNodeState(c.node));
+  if(!encounter||encounter.kind!=='entry'||encounter.orbit.peri<10000||encounter.time<=f.t)continue;
+  // Prefer modest delta-v and a useful, non-impact lunar flyby.
+  const score=c.dv+.035*Math.abs(encounter.orbit.peri/1000-50);
+  if(!best||score<best.score)best={score,node:c.node,encounter}
+ }
+ if(!best)return null;
+ // The map cache can reuse this validated prediction immediately.
+ best.node.plannedEncounter=best.encounter;
+ return best.node;
 }
 // Warp-to-node stops before burn start; normal engine and drag integration is retained.
 function startNodeWarp(f){
  const node=f?.maneuver,v=maneuverVector(node);
+ if(node?.immediate)return 'This transfer is planned for now. Point to maneuver and burn manually.';
  if(!node||!v||f.ended||!f.airborne||flightState(f).altitude<bodyOf(f).atmosphere+100)return 'Create a future node while coasting in space.';
  if(f.throttle>0&&fuelCompartments(f).some(g=>remainingFuel(f,g.parts)>.001))return 'Set throttle to zero before warping.';
  const burn=maneuverBurnEstimate(f,v.dv);
@@ -1658,6 +1720,7 @@ function syncManeuverInputs(){
 function updateManeuverPanel(){
  if(!flight)return;
  const n=flight.maneuver,v=maneuverVector(n);
+ if(n?.immediate&&flight.lastThrust>1)n.burnStarted=true;
  updateTransferPanel();
  $('maneuver-details').hidden=!n;
  $('maneuver-clear').disabled=!n;
@@ -1667,14 +1730,15 @@ function updateManeuverPanel(){
  const o=predictedManeuverOrbit(n),eta=n.time-flight.t,dv=v?.dv||0,estimate=maneuverBurnEstimate(flight,dv);
  const km=a=>Number.isFinite(a)?(a/1000).toFixed(1)+' km':'Escape';
  $('maneuver-dv').textContent=dv.toFixed(1)+' m/s';
- $('maneuver-eta').textContent=formatManeuverTime(eta);
+ $('maneuver-eta').textContent=n.immediate?'NOW':formatManeuverTime(eta);
  $('maneuver-burn').textContent=estimate.seconds===null?'No fueled engine':estimate.enough?estimate.seconds.toFixed(1)+' s':'Insufficient fuel';
- $('maneuver-start').textContent=estimate.enough?formatManeuverTime(eta-estimate.seconds/2):'—';
+ $('maneuver-start').textContent=estimate.enough?(n.immediate?'NOW':formatManeuverTime(eta-estimate.seconds/2)):'—';
  $('maneuver-apo').textContent=o?km(o.apo):'—';$('maneuver-peri').textContent=o?km(o.peri):'—';
  $('maneuver-sas').disabled=flight.ended||dv<1e-6;
- $('maneuver-summary').textContent='Maneuver '+formatManeuverTime(eta)+' · '+dv.toFixed(0)+' m/s';
+ $('maneuver-summary').textContent='Maneuver '+(n.immediate?'NOW':formatManeuverTime(eta))+' · '+dv.toFixed(0)+' m/s';
  let note='Vacuum prediction. Burn manually at the planned time.';
- if(eta<0)note='Node time passed. Reposition or clear the node after burning.';
+ if(n.immediate)note=n.burnStarted?'Burn started. Check the live encounter and replan if needed.':'Immediate transfer. Point to maneuver, burn now; replan if you wait.';
+ else if(eta<0)note='Node time passed. Reposition or clear the node after burning.';
  else if(n.r<bodyOf(n).radius+bodyOf(n).atmosphere)note='Node is in atmosphere; drag makes this ideal prediction less accurate.';
  else if(flight.lastThrust>1)note='Trajectory changes during thrust. Reposition the node if needed.';
  $('maneuver-note').textContent=Date.now()<maneuverFeedbackUntil?maneuverFeedback:note;
@@ -1693,7 +1757,7 @@ function clearManeuver(){
 function bindManeuverUI(){
  $('map-plan-toggle').onclick=()=>{const p=$('map-maneuver');p.hidden=!p.hidden;$('map-plan-toggle').setAttribute('aria-expanded',String(!p.hidden))};
  $('maneuver-clear').onclick=clearManeuver;
- $('moon-transfer').onclick=()=>{if(!flight)return;const node=planLunarTransfer(flight);if(!node){setManeuverFeedback('First reach a near-circular Asterra orbit above the atmosphere.');return}if(flight.warpTarget!=null)cancelNodeWarp(flight);flight.maneuver=node;maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=true;resetMapTransform();updateFlightPanel()};
+ $('moon-transfer').onclick=()=>{if(!flight)return;const state=flightState(flight);if(state.altitude<PLANET.atmosphere+100||Math.abs(state.horizontal)<10){setManeuverFeedback('Reach space above Asterra with sideways orbital velocity first.');return}const node=planLunarTransfer(flight);if(!node){setManeuverFeedback('No safe immediate transfer found. Move around your orbit and try again.');return}if(flight.warpTarget!=null||flight.warp!==1)cancelNodeWarp(flight);flight.maneuver=node;encounterCache={key:[node.time,node.x,node.y,node.prograde,node.radial,node.body].join(':'),at:Date.now(),result:node.plannedEncounter};maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=true;resetMapTransform();updateFlightPanel()};
  $('warp-node').onclick=()=>{if(!flight)return;if(flight.warpTarget!=null){cancelNodeWarp(flight);updateFlightPanel();return}const error=startNodeWarp(flight);if(error)setManeuverFeedback(error);updateFlightPanel()};
  $('map-system').onclick=()=>{mapSystem=!mapSystem;resetMapTransform();updateFlightPanel()};
  $('maneuver-reset').onclick=()=>{if(flight?.maneuver){if(flight.warpTarget!=null)cancelNodeWarp(flight);flight.maneuver.prograde=flight.maneuver.radial=0;syncManeuverInputs();updateFlightPanel()}};
@@ -2028,10 +2092,10 @@ function drawEncounter(c,f,g){
 }
 function updateTransferPanel(){
  if(!flight)return;
- const f=flight,n=f.maneuver,body=bodyOf(f),canTransfer=body===PLANET&&f.airborne&&!f.ended&&flightState(f).altitude>=PLANET.atmosphere;
+ const f=flight,n=f.maneuver,body=bodyOf(f),canTransfer=body===PLANET&&f.airborne&&!f.ended&&flightState(f).altitude>=PLANET.atmosphere+100;
  $('moon-transfer').hidden=body===MOON;$('moon-transfer').disabled=!canTransfer;
- $('warp-node').textContent=f.warpTarget!=null?'Cancel node warp':'Warp to burn';
- $('warp-node').disabled=!n||f.ended||(f.warpTarget==null&&n.time<=f.t);
+ $('warp-node').textContent=f.warpTarget!=null?'Cancel node warp':n?.immediate?'Burn now — no warp':'Warp to burn';
+ $('warp-node').disabled=!n||f.ended||n.immediate||(f.warpTarget==null&&n.time<=f.t);
  $('map-reference').textContent='Gravity: '+body.name+' · '+(body.g/G).toFixed(2)+' g at surface';
  if(!mapExpanded)return;
  const encounter=encounterFor(f),line=$('map-encounter');
@@ -2207,7 +2271,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.12 ready';$('build-indicator').textContent='0.2.12';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.13 ready';$('build-indicator').textContent='0.2.13';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
