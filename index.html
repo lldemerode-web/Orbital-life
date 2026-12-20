@@ -88,17 +88,42 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 }
 @media(max-height:480px) and (max-width:850px){#editor{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:28px minmax(0,1fr)}#editor #hangar{grid-column:1;grid-row:1/-1}#editor-switch{grid-column:2;grid-row:1}#editor .catalog,#editor .details{grid-column:2;grid-row:2}.flight-message{display:none!important}}
 
+
+/* Drag-and-drop staging sequence, visible from first event to last. */
+#parts,#stack,#stats{overflow-y:auto;min-height:0;max-height:100%;scrollbar-width:thin}
+#editor #vab-stages{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:0;scrollbar-width:thin;padding:0 2px 4px;position:relative}
+#editor .vab-stage-card{flex:none}
+.vab-stage-title{display:flex;align-items:center;flex-wrap:nowrap;gap:6px}
+.vab-stage-title .stage-event-count{margin:0 0 0 auto;white-space:nowrap;font-size:9px;color:#9cb6c3}
+.stage-grip{display:grid;place-items:center;flex:none;width:20px;min-height:24px;font:22px/1 system-ui;color:#91adba;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.draggable-stage,.draggable-action{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.draggable-stage .stage-grip,.draggable-action .stage-grip{touch-action:none}
+.draggable-action{background:#142a36;border:1px solid #36505d;border-radius:5px;margin-top:4px;padding:6px 3px;min-height:36px}
+.draggable-action:hover,.draggable-action:focus-visible,.flight-stage-action:hover{background:#184e44;border-color:#8af0c4;outline:none}
+.draggable-action:hover .stage-grip,.draggable-action:focus-visible .stage-grip{color:#a6f3d3}
+.stage-drop-gap{flex:0 0 14px;min-height:14px;display:grid;place-items:center;color:transparent;font-size:9px;line-height:1;border:1px dashed transparent;border-radius:4px;transition:background .1s,color .1s;user-select:none}
+.drag-in-progress .stage-drop-gap{color:#91b7bd;border-color:#436775}
+.drag-in-progress .stage-drop-gap.drop-ready{background:#245e50;border-color:#88e4bb;color:#e5ffed}
+.vab-stage-card.drop-ready{border-color:#83e9b6;background:#1a443b;box-shadow:inset 0 0 0 1px #83e9b6}
+.dragging-stage-item{opacity:.4;cursor:grabbing}
+.stage-drag-ghost{position:fixed;z-index:9999;pointer-events:none;background:#1f5346;border:1px solid #9becbe;border-radius:5px;padding:8px 11px;box-shadow:0 6px 18px #0009;font-size:12px;color:#e9fff0;max-width:200px}
+#flight .stage-panel{display:flex;flex-direction:column;max-height:min(51dvh,460px);gap:4px}
+#stage-stack{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#flight .stage-panel .current-stage{flex:none}
+.flight-stage-action{padding:2px 0;border-radius:3px;cursor:default}
+@media(max-width:850px){#editor .vab-stage-note{display:block;font-size:8px;line-height:1.15}.stage-drop-gap{flex-basis:12px;min-height:12px}.stage-grip{width:25px;min-height:28px}.vab-stage-action{min-height:34px}.vab-stage-title .stage-grip{min-height:22px}.vab-stage-title{padding:0 1px 2px}}
+
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.5</span><span class="version">V0.2.5 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.6</span><span class="version">V0.2.6 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
 <main id="editor" data-panel="catalog" hidden>
- <aside class="catalog"><h2>PART LIBRARY</h2><div id="parts"></div><div class="page-strip"><button id="parts-prev" type="button" aria-label="Previous page">‹</button><span id="parts-page">1 / 1</span><button id="parts-next" type="button" aria-label="Next page">›</button></div></aside>
+ <aside class="catalog"><h2>PART LIBRARY</h2><div id="parts"></div></aside>
  <section id="hangar">
     <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="held-label">No part held</span></div>
     <div id="view"><div id="snap-overlay" aria-hidden="true"></div><div id="hint">Choose a part to begin building.</div></div>
@@ -111,13 +136,13 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div class="detail-tabs"><button class="active" data-detail-tab="stages">Stages</button><button data-detail-tab="parts">Parts</button><button data-detail-tab="stats">Stats</button></div>
   <section class="detail-panel" id="detail-stages">
     <div class="vab-staging-heading"><h2>STAGING</h2><span><b id="vab-stage-count">0</b> stages</span><button id="reset-stages" title="Restore automatic staging">Reset</button></div>
-    <div class="page-strip"><button id="vab-stage-prev" type="button" aria-label="Previous page">‹</button><span id="vab-stage-page">1 / 1</span><button id="vab-stage-next" type="button" aria-label="Next page">›</button></div>
+    
     <div id="vab-stages"></div>
-    <div class="page-strip" id="vab-action-pager"><button id="vab-action-prev" type="button" aria-label="Previous page">‹</button><span id="vab-action-page">1 / 1</span><button id="vab-action-next" type="button" aria-label="Next page">›</button></div>
-    <small class="vab-stage-note">− Earlier · + Later · New splits a new stage</small>
+    
+    <small class="vab-stage-note">Drag parts between stages. Drop between cards to create a new stage. Drag a stage header to reorder it.</small>
   </section>
-  <section class="detail-panel" id="detail-parts" hidden><div id="stack"></div><div class="page-strip"><button id="stack-prev" type="button" aria-label="Previous page">‹</button><span id="stack-page">1 / 1</span><button id="stack-next" type="button" aria-label="Next page">›</button></div></section>
-  <section class="detail-panel" id="detail-stats" hidden><div id="stats"></div><div class="page-strip"><button id="stats-prev" type="button" aria-label="Previous page">‹</button><span id="stats-page">1 / 1</span><button id="stats-next" type="button" aria-label="Next page">›</button></div></section>
+  <section class="detail-panel" id="detail-parts" hidden><div id="stack"></div></section>
+  <section class="detail-panel" id="detail-stats" hidden><div id="stats"></div></section>
   <div class="editor-actions"><button id="save">Save</button><button id="launch">Launch vehicle</button></div>
  </aside>
 </main>
@@ -126,12 +151,12 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.5</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.6</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
   <div class="cockpit-subhead"><span id="fl-status">Ready on launch pad</span><div class="cockpit-tools"><button id="fl-stage-toggle" aria-expanded="true">Stages</button><button id="fl-telemetry-toggle" aria-expanded="true">Telemetry</button><button id="fl-controls-toggle" aria-expanded="true">Controls</button><button id="fl-reset-camera" title="Reset camera">Reset view</button></div></div>
-  <aside class="stage-panel" id="flight-stage-panel"><div class="instrument-title"><h2>STAGES</h2><strong id="fl-stage">1 / 1</strong></div><div class="page-strip"><button id="flight-stage-prev" type="button" aria-label="Previous page">‹</button><span id="flight-stage-page">1 / 1</span><button id="flight-stage-next" type="button" aria-label="Next page">›</button></div><div id="stage-stack"></div><div class="page-strip" id="flight-action-pager"><button id="flight-action-prev" type="button" aria-label="Previous page">‹</button><span id="flight-action-page">1 / 1</span><button id="flight-action-next" type="button" aria-label="Next page">›</button></div><div class="current-stage"><label>Active stage fuel</label><div class="fuel-track"><div id="fl-fuel-bar"></div></div><span id="fl-fuel" class="fuel-label"></span><div class="thrust-readout"><span>Thrust</span><strong id="fl-thrust">0 kN</strong></div></div></aside>
+  <aside class="stage-panel" id="flight-stage-panel"><div class="instrument-title"><h2>STAGES</h2><strong id="fl-stage">1 / 1</strong></div><div id="stage-stack"></div><div class="current-stage"><label>Active stage fuel</label><div class="fuel-track"><div id="fl-fuel-bar"></div></div><span id="fl-fuel" class="fuel-label"></span><div class="thrust-readout"><span>Thrust</span><strong id="fl-thrust">0 kN</strong></div></div></aside>
   <aside class="flight-panel" id="flight-telemetry-panel">
    <div class="instrument-title"><h2>ORBIT / FLIGHT</h2></div>
    <div id="map-home"><canvas id="orbit-map" aria-label="Planet and predicted orbital trajectory"></canvas></div>
@@ -165,7 +190,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.5 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.6 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -569,7 +594,7 @@ function drawNodes(){
 }
 function rebuild(){
  if(!rocket)return;
- disposeGroup(rocket);disposeGroup(ghost);meshes=[];snapShroud=null;snapShroudKey=null;
+ clearStageGlow();disposeGroup(rocket);disposeGroup(ghost);meshes=[];snapShroud=null;snapShroudKey=null;
  const omitted=held?.moving?new Set(held.items.map(n=>n.uid)):new Set();
  visibleNodes=nodes.filter(n=>!omitted.has(n.uid));
  // Keep the original assembly's coordinates during a move to avoid shifting attachment points.
@@ -679,91 +704,184 @@ function editableStagePlan(parts,physical=flightStages(parts,calcPositions(parts
  return [...map.entries()].sort((a,b)=>a[0]-b[0]).map(([_,actions],i)=>({number:i+1,actions:actions.sort((a,b)=>({decoupler:0,engine:1,parachute:2}[a.type]-{decoupler:0,engine:1,parachute:2}[b.type]))}));
 }
 function assignStageNumbers(parts,plan){for(const stage of plan)for(const action of stage.actions){const n=parts.find(n=>n.uid===action.uid);if(n)n.eventStage=stage.number}}
-function changeActionStage(uid,direction,insert=false){
- if(held){notice('Place or cancel the held part first.');return}
- const plans=editableStagePlan(nodes),source=plans.findIndex(s=>s.actions.some(a=>a.uid===uid));
- if(source<0)return;const action=plans[source].actions.find(a=>a.uid===uid);
- snapshot();
- if(insert){
-  plans[source].actions=plans[source].actions.filter(a=>a.uid!==uid);
-  plans.splice(source+1,0,{actions:[action]});
- }else{
-  let target=source+direction;
-  if(target<0){plans.unshift({actions:[]});target=0;plans[source+1].actions=plans[source+1].actions.filter(a=>a.uid!==uid)}
-  else{plans[source].actions=plans[source].actions.filter(a=>a.uid!==uid);if(target>=plans.length)plans.push({actions:[]})}
-  plans[target].actions.push(action);
+// Hover highlighting tracks the unique part ID, never the part type.
+let stageGlowMaterials=new Map(),stageGlowUid=null,stageGlowRoot=null;
+function clearStageGlow(){
+ for(const [material,old] of stageGlowMaterials){
+  if(old.emissive!==null)material.emissive.setHex(old.emissive);
+  material.emissiveIntensity=old.intensity;material.opacity=old.opacity;material.transparent=old.transparent;material.depthWrite=old.depthWrite;material.needsUpdate=true;
  }
- const next=plans.filter(s=>s.actions.length).map((s,i)=>({...s,number:i+1}));
- assignStageNumbers(nodes,next);vabStagePage=next.findIndex(s=>s.actions.some(a=>a.uid===uid));vabActionPage=Math.floor(next[vabStagePage].actions.findIndex(a=>a.uid===uid)/compactPageSize('actions'));updatePanel();
- notice(action.name+' moved to stage '+(vabStagePage+1)+'.');
+ stageGlowMaterials.clear();stageGlowUid=null;stageGlowRoot=null;
 }
-let vabStagePage=0,vabActionPage=0,partsPage=0,stackPage=0,statsPage=0,flightStagePage=0,flightActionPage=0;
-function arrowPage(prev,next,label,index,count,onChange){
- const pages=Math.max(1,count);$(label).textContent=(index+1)+' / '+pages;
- $(prev).disabled=index<=0;$(next).disabled=index>=pages-1;
- $(prev).onclick=()=>onChange(index-1);$(next).onclick=()=>onChange(index+1);
+function rememberGlowMaterial(material){
+ if(!stageGlowMaterials.has(material))stageGlowMaterials.set(material,{emissive:material.emissive?material.emissive.getHex():null,intensity:material.emissiveIntensity,opacity:material.opacity,transparent:material.transparent,depthWrite:material.depthWrite});
 }
-function smallEditor(){return window.innerWidth<=850}
-function compactPageSize(kind){
- const short=window.innerHeight<620;
- if(kind==='actions')return smallEditor()?1:short?2:4;
- if(kind==='parts')return smallEditor()?2:short?5:7;
- if(kind==='stack')return smallEditor()?2:short?5:8;
- return smallEditor()?3:short?5:10;
+function setStageGlow(uid,root=rocket){
+ if(uid===stageGlowUid&&root===stageGlowRoot)return;
+ clearStageGlow();if(!uid||!root)return;
+ stageGlowUid=uid;stageGlowRoot=root;
+ root.traverse(mesh=>{
+  if(!mesh.isMesh)return;
+  const covering=mesh.name==='interstage-shroud'&&mesh.userData.engine===uid;
+  if(mesh.userData.uid!==uid&&!covering)return;
+  for(const mat of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+   if(!mat)continue;rememberGlowMaterial(mat);
+   if(covering){mat.transparent=true;mat.opacity=.13;mat.depthWrite=false;mat.needsUpdate=true}
+   else if(mat.emissive){mat.emissive.setHex(0x32ffae);mat.emissiveIntensity=1.35}
+  }
+ });
 }
-function pageChildren(id,kind,prev,next,label,page,change){
- const list=[...$(id).children],size=compactPageSize(kind),count=Math.max(1,Math.ceil(list.length/size));page=clamp(page,0,count-1);
- list.forEach((child,i)=>child.hidden=i<page*size||i>=(page+1)*size);
- arrowPage(prev,next,label,page,count,change);return page;
+function bindStageGlow(row,uid,root){
+ row.dataset.partUid=uid;row.tabIndex=0;
+ row.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!stagingDrag?.moved)setStageGlow(uid,root())});
+ row.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&!stagingDrag&&stageGlowUid===uid)clearStageGlow()});
+ row.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')setStageGlow(uid,root())});
+ row.addEventListener('focus',()=>{if(!stagingDrag?.moved)setStageGlow(uid,root())});
+ row.addEventListener('blur',()=>{if(!stagingDrag?.moved&&stageGlowUid===uid)clearStageGlow()});
 }
-function pageBuilderLists(){
- partsPage=pageChildren('parts','parts','parts-prev','parts-next','parts-page',partsPage,n=>{partsPage=n;pageBuilderLists()});
- stackPage=pageChildren('stack','stack','stack-prev','stack-next','stack-page',stackPage,n=>{stackPage=n;pageBuilderLists()});
- statsPage=pageChildren('stats','stats','stats-prev','stats-next','stats-page',statsPage,n=>{statsPage=n;pageBuilderLists()});
+// Pure reorder: groups represent firing events, not physical fuel compartments.
+function reorderStagePlan(original,source,target){
+ const plan=original.map(s=>({actions:[...s.actions]}));
+ if(!source||!target)return original;
+ if(source.kind==='stage'){
+  const group=plan[source.index];if(!group||target.kind!=='gap')return original;
+  const dest=target.index>source.index?target.index-1:target.index;
+  plan.splice(source.index,1);plan.splice(clamp(dest,0,plan.length),0,group);
+ }else{
+  const sourceGroup=plan.find(g=>g.actions.some(a=>a.uid===source.uid));
+  if(!sourceGroup)return original;
+  if(target.kind==='group'&&plan[target.index]===sourceGroup)return original;
+  const action=sourceGroup.actions.find(a=>a.uid===source.uid);
+  sourceGroup.actions=sourceGroup.actions.filter(a=>a.uid!==source.uid);
+  if(target.kind==='group'){
+   if(!plan[target.index])return original;plan[target.index].actions.push(action);
+  }else if(target.kind==='gap')plan.splice(clamp(target.index,0,plan.length),0,{actions:[action]});
+  else return original;
+ }
+ return plan.filter(s=>s.actions.length).map((s,i)=>({number:i+1,actions:s.actions}));
 }
-function stageActionRow(action,stageNumber,maxStage,actionCount=2){
- const row=document.createElement('div');row.className='vab-stage-action';
+function stagePlanSignature(plan){return JSON.stringify(plan.map(s=>s.actions.map(a=>a.uid).sort()))}
+function commitStageDrop(source,target){
+ const plan=editableStagePlan(nodes),next=reorderStagePlan(plan,source,target);
+ if(stagePlanSignature(plan)===stagePlanSignature(next))return false;
+ snapshot();assignStageNumbers(nodes,next);updatePanel();notice('Stage sequence updated.');return true;
+}
+let stagingDrag=null,stageDragFrame=0;
+function clearStageDropMark(){
+ if(stagingDrag?.targetElement)stagingDrag.targetElement.classList.remove('drop-ready');
+ if(stagingDrag){stagingDrag.targetElement=null;stagingDrag.target=null}
+}
+function locateStageDrop(){
+ if(!stagingDrag?.moved)return;
+ const d=stagingDrag,under=document.elementFromPoint(d.x,d.y);
+ let el=under?.closest('[data-drop-kind]')||null;
+ if(el&&!$('vab-stages').contains(el))el=null;
+ if(el&&d.source.kind==='stage'&&el.dataset.dropKind==='group'){
+  const rect=el.getBoundingClientRect(),gap=Number(el.dataset.dropIndex)+(d.y>rect.top+rect.height/2?1:0);
+  el=$('vab-stages').querySelector('[data-drop-kind="gap"][data-drop-index="'+gap+'"]');
+ }
+ if(el===d.targetElement)return;
+ clearStageDropMark();if(!el)return;
+ d.targetElement=el;d.target={kind:el.dataset.dropKind,index:Number(el.dataset.dropIndex)};el.classList.add('drop-ready');
+}
+function scrollStageDrag(){
+ stageDragFrame=0;if(!stagingDrag?.moved)return;
+ const d=stagingDrag,container=$('vab-stages'),r=container.getBoundingClientRect();
+ if(d.x>=r.left-30&&d.x<=r.right+30){
+  const margin=Math.min(42,r.height*.25);
+  if(d.y<r.top+margin&&d.y>r.top-40)container.scrollTop-=Math.max(2,(r.top+margin-d.y)*.18);
+  else if(d.y>r.bottom-margin&&d.y<r.bottom+40)container.scrollTop+=Math.max(2,(d.y-r.bottom+margin)*.18);
+ }
+ locateStageDrop();stageDragFrame=requestAnimationFrame(scrollStageDrag);
+}
+function beginStageDrag(e,source,label,row,uid=null){
+ if(e.button!==0||e.isPrimary===false||stagingDrag)return;
+ if(held){notice('Place or cancel the held part first.');return}
+ if(e.pointerType==='touch'&&!e.target.closest('.stage-grip'))return;
+ stagingDrag={id:e.pointerId,source,label,row,uid,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,target:null,targetElement:null,ghost:null};
+ try{$('vab-stages').setPointerCapture(e.pointerId)}catch{}
+ e.preventDefault();if(uid)setStageGlow(uid,rocket);
+}
+function moveStageDrag(e){
+ const d=stagingDrag;if(!d||d.id!==e.pointerId)return;
+ d.x=e.clientX;d.y=e.clientY;
+ if(!d.moved&&Math.hypot(d.x-d.startX,d.y-d.startY)>5){
+  d.moved=true;d.row.classList.add('dragging-stage-item');$('vab-stages').classList.add('drag-in-progress');
+  const ghost=document.createElement('div');ghost.className='stage-drag-ghost';ghost.textContent=d.label;document.body.append(ghost);d.ghost=ghost;
+  stageDragFrame=requestAnimationFrame(scrollStageDrag);
+ }
+ if(d.moved){d.ghost.style.left=d.x+14+'px';d.ghost.style.top=d.y+10+'px';locateStageDrop();e.preventDefault()}
+}
+function finishStageDrag(e,cancelled=false){
+ const d=stagingDrag;if(!d||d.id!==e.pointerId)return;
+ if(d.moved&&!cancelled){d.x=e.clientX;d.y=e.clientY;locateStageDrop()}
+ const target=d.target;
+ clearStageDropMark();stagingDrag=null;
+ if(stageDragFrame)cancelAnimationFrame(stageDragFrame);stageDragFrame=0;
+ d.ghost?.remove();d.row.classList.remove('dragging-stage-item');$('vab-stages').classList.remove('drag-in-progress');
+ try{if($('vab-stages').hasPointerCapture(e.pointerId))$('vab-stages').releasePointerCapture(e.pointerId)}catch{}
+ if(d.moved){clearStageGlow();if(!cancelled&&target)commitStageDrop(d.source,target)}
+ else if(e.pointerType!=='touch')clearStageGlow();
+}
+function stageGrip(label){
+ const grip=document.createElement('span');grip.className='stage-grip';grip.textContent='⠿';grip.title=label;grip.setAttribute('aria-hidden','true');return grip;
+}
+function stageActionRow(action,index){
+ const row=document.createElement('div');row.className='vab-stage-action draggable-action';
+ const grip=stageGrip('Drag to move this part to a different stage');
  const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;icon.setAttribute('aria-hidden','true');
  const text=document.createElement('div');text.className='stage-action-text';
  const name=document.createElement('strong');name.textContent=action.name;
  const detail=document.createElement('small');detail.textContent=action.type==='engine'?'Ignite':action.type==='decoupler'?'Separate':'Arm recovery';
- text.append(name,detail);
- const controls=document.createElement('div');controls.className='stage-edit-actions';
- for(const [label,desc,dir,insert] of [['−','Move to earlier stage',-1,false],['+','Move to later stage',1,false],['New','Split into a new stage after this one',1,true]]){
-  const b=document.createElement('button');b.type='button';b.textContent=label;b.title=desc;b.setAttribute('aria-label',desc+' for '+action.name);
-  b.disabled=insert&&actionCount===1;
-  b.onclick=()=>changeActionStage(action.uid,dir,insert);
-  controls.append(b);
- }
- row.append(icon,text,controls);return row;
+ text.append(name,detail);row.append(grip,icon,text);
+ row.setAttribute('aria-label',action.name+', stage '+(index+1)+', drag to change stage');
+ bindStageGlow(row,action.uid,()=>rocket);
+ row.addEventListener('pointerdown',e=>beginStageDrag(e,{kind:'action',uid:action.uid},action.name,row,action.uid));
+ return row;
+}
+function stageGap(index){
+ const gap=document.createElement('div');gap.className='stage-drop-gap';gap.dataset.dropKind='gap';gap.dataset.dropIndex=String(index);gap.textContent='Drop here for a new stage';return gap;
 }
 function updateVabStages(){
- const container=$('vab-stages');container.replaceChildren();
+ const container=$('vab-stages'),scroll=container.scrollTop||0;container.replaceChildren();
  const stages=editableStagePlan(nodes);$('vab-stage-count').textContent=String(stages.length);
- vabStagePage=clamp(vabStagePage,0,Math.max(0,stages.length-1));
- arrowPage('vab-stage-prev','vab-stage-next','vab-stage-page',vabStagePage,stages.length,n=>{vabStagePage=n;vabActionPage=0;updateVabStages()});
- const stage=stages[vabStagePage];
- if(!stage){const empty=document.createElement('div');empty.className='vab-stage-empty';empty.textContent='Add an engine, decoupler or parachute.';container.append(empty);$('vab-action-pager').hidden=true;return}
- const card=document.createElement('section');card.className='vab-stage-card';
- const header=document.createElement('div');header.className='vab-stage-title';
- const id=document.createElement('span');id.className='vab-stage-number';id.textContent=stage.number;
- const title=document.createElement('strong');title.textContent='Stage '+stage.number;header.append(id,title);card.append(header);
- const size=compactPageSize('actions'),count=Math.ceil(stage.actions.length/size);vabActionPage=clamp(vabActionPage,0,count-1);
- for(const action of stage.actions.slice(vabActionPage*size,(vabActionPage+1)*size))card.append(stageActionRow(action,stage.number,stages.length,stage.actions.length));
- container.append(card);$('vab-action-pager').hidden=count<=1;
- arrowPage('vab-action-prev','vab-action-next','vab-action-page',vabActionPage,count,n=>{vabActionPage=n;updateVabStages()});
+ if(!stages.length){const empty=document.createElement('div');empty.className='vab-stage-empty';empty.textContent='Add an engine, decoupler or parachute.';container.append(empty);return}
+ container.append(stageGap(0));
+ for(const [index,stage] of stages.entries()){
+  const card=document.createElement('section');card.className='vab-stage-card';card.dataset.dropKind='group';card.dataset.dropIndex=String(index);
+  const header=document.createElement('div');header.className='vab-stage-title draggable-stage';
+  const grip=stageGrip('Drag to reorder this entire stage');
+  const id=document.createElement('span');id.className='vab-stage-number';id.textContent=stage.number;
+  const title=document.createElement('strong');title.textContent='Stage '+stage.number;
+  const count=document.createElement('small');count.className='stage-event-count';count.textContent=stage.actions.length+' part'+(stage.actions.length===1?'':'s');
+  header.append(grip,id,title,count);card.append(header);
+  header.addEventListener('pointerdown',e=>beginStageDrag(e,{kind:'stage',index},'Stage '+stage.number,header));
+  for(const action of stage.actions)card.append(stageActionRow(action,index));
+  container.append(card,stageGap(index+1));
+ }
+ container.scrollTop=scroll;
 }
+function bindStageDrag(){
+ const list=$('vab-stages');list.addEventListener('pointermove',moveStageDrag);
+ list.addEventListener('pointerup',e=>finishStageDrag(e));list.addEventListener('pointercancel',e=>finishStageDrag(e,true));
+ list.addEventListener('lostpointercapture',e=>finishStageDrag(e,true));
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-part-uid]')&&!stagingDrag)clearStageGlow()});
+ window.addEventListener('blur',()=>{if(stagingDrag)finishStageDrag({pointerId:stagingDrag.id},true);clearStageGlow()});
+}
+
 function bindBuilderPages(){
  for(const b of document.querySelectorAll('[data-editor-panel]'))b.onclick=()=>{
-  $('editor').dataset.panel=b.dataset.editorPanel;
+  clearStageGlow();$('editor').dataset.panel=b.dataset.editorPanel;
   for(const x of document.querySelectorAll('[data-editor-panel]'))x.classList.toggle('active',x===b);
   resize();
  };
  for(const b of document.querySelectorAll('[data-detail-tab]'))b.onclick=()=>{
+  clearStageGlow();
   for(const x of document.querySelectorAll('[data-detail-tab]')){x.classList.toggle('active',x===b);$('detail-'+x.dataset.detailTab).hidden=x!==b}
  };
- $('reset-stages').onclick=()=>{if(held){notice('Finish placement first.');return}snapshot();for(const n of nodes)delete n.eventStage;vabStagePage=vabActionPage=0;updatePanel();notice('Automatic staging restored.')};
- window.addEventListener('resize',()=>{if(!$('editor').hidden){pageBuilderLists();updateVabStages()}if(flight){cockpitStageKey='';drawCockpitStages()}});
+ $('reset-stages').onclick=()=>{if(held){notice('Finish placement first.');return}snapshot();for(const n of nodes)delete n.eventStage;updatePanel();notice('Automatic staging restored.')};
+ bindStageDrag();
+ window.addEventListener('resize',()=>{if(flight){cockpitStageKey='';drawCockpitStages()}});
 }
 
 function updatePanel(){
@@ -791,7 +909,6 @@ function updatePanel(){
   b.onclick=e=>{if(e.detail===0){if(held?.items.some(p=>p.uid===n.uid))cancel();else takeExisting(n.uid)}};
   $('stack').append(b)
  }
- pageBuilderLists();
  for(const b of $('parts').querySelectorAll('button'))b.classList.toggle('active',held&&!held.moving&&held.items[0].id===b.dataset.part);
  $('held-label').textContent=held?'Holding: '+shape(held.items[0]).name+(held.items.length>1?' + '+(held.items.length-1)+' parts':''):'No part held';
  $('cancel').disabled=!held;$('remove').disabled=!held;$('undo').disabled=!history.length;
@@ -1162,7 +1279,7 @@ function makeFlightScene(){
  flightCraft=new THREE.Group();flightScene.add(flightCraft);buildFlightVehicle();
 }
 function buildFlightVehicle(){
- disposeGroup(flightCraft);flightFlames=[];flightChute=null;
+ clearStageGlow();disposeGroup(flightCraft);flightFlames=[];flightChute=null;
  const list=activeParts(flight),ps=flight.ps;
  if(!list.length)return;
  const bottom=Math.min(...list.map(n=>ps.get(n.uid).y-shape(n).h/2)),top=Math.max(...list.map(n=>ps.get(n.uid).y+shape(n).h/2));
@@ -1195,7 +1312,7 @@ function setCockpitPanel(panelId,buttonId,show){
 }
 function resetCockpitCamera(){cameraYaw=.42;cameraElevation=.12;cameraZoom=1;cameraDrag=null}
 function resetCockpitView(){
- cockpitStageKey='';flightStagePage=flightActionPage=0;resetCockpitCamera();
+ cockpitStageKey='';resetCockpitCamera();
  const wide=window.innerWidth>740&&window.innerHeight>460;
  setCockpitPanel('flight-stage-panel','fl-stage-toggle',wide);
  setCockpitPanel('flight-telemetry-panel','fl-telemetry-toggle',wide);
@@ -1203,24 +1320,23 @@ function resetCockpitView(){
 }
 function drawCockpitStages(){
  if(!flight)return;
- const key=flight.stage+'/'+flightStagePage+'/'+flightActionPage+'/'+window.innerHeight;if(key===cockpitStageKey)return;cockpitStageKey=key;
- const stack=$('stage-stack');stack.replaceChildren();
- flightStagePage=clamp(flightStagePage,0,Math.max(0,flight.events.length-1));
- const stage=flight.events[flightStagePage];
- arrowPage('flight-stage-prev','flight-stage-next','flight-stage-page',flightStagePage,flight.events.length,n=>{flightStagePage=n;flightActionPage=0;drawCockpitStages()});
- if(!stage){$('flight-action-pager').hidden=true;return}
- const i=stage.number,row=document.createElement('div');row.className='stage-row'+(i===flight.stage+1?' active':i<=flight.stage?' spent':'');
- const index=document.createElement('span');index.className='stage-number';index.textContent=i;
- const desc=document.createElement('div');desc.className='stage-description';
- const size=window.innerHeight<650?1:3,count=Math.ceil(stage.actions.length/size);flightActionPage=clamp(flightActionPage,0,count-1);
- for(const action of stage.actions.slice(flightActionPage*size,(flightActionPage+1)*size)){
-  const label=document.createElement('div');label.className='flight-stage-action';
-  const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;
-  const text=document.createElement('span');text.textContent=action.name;label.append(icon,text);desc.append(label)
+ const key=flight.stage+'/'+flight.maxStage;if(key===cockpitStageKey)return;cockpitStageKey=key;
+ const stack=$('stage-stack');stack.replaceChildren();let nextRow=null;
+ for(const stage of flight.events){
+  const i=stage.number,row=document.createElement('div');row.className='stage-row'+(i===flight.stage+1?' active':i<=flight.stage?' spent':'');
+  const index=document.createElement('span');index.className='stage-number';index.textContent=i;
+  const desc=document.createElement('div');desc.className='stage-description';
+  for(const action of stage.actions){
+   const label=document.createElement('div');label.className='flight-stage-action';
+   const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;
+   const text=document.createElement('span');text.textContent=action.name;label.append(icon,text);
+   if(!flight.detached.has(action.uid))bindStageGlow(label,action.uid,()=>flightCraft);
+   desc.append(label);
+  }
+  const state=document.createElement('small');state.style.display='block';state.textContent=i<=flight.stage?'Fired':i===flight.stage+1?'Next to fire':'Standby';desc.append(state);row.append(index,desc);stack.append(row);
+  if(i===flight.stage+1)nextRow=row;
  }
- const state=document.createElement('small');state.style.display='block';state.textContent=i<=flight.stage?'Fired':i===flight.stage+1?'Next to fire':'Standby';
- desc.append(state);row.append(index,desc);stack.append(row);$('flight-action-pager').hidden=count<=1;
- arrowPage('flight-action-prev','flight-action-next','flight-action-page',flightActionPage,count,n=>{flightActionPage=n;drawCockpitStages()});
+ if(nextRow&&stack.clientHeight)stack.scrollTop=Math.max(0,nextRow.offsetTop-stack.offsetTop-4);
 }
 function attitudeDirection(angle,radius){return [Math.sin(angle*deg)*radius,-Math.cos(angle*deg)*radius]}
 // Position vectors are planar: the nav sphere projects their angular positions
@@ -1450,7 +1566,7 @@ function openFlight(){
 }
 function leaveFlight(){
  if(!flight)return;
- if(mapExpanded)setMapExpanded(false);throttleKeys.clear();
+ clearStageGlow();if(mapExpanded)setMapExpanded(false);throttleKeys.clear();
  flight.running=false;
  if(flightCraft)disposeGroup(flightCraft);
  if(flightScene)disposeGroup(flightScene);
@@ -1465,7 +1581,7 @@ function toggleFlight(){
 function stageFlight(){
  if(!flight)return;
  if(fireFlightStage(flight)){
-  buildFlightVehicle();flightStagePage=Math.min(flight.stage,flight.maxStage-1);flightActionPage=0;cockpitStageKey='';
+  buildFlightVehicle();cockpitStageKey='';
   const event=flight.stageEvents.at(-1);
   const details=[event.removed.length?'Separation':null,event.activated.length?'Ignition':null,event.armed.length?'Recovery armed':null].filter(Boolean);
   flightNotice('Stage '+flight.stage+' fired'+(details.length?' · '+details.join(' · '):'')+'.');updateFlightPanel()
@@ -1528,7 +1644,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.5 ready';$('build-indicator').textContent='0.2.5';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.6 ready';$('build-indicator').textContent='0.2.6';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
