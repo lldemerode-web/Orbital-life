@@ -191,6 +191,8 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .apsis-time{display:block;color:#b5d5e7;font-size:10px;line-height:1.15;margin-top:2px}.stage-dv{display:block;color:#a5e6be;font-size:10px;font-variant-numeric:tabular-nums}.apsis-buttons{display:flex;gap:5px}.apsis-buttons button{flex:1}.maneuver-progress{height:5px;overflow:hidden;background:#7b87953f;margin:7px 0;border-radius:3px}.maneuver-progress>div{height:100%;width:0%;background:#a6edb4}.maneuver-data #maneuver-remaining{color:#b7f2c6}#target-nav{color:#ffcb85;font-size:10px}#target-readout{margin-top:5px}#target-selene[aria-pressed="true"]{border-color:#ffcb85;color:#ffcb85}
 
 #part-filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;flex-shrink:0}#part-filters button{padding:4px 7px;min-height:27px;font-size:10px;line-height:1.1;flex:1}#part-filters .active{color:#abebd0;border-color:#8de1b6}#parts button .part-spec{display:block;color:#a6d5df;font-weight:600;line-height:1.25;margin-top:3px}#parts button[data-part="radsep"] .part-spec{color:#f3c478}#parts button{min-height:50px}#parts{overflow-y:auto;min-height:0} .catalog{min-height:0}
+
+.engine-fuel-meter{margin:3px 0 7px;padding:2px 0 2px 5px;min-width:0;line-height:1.2}.engine-fuel-value{font-size:10px;color:#c2e5ce;font-variant-numeric:tabular-nums}.engine-fuel-track{height:5px;margin:4px 0;background:#6c84913d;border-radius:2px;overflow:hidden}.engine-fuel-fill{height:100%;width:0;background:#72dfa5;border-radius:2px}.engine-fuel-state{font-size:9px;color:#adbac7;display:block}.engine-fuel-meter.empty .engine-fuel-value{color:#ffd492}.engine-fuel-meter.detached{opacity:.45}.engine-fuel-name{font-size:11px;font-weight:600;margin-bottom:2px}.engine-fuel-summary{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#c7e4d7;padding:5px 0 7px;border-bottom:1px solid #8da9b649}#map-engine-fuel-panel{position:absolute;z-index:5;top:145px;right:85px;width:235px;max-height:calc(100dvh - 179px);overflow:auto;scrollbar-width:thin;padding:9px;border:1px solid #87bba475;background:transparent;border-radius:6px;color:#edf2fd;text-shadow:0 1px 3px #081521}#map-engine-fuel-panel .engine-fuel-meter{border-bottom:1px solid #8da9b628;padding:5px 0 6px}.map-zoom #map-fuel-toggle[aria-expanded="true"]{color:#8ee2b8;border-color:#8ee2b8}@media(max-width:580px){#map-engine-fuel-panel{right:73px;top:153px;width:min(225px,60vw);padding:6px;max-height:calc(100dvh - 185px)}}
 </style>
 </head>
 <body>
@@ -258,11 +260,11 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
  </div>
  <div id="full-map-canvas"></div>
  <div class="map-flight-readout">
-  <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong><small id="map-apo-time" class="apsis-time">—</small></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong><small id="map-peri-time" class="apsis-time">—</small></div><div><span>STAGE FUEL</span><strong id="map-fuel">0 kg</strong><small id="map-stage-dv" class="apsis-time">0 m/s</small></div>
+  <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong><small id="map-apo-time" class="apsis-time">—</small></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong><small id="map-peri-time" class="apsis-time">—</small></div><div><span>ALL ENGINE FUEL</span><strong id="map-fuel">0 kg</strong><small id="map-stage-dv" class="apsis-time">0 m/s</small></div>
  </div>
- <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-system" aria-pressed="false" title="Toggle system map">System</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button></div>
+ <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-system" aria-pressed="false" title="Toggle system map">System</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button><button id="map-fuel-toggle" aria-expanded="false" aria-controls="map-engine-fuel-panel" title="Show all engine fuel bars">Fuel</button></div>
  <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span></div>
- <aside id="map-maneuver" aria-label="Maneuver planner">
+ <aside id="map-engine-fuel-panel" hidden aria-label="All engine fuel"><div class="maneuver-head"><h2>ENGINE FUEL</h2></div><div class="engine-fuel-summary"><span>Total usable fuel</span><strong id="map-engine-fuel-total">0 kg</strong></div><div id="map-engine-fuel-list"></div></aside><aside id="map-maneuver" aria-label="Maneuver planner">
  <div class="maneuver-head"><h2>Maneuver node</h2><button id="maneuver-clear" disabled>Clear</button></div>
  <div class="transfer-summary"><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><button id="moon-transfer" title="Plan a transfer from your current orbital position">Plan Selene transfer now</button><button id="moon-insertion" hidden>Plan lunar orbit insertion</button><button id="target-selene" aria-pressed="false">Target Selene</button><div id="target-readout" hidden class="maneuver-data"><div><span>Distance to center</span><strong id="target-distance">—</strong></div><div><span>Relative speed</span><strong id="target-speed">—</strong></div><div><span>Closing speed</span><strong id="target-closing">—</strong></div></div><div class="apsis-buttons"><button id="warp-apo">Warp to AP</button><button id="warp-peri">Warp to PE</button></div></div>
  <p id="maneuver-hint">Click the dashed blue orbit to place a node. Drag to pan.</p>
@@ -282,7 +284,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.15 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.15.1 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -1639,6 +1641,54 @@ function fuelCompartments(f,engineIds=f.engines){
  }
  return [...groups.values()];
 }
+// Read-only fuel telemetry for every engine, including unfired stages.
+function engineFuelReadouts(f){
+ const all=f.parts.filter(n=>shape(n).thrust),groups=new Map();
+ for(const n of activeParts(f)){
+  const key=f.stageOf[n.uid];
+  if(!groups.has(key))groups.set(key,{remaining:0,capacity:0,engines:0});
+  const g=groups.get(key),p=shape(n);
+  g.remaining+=f.fuel[n.uid]||0;g.capacity+=p.fuel||0;if(p.thrust)g.engines++;
+ }
+ const engines=all.map((n,i)=>{
+  const detached=f.detached.has(n.uid),group=f.stageOf[n.uid],g=groups.get(group);
+  const remaining=detached?0:g?.remaining||0,capacity=detached?0:g?.capacity||0,
+   active=!detached&&f.engines.has(n.uid),shared=!detached&&(g?.engines||0)>1;
+  return {uid:n.uid,name:shape(n).name,number:i+1,group,remaining,capacity,shared,detached,active,
+   state:detached?'Separated':capacity<=0?'No tank':remaining<=1e-6?'Empty':active?'Ignited':'Standby',
+   fraction:capacity?clamp(remaining/capacity,0,1):0}
+ });
+ const totals=[...groups.values()].filter(g=>g.engines>0).reduce((a,g)=>({remaining:a.remaining+g.remaining,capacity:a.capacity+g.capacity}),{remaining:0,capacity:0});
+ return {engines,totals};
+}
+function makeEngineFuelMeter(uid,title=null){
+ const row=document.createElement('div');row.className='engine-fuel-meter';row.dataset.engineFuel=uid;
+ if(title){const name=document.createElement('div');name.className='engine-fuel-name';name.textContent=title;row.append(name)}
+ const label=document.createElement('div');label.className='engine-fuel-value';
+ const track=document.createElement('div');track.className='engine-fuel-track';
+ const fill=document.createElement('div');fill.className='engine-fuel-fill';track.append(fill);
+ const state=document.createElement('small');state.className='engine-fuel-state';
+ row.append(label,track,state);
+ return row;
+}
+let engineFuelMapKey='';
+function updateEngineFuelMeters(f){
+ const {engines,totals}=engineFuelReadouts(f),byUid=new Map(engines.map(e=>[e.uid,e]));
+ const panel=$('map-engine-fuel-list'),key=engines.map(e=>e.uid).join('|');
+ if(engineFuelMapKey!==key||panel.children.length!==engines.length){
+  engineFuelMapKey=key;panel.replaceChildren(...engines.map(e=>makeEngineFuelMeter(e.uid,'E'+e.number+' · '+e.name)));
+ }
+ for(const el of document.querySelectorAll('[data-engine-fuel]')){
+  const e=byUid.get(el.dataset.engineFuel);if(!e)continue;
+  el.classList.toggle('detached',e.detached);el.classList.toggle('empty',!e.detached&&e.remaining<=1e-6);
+  const label=el.querySelector('.engine-fuel-value'),state=el.querySelector('.engine-fuel-state'),fill=el.querySelector('.engine-fuel-fill');
+  label.textContent=e.detached?'—':fmt(e.remaining)+' / '+fmt(e.capacity)+' kg';
+  state.textContent=e.detached?'Separated':e.state+' · '+(e.shared?'Shared tank G':'Tank G')+e.group;
+  fill.style.width=(e.fraction*100).toFixed(1)+'%';
+ }
+ $('map-engine-fuel-total').textContent=fmt(totals.remaining)+' / '+fmt(totals.capacity)+' kg';
+ return totals;
+}
 function stageParts(f){
  const ids=f.stage===0?new Set((f.events[0]?.actions||[]).filter(a=>a.type==='engine').map(a=>a.uid)):f.engines;
  return fuelCompartments(f,ids).flatMap(g=>g.parts);
@@ -2021,7 +2071,8 @@ function clearManeuver(){
  updateFlightPanel();
 }
 function bindManeuverUI(){
- $('map-plan-toggle').onclick=()=>{const p=$('map-maneuver');p.hidden=!p.hidden;$('map-plan-toggle').setAttribute('aria-expanded',String(!p.hidden))};
+ $('map-plan-toggle').onclick=()=>{const p=$('map-maneuver');p.hidden=!p.hidden;$('map-plan-toggle').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden&&window.innerWidth<800){$('map-engine-fuel-panel').hidden=true;$('map-fuel-toggle').setAttribute('aria-expanded','false')}};
+ $('map-fuel-toggle').onclick=()=>{const p=$('map-engine-fuel-panel');p.hidden=!p.hidden;$('map-fuel-toggle').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden&&window.innerWidth<800){$('map-maneuver').hidden=true;$('map-plan-toggle').setAttribute('aria-expanded','false')}};
  $('maneuver-clear').onclick=clearManeuver;
  $('moon-transfer').onclick=()=>{if(!flight)return;const state=flightState(flight);if(state.altitude<PLANET.atmosphere+100||Math.abs(state.horizontal)<10){setManeuverFeedback('Reach space above Asterra with sideways orbital velocity first.');return}const node=planLunarTransfer(flight);if(!node){setManeuverFeedback('No safe immediate transfer found. Move around your orbit and try again.');return}if(flight.warpTarget!=null||flight.warp!==1)cancelNodeWarp(flight);flight.maneuver=node;encounterCache={key:[node.time,node.x,node.y,node.prograde,node.radial,node.body].join(':'),at:Date.now(),result:node.plannedEncounter};maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=true;resetMapTransform();updateFlightPanel()};
  $('warp-node').onclick=()=>{if(!flight)return;if(flight.warpTarget!=null&&flight.warpKind==='node'){cancelNodeWarp(flight);updateFlightPanel();return}const error=startNodeWarp(flight);if(error)setManeuverFeedback(error);updateFlightPanel()};
@@ -2171,7 +2222,7 @@ function resetCockpitView(){
 function drawCockpitStages(){
  if(!flight)return;
  const key=flight.stage+'/'+flight.maxStage;if(key===cockpitStageKey)return;cockpitStageKey=key;
- const stack=$('stage-stack');stack.replaceChildren();let nextRow=null;
+ const stack=$('stage-stack');stack.replaceChildren();let nextRow=null;const engineNumbers=new Map(engineFuelReadouts(flight).engines.map(e=>[e.uid,e.number]));
  for(const stage of flight.events){
   const i=stage.number,row=document.createElement('div');row.className='stage-row'+(i===flight.stage+1?' active':i<=flight.stage?' spent':'');
   const index=document.createElement('span');index.className='stage-number';index.textContent=i;
@@ -2179,9 +2230,14 @@ function drawCockpitStages(){
   for(const action of stage.actions){
    const label=document.createElement('div');label.className='flight-stage-action';
    const icon=document.createElement('span');icon.className='stage-part-icon '+action.type;
-   const text=document.createElement('span');text.textContent=action.name;label.append(icon,text);
+   const text=document.createElement('span');text.textContent=action.type==='engine'?'E'+engineNumbers.get(action.uid)+' · '+action.name:action.name;label.append(icon,text);
    if(!flight.detached.has(action.uid))bindStageGlow(label,action.uid,()=>flightCraft);
    desc.append(label);
+   if(action.type==='engine'){
+    const meter=makeEngineFuelMeter(action.uid);
+    if(!flight.detached.has(action.uid))bindStageGlow(meter,action.uid,()=>flightCraft);
+    desc.append(meter);
+   }
   }
   const state=document.createElement('small');state.style.display='block';state.textContent=i<=flight.stage?'Fired':i===flight.stage+1?'Next to fire':'Standby';desc.append(state);const dv=document.createElement('small');dv.className='stage-dv';dv.dataset.stageDv=String(i);desc.append(dv);row.append(index,desc);stack.append(row);
   if(i===flight.stage+1)nextRow=row;
@@ -2434,13 +2490,13 @@ function updateFlightPanel(){
  $('nav-pitch').textContent=Math.round(flight.pitch)+'°';
  $('fl-thrust').textContent=(flight.lastThrust/1000).toFixed(1)+' kN';
  $('fl-throttle-fill').style.height=Math.round(flight.throttle*100)+'%';
- updateManeuverPanel();drawCockpitStages();updateStageDeltaV(flight);updateApsisDisplay(flight);drawAttitudeDial();updateCockpitLayout();
+ updateManeuverPanel();drawCockpitStages();const engineFuel=updateEngineFuelMeters(flight);updateStageDeltaV(flight);updateApsisDisplay(flight);drawAttitudeDial();updateCockpitLayout();
  if(mapExpanded){
   $('map-body-name').textContent=(mapSystem?'ASTERRA SYSTEM':bodyOf(flight).name.toUpperCase())+' / ORBITAL MAP';$('map-system').textContent=mapSystem?'Local':'System';$('map-system').setAttribute('aria-pressed',String(mapSystem));
   $('map-time').textContent=$('fl-time').textContent+' · '+$('fl-status').textContent;
   $('map-alt').textContent=$('fl-alt').textContent;$('map-speed').textContent=$('fl-speed').textContent;
   $('map-apo').textContent=$('fl-apo').textContent;$('map-peri').textContent=$('fl-peri').textContent;
-  $('map-fuel').textContent=fmt(fuel)+' kg';$('map-sas-status').textContent=flight.sasEnabled?'SAS: '+SAS_MODES[flight.sasMode]:'SAS off';
+  $('map-fuel').textContent=fmt(engineFuel.remaining)+' kg';$('map-sas-status').textContent=flight.sasEnabled?'SAS: '+SAS_MODES[flight.sasMode]:'SAS off';
   $('map-warp').value=String(flight.warp);
  }
  drawFlightMap();
@@ -2460,7 +2516,7 @@ function openFlight(){
  if(!nodes.some(n=>n.id==='pod')){notice('Add a command pod.');return}
  if(!nodes.some(n=>shape(n).fuel)){notice('Add fuel to the rocket.');return}
  if(!nodes.some(n=>shape(n).thrust)){notice('Add an engine.');return}
- flight=createFlight(nodes);mapSystem=false;encounterCache={key:'',at:0,result:null};maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');flightLast=0;flightUiAt=0;throttleKeys.clear();resetMapTransform();
+ flight=createFlight(nodes);engineFuelMapKey='';$('map-engine-fuel-panel').hidden=true;$('map-fuel-toggle').setAttribute('aria-expanded','false');mapSystem=false;encounterCache={key:'',at:0,result:null};maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');flightLast=0;flightUiAt=0;throttleKeys.clear();resetMapTransform();
  $('editor').hidden=true;$('menu').hidden=true;$('flight').hidden=false;document.body.classList.add('in-flight');
  $('flight-name').textContent=$('name').value||'Untitled vehicle';$('flight-view').prepend(renderer.domElement);controls.enabled=false;
  try{makeFlightScene();resizeFlight();resetCockpitView();updateFlightPanel();flightNotice('Ready: press SPACE or Fire stage 1 to start the sequence.')}
@@ -2549,7 +2605,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.15 ready';$('build-indicator').textContent='0.2.15';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.15.1 ready';$('build-indicator').textContent='0.2.15.1';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
@@ -2557,6 +2613,3 @@ function bindFlightUI(){
 </script>
 
 </body></html>
-
-
-
