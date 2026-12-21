@@ -193,6 +193,19 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 #part-filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;flex-shrink:0}#part-filters button{padding:4px 7px;min-height:27px;font-size:10px;line-height:1.1;flex:1}#part-filters .active{color:#abebd0;border-color:#8de1b6}#parts button .part-spec{display:block;color:#a6d5df;font-weight:600;line-height:1.25;margin-top:3px}#parts button[data-part="radsep"] .part-spec{color:#f3c478}#parts button{min-height:50px}#parts{overflow-y:auto;min-height:0} .catalog{min-height:0}
 
 .engine-fuel-meter{margin:3px 0 7px;padding:2px 0 2px 5px;min-width:0;line-height:1.2}.engine-fuel-value{font-size:10px;color:#c2e5ce;font-variant-numeric:tabular-nums}.engine-fuel-track{height:5px;margin:4px 0;background:#6c84913d;border-radius:2px;overflow:hidden}.engine-fuel-fill{height:100%;width:0;background:#72dfa5;border-radius:2px}.engine-fuel-state{font-size:9px;color:#adbac7;display:block}.engine-fuel-meter.empty .engine-fuel-value{color:#ffd492}.engine-fuel-meter.detached{opacity:.45}.engine-fuel-name{font-size:11px;font-weight:600;margin-bottom:2px}.engine-fuel-summary{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#c7e4d7;padding:5px 0 7px;border-bottom:1px solid #8da9b649}#map-engine-fuel-panel{position:absolute;z-index:5;top:145px;right:85px;width:235px;max-height:calc(100dvh - 179px);overflow:auto;scrollbar-width:thin;padding:9px;border:1px solid #87bba475;background:transparent;border-radius:6px;color:#edf2fd;text-shadow:0 1px 3px #081521}#map-engine-fuel-panel .engine-fuel-meter{border-bottom:1px solid #8da9b628;padding:5px 0 6px}.map-zoom #map-fuel-toggle[aria-expanded="true"]{color:#8ee2b8;border-color:#8ee2b8}@media(max-width:580px){#map-engine-fuel-panel{right:73px;top:153px;width:min(225px,60vw);padding:6px;max-height:calc(100dvh - 185px)}}
+
+/* Battery telemetry stays transparent over the flight view. */
+#power-status{flex:0 0 100%;min-width:0;color:#e1f2f4;text-shadow:0 1px 3px #071014;padding:0 3px 3px}
+.power-readout{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center;font-size:11px;line-height:1.2}
+.power-readout b{font-size:10px;letter-spacing:.07em;color:#a6dfc9}
+.power-readout strong{font-variant-numeric:tabular-nums}
+#power-light,#power-rates{color:#c0dbdf}
+#power-status.low #power-charge{color:#ffbd86}
+#power-status #solar-toggle{flex:0 0 auto;min-height:26px!important;font-size:10px!important;padding:4px 8px!important;margin-left:auto}
+.power-track{height:4px;background:rgba(173,211,211,.24);border-radius:3px;margin-top:4px;overflow:hidden}
+#power-bar{height:100%;background:#8bd8b4;width:100%}
+#power-status.low #power-bar{background:#ffb975}
+@media(max-width:650px){.power-readout{font-size:10px;gap:4px 8px}#power-status #solar-toggle{margin-left:0}}
 </style>
 </head>
 <body>
@@ -203,7 +216,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
 <main id="editor" data-panel="catalog" hidden>
- <aside class="catalog"><h2>PART LIBRARY</h2><div id="part-filters" role="group" aria-label="Part categories"><button class="active" data-category-filter="all" aria-pressed="true">All</button><button data-category-filter="fuel" aria-pressed="false">Fuel</button><button data-category-filter="engine" aria-pressed="false">Engines</button><button data-category-filter="structure" aria-pressed="false">Structure</button><button data-category-filter="crew" aria-pressed="false">Command</button></div><div id="parts"></div></aside>
+ <aside class="catalog"><h2>PART LIBRARY</h2><div id="part-filters" role="group" aria-label="Part categories"><button class="active" data-category-filter="all" aria-pressed="true">All</button><button data-category-filter="fuel" aria-pressed="false">Fuel</button><button data-category-filter="engine" aria-pressed="false">Engines</button><button data-category-filter="structure" aria-pressed="false">Structure</button><button data-category-filter="crew" aria-pressed="false">Command</button><button data-category-filter="power" aria-pressed="false">Power</button></div><div id="parts"></div></aside>
  <section id="hangar">
     <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="held-label">No part held</span></div>
     <div id="view"><div id="snap-overlay" aria-hidden="true"></div><div id="hint">Choose a part to begin building.</div></div>
@@ -248,7 +261,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
    <div class="control throttle-control"><div class="control-title"><label for="fl-throttle">THROTTLE</label><strong id="fl-throttle-value">100%</strong></div><div class="throttle-meter"><div class="throttle-ticks"><span>100</span><span>50</span><span>0</span></div><div class="throttle-track"><div id="fl-throttle-fill"></div></div><input aria-label="Engine throttle" id="fl-throttle" type="range" min="0" max="100" value="100" step="1"></div><small>Shift + / Ctrl −</small></div>
    <div class="attitude-control"><div class="nav-speed"><small id="nav-reference">SURFACE</small><strong id="nav-speed">0 m/s</strong></div><canvas id="attitude-dial" aria-label="Rotating flight navigation sphere, direction markers, fixed rocket reference"></canvas><div class="nav-bottom"><span>Pitch <b id="nav-pitch">0°</b></span><span>Load <b id="fl-g-load">1.00 g</b></span></div></div>
    <div class="control orientation-control"><div class="control-title"><label for="fl-pitch">PITCH</label><strong id="fl-pitch-value">0°</strong></div><input id="fl-pitch" type="range" min="-180" max="180" value="0" step="1"><div class="steering"><button id="fl-minus">−5°</button><button id="fl-plus">+5°</button></div><div class="sas-bar"><button id="fl-sas" aria-pressed="false" aria-expanded="false" aria-controls="sas-modes">SAS OFF</button><span id="sas-status">Manual steering</span><span id="maneuver-summary" hidden></span><span id="target-nav" hidden></span><span id="fl-sas-error"></span><div id="sas-modes" class="sas-options" hidden><button data-sas="hold" aria-pressed="false" title="Stability"><span class="sas-glyph" aria-hidden="true">◇</span><span>Stability</span></button><button data-sas="prograde" aria-pressed="false" title="Prograde"><span class="sas-glyph" aria-hidden="true">⊕</span><span>Prograde</span></button><button data-sas="retrograde" aria-pressed="false" title="Retrograde"><span class="sas-glyph" aria-hidden="true">⊗</span><span>Retrograde</span></button><button data-sas="radialOut" aria-pressed="false" title="Radial out"><span class="sas-glyph" aria-hidden="true">⇈</span><span>Radial out</span></button><button data-sas="radialIn" aria-pressed="false" title="Radial in"><span class="sas-glyph" aria-hidden="true">⇊</span><span>Radial in</span></button><button data-sas="maneuver" aria-pressed="false" title="Maneuver direction"><span class="sas-glyph maneuver-glyph" aria-hidden="true">◇</span><span>Maneuver</span></button><button data-sas="target" hidden aria-pressed="false" title="Point toward Selene"><span class="sas-glyph" aria-hidden="true">◎</span><span>Target</span></button></div></div></div>
-   <div class="flight-actions"><button class="primary-flight" id="fl-stage-button">Fire stage 1 · SPACE</button><button id="fl-ignite" disabled>Not launched</button><button id="fl-parachute" disabled>Deploy parachute</button></div>
+   <div class="flight-actions"><div id="power-status" aria-label="Electrical power"><div class="power-readout"><b>POWER</b><strong id="power-charge">0 / 0 kWh</strong><span id="power-light">Sunlight</span><span id="power-rates">+0 / −0 kW</span><button id="solar-toggle" type="button" hidden>Deploy solar</button></div><div class="power-track" role="progressbar" id="power-meter" aria-label="Battery charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="power-bar"></div></div></div><button class="primary-flight" id="fl-stage-button">Fire stage 1 · SPACE</button><button id="fl-ignite" disabled>Not launched</button><button id="fl-parachute" disabled>Deploy parachute</button></div>
   </div></div>
  </section>
 </main>
@@ -263,7 +276,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong><small id="map-apo-time" class="apsis-time">—</small></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong><small id="map-peri-time" class="apsis-time">—</small></div><div><span>ALL ENGINE FUEL</span><strong id="map-fuel">0 kg</strong><small id="map-stage-dv" class="apsis-time">0 m/s</small></div>
  </div>
  <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-system" aria-pressed="false" title="Toggle system map">System</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button><button id="map-fuel-toggle" aria-expanded="false" aria-controls="map-engine-fuel-panel" title="Show all engine fuel bars">Fuel</button></div>
- <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span></div>
+ <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span><span id="map-power"></span></div>
  <aside id="map-engine-fuel-panel" hidden aria-label="All engine fuel"><div class="maneuver-head"><h2>ENGINE FUEL</h2></div><div class="engine-fuel-summary"><span>Total usable fuel</span><strong id="map-engine-fuel-total">0 kg</strong></div><div id="map-engine-fuel-list"></div></aside><aside id="map-maneuver" aria-label="Maneuver planner">
  <div class="maneuver-head"><h2>Maneuver node</h2><button id="maneuver-clear" disabled>Clear</button></div>
  <div class="transfer-summary"><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><button id="moon-transfer" title="Plan a transfer from your current orbital position">Plan Selene transfer now</button><button id="moon-insertion" hidden>Plan lunar orbit insertion</button><button id="target-selene" aria-pressed="false">Target Selene</button><div id="target-readout" hidden class="maneuver-data"><div><span>Distance to center</span><strong id="target-distance">—</strong></div><div><span>Relative speed</span><strong id="target-speed">—</strong></div><div><span>Closing speed</span><strong id="target-closing">—</strong></div></div><div class="apsis-buttons"><button id="warp-apo">Warp to AP</button><button id="warp-peri">Warp to PE</button></div></div>
@@ -284,11 +297,11 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.15.1 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.16 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
- {id:'pod',name:'OL-1 Command Pod',h:1.4,r:.85,dry:900,cost:1800},
+ {id:'pod',name:'OL-1 Command Pod',h:1.4,r:.85,dry:900,cost:1800,electricCapacity:1.5},
  {id:'chute',name:'Recovery Parachute',h:.35,r:.36,dry:80,cost:400},
  {id:'tank',name:'FT-200 Fuel Tank',h:2,r:.85,dry:300,fuel:1800,cost:800,radial:true},
  {id:'large',name:'FT-800 Fuel Tank',h:4,r:.85,dry:650,fuel:5400,cost:1900,radial:true},
@@ -305,7 +318,11 @@ const catalog=[
  {id:'spacer',name:'Structural Spacer',h:.45,r:.85,dry:80,cost:180,radial:true},
  {id:'truss',name:'Open Structural Truss',h:1.2,r:.85,dry:125,cost:420,radial:true},
  {id:'nose',name:'Booster Nose Cone',h:1.25,r:.85,dry:100,cost:250},
- {id:'radsep',name:'RD-1 Radial Decoupler',h:.85,r:.22,dry:65,cost:450}
+ {id:'radsep',name:'RD-1 Radial Decoupler',h:.85,r:.22,dry:65,cost:450},
+ {id:'battery',name:'EC-400 Stack Battery',h:.35,r:.85,dry:95,cost:520,electricCapacity:4},
+ {id:'batterySmall',name:'EC-100 Radial Battery',h:.55,r:.22,dry:25,cost:180,electricCapacity:1,radialOnly:true},
+ {id:'solarFixed',name:'SP-45 Compact Solar Panel',h:.75,r:.28,dry:20,cost:360,solarKW:.45,radialOnly:true},
+ {id:'solarDeploy',name:'SP-120 Deployable Solar Array',h:.85,r:.28,dry:45,cost:780,solarKW:1.2,radialOnly:true,deployable:true}
 ];
 const lookup=id=>catalog.find(p=>p.id===id), fmt=n=>Math.round(n).toLocaleString();
 const OPP={top:'bottom',bottom:'top',east:'west',west:'east',north:'south',south:'north'};
@@ -321,6 +338,10 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const shape=n=>lookup(n.id);
 function ports(n,list=nodes){
  if(n.id==='nose')return ['bottom'];
+ if(shape(n).radialOnly){
+  const first=n.parent!=null&&RADIAL.includes(n.selfPort)?n.selfPort:list.find(x=>x.parent===n.uid&&RADIAL.includes(x.port))?.port;
+  return first?[first]:RADIAL.slice();
+ }
  if(n.id==='radsep'){
   const first=n.parent!=null&&RADIAL.includes(n.selfPort)?n.selfPort:list.find(x=>x.parent===n.uid&&RADIAL.includes(x.port))?.port;
   return first?[first,OPP[first]]:RADIAL.slice();
@@ -565,6 +586,37 @@ function makePart(n,preview=false){
   cyl(.21,.21,p.h-.12,0,metal,16);
   ring(.22,p.h/2-.055,accent,.11);ring(.22,-p.h/2+.055,accent,.11);
   ring(.22,0,dark,.10);
+ }else if(p.id==='battery'||p.id==='batterySmall'){
+  const teal=material(0x388b87,.48,.5),gold=material(0xd6a94c,.48,.6);
+  cyl(p.r,p.r,p.h,0,dark);
+  ring(p.r,p.h/2-.035,metal,.07);ring(p.r,-p.h/2+.035,metal,.07);
+  ring(p.r+.004,0,teal,p.h*.42);
+  ring(p.r+.005,p.h*.24,gold,.035);
+ }else if(p.solarKW){
+  const cell=material(0x174c9f,.34,.52),grid=material(0x91b8d1,.35,.55);
+  function block(w,h,d,x,y,z,mat,parent=group,pick=true){
+   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+   mesh.position.set(x,y,z);mesh.userData.uid=n.uid;parent.add(mesh);used.add(mat);
+   if(!preview&&pick)meshes.push(mesh);return mesh;
+  }
+  // Rotate the panel so its hinge points away from the mounting surface.
+  group.rotation.y=({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[n.selfPort]||0;
+  block(.40,p.h,.30,-.035,0,0,metal);
+  block(.40,p.h*.86,.032,-.035,0,.163,cell);
+  for(let i=1;i<4;i++)block(.40,.015,.036,-.035,p.h*(i/4-.5),.165,grid);
+  block(.015,p.h*.86,.036,-.035,0,.165,grid);
+  if(p.deployable){
+   block(.12,p.h*.88,.34,.19,0,0,dark);
+   const wing=new THREE.Group();wing.name='solar-wings';wing.userData.solarUid=n.uid;wing.visible=false;group.add(wing);
+   block(.24,.10,.10,.27,0,0,trim,wing,false);
+   for(let i=0;i<3;i++){
+    const x=.63+i*.55;
+    block(.53,p.h*.94,.055,x,0,0,metal,wing,false);
+    block(.49,p.h*.86,.021,x,0,.035,cell,wing,false);
+    for(let j=1;j<4;j++)block(.49,.012,.025,x,p.h*(j/4-.5)*.86,.04,grid,wing,false);
+    block(.012,p.h*.86,.025,x,0,.04,grid,wing,false);
+   }
+  }
  }else if(p.id==='nose'){
   cyl(.025,p.r,p.h,0,white);ring(p.r,-p.h/2+.035,trim,.07);
  }else if(p.id==='spacer'){
@@ -676,8 +728,12 @@ function floorClamp(center){
  return center;
 }
 function placementHint(text){const hint=$('hint');if(hint&&hint.textContent!==text)hint.textContent=text}
+function orientPowerPreview(port){
+ if(held&&shape(held.items[0]).solarKW&&ghost.children[0])ghost.children[0].rotation.y=({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[port]||0;
+}
 function updatePreview(){
  if(!held)return;
+ orientPowerPreview(null);
  target=null;
  const first=!visibleNodes.length,free=freePosition();
  if(first){
@@ -704,7 +760,7 @@ function updatePreview(){
  const tolerance=window.matchMedia('(pointer:coarse)').matches?45:32;
  if(best&&bestD<=tolerance){
   const center=snapCenter(best),valid=!overlaps(center);
-  target={...best,valid};ghost.position.copy(center);ghost.visible=true;syncSnapShroud(best,valid);previewMaterial(valid);placementHint(valid?'SNAP READY · Release to connect the parts.':'BLOCKED · Move to another attachment point.');return;
+  target={...best,valid};orientPowerPreview(best.self);ghost.position.copy(center);ghost.visible=true;syncSnapShroud(best,valid);previewMaterial(valid);placementHint(valid?'SNAP READY · Release to connect the parts.':'BLOCKED · Move to another attachment point.');return;
  }
  syncSnapShroud(null,false);
  ghost.visible=Boolean(free);
@@ -1028,12 +1084,12 @@ function bindBuilderPages(){
 }
 
 function updatePanel(){
- const m=metrics(),rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Asterra gravity',(PLANET.g/G).toFixed(2)+' g'],['Initial TWR',m.mass?(m.thrust/(m.mass*PLANET.g)).toFixed(2):'0.00'],['Ideal Δv (stack)',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
+ const m=metrics(),rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Battery storage',nodes.reduce((a,n)=>a+(shape(n).electricCapacity||0),0).toFixed(1)+' kWh'],['Solar output',nodes.reduce((a,n)=>a+(shape(n).solarKW||0),0).toFixed(2)+' kW max'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Asterra gravity',(PLANET.g/G).toFixed(2)+' g'],['Initial TWR',m.mass?(m.thrust/(m.mass*PLANET.g)).toFixed(2):'0.00'],['Ideal Δv (stack)',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
  if(mode==='Career')rows.push(['Budget remaining',fmt(BUDGET-m.cost)+' cr']);
  const shroudPositions=assemblyPositions(),fitted=nodes.map(n=>engineShroudSpec(n,nodes,shroudPositions)).filter(Boolean);
  if(fitted.length)rows.push(['Engine shrouds',String(fitted.length)]);
  $('stats').replaceChildren(...rows.map(([label,value])=>{const row=document.createElement('div');row.className='statline';const span=document.createElement('span');span.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(span,b);return row}));
- if(nodes.some(n=>RADIAL.includes(n.port))){const p=document.createElement('p');p.className='subtext';p.textContent=nodes.some(n=>n.id==='radsep')?'Radial decouplers isolate booster fuel and detach the outboard branch. Drag their staging events to choose when they separate.':'Side-mounted tanks without a radial decoupler share their stack fuel compartment.';$('stats').append(p)}
+ if(nodes.some(n=>RADIAL.includes(n.port))){const p=document.createElement('p');p.className='subtext';p.textContent=nodes.some(n=>n.id==='radsep')?'Radial decouplers isolate booster fuel and detach the outboard branch. Drag their staging events to choose when they separate.':'Side-mounted parts without a radial decoupler stay with their stack. Attached fuel tanks share that fuel compartment.';$('stats').append(p)}
  updateVabStages();
  $('stack').replaceChildren();
  for(const n of [...m.sorted].reverse()){
@@ -1139,7 +1195,7 @@ function loadInspectionRocket(){
   notice('TEST ROCKET: blue window is flush with the capsule; the white interstage encloses the upper engine. The bottom engine stays exposed.');
  }
 }
-function partCategory(p){return p.fuel?'fuel':p.thrust?'engine':['pod','chute'].includes(p.id)?'crew':'structure'}
+function partCategory(p){return (p.solarKW||p.electricCapacity&&p.id!=='pod')?'power':p.fuel?'fuel':p.thrust?'engine':['pod','chute'].includes(p.id)?'crew':'structure'}
 function filterPartCatalog(category='all'){
  for(const b of $('parts').querySelectorAll('[data-part]'))b.hidden=category!=='all'&&b.dataset.category!==category;
  for(const b of $('part-filters').querySelectorAll('[data-category-filter]')){
@@ -1151,7 +1207,7 @@ function bindUI(){
  for(const p of catalog){
   const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.dataset.category=partCategory(p);b.textContent=p.name;
   const s=document.createElement('small');s.textContent=fmt(p.dry)+' kg dry · '+fmt(p.cost)+' cr';b.append(s);
-  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='nose'?'Top cover · structural':p.id==='chute'?'Recovery':'Structural / command';b.append(stat);
+  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.solarKW?p.solarKW.toFixed(2)+' kW · '+(p.deployable?'Deployable':'Fixed'):p.electricCapacity?p.electricCapacity.toFixed(1)+' kWh'+(p.id==='pod'?' · Command':''):p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='nose'?'Top cover · structural':p.id==='chute'?'Recovery':'Structural / command';b.append(stat);
   b.title=p.name+' · '+stat.textContent+' · '+s.textContent;
   b.addEventListener('pointerdown',e=>{
    if(e.button!==0||e.isPrimary===false||!renderer)return;
@@ -1429,7 +1485,9 @@ function coastStepLimit(f,remaining){
 function coastFlight(f,dt){
  const predict=makeCoastPredictor(f),q=predict&&predict(dt);
  if(!q||q.r<bodyOf(f).radius+bodyOf(f).atmosphere+20)return false;
+ const mid=predict(dt/2);
  Object.assign(f,{x:q.x,y:q.y,vx:q.vx,vy:q.vy,t:q.t,lastThrust:0,gLoad:0,dynamicPressure:0,acceleration:bodyOf(f).mu/(q.r*q.r)});
+ stepElectrical(f,dt,mid||f);
  applySAS(f,dt);
  if(transitionReference(f))return true;
  const s=flightState(f);f.peakAltitude=Math.max(f.peakAltitude,s.altitude);
@@ -1451,13 +1509,14 @@ function advanceFlightFrame(f,seconds){
  }
 }
 
-let flight=null,flightScene=null,flightCamera=null,flightCraft=null,flightFlames=[],flightChute=null,flightFloor=null,flightLast=0,flightUiAt=0;
+let flight=null,flightScene=null,flightCamera=null,flightCraft=null,flightFlames=[],flightSolarWings=[],flightChute=null,flightFloor=null,flightLast=0,flightUiAt=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),deg=Math.PI/180;
 const SAS_MODES={hold:'Stability hold',prograde:'Prograde',retrograde:'Retrograde',radialOut:'Radial out',radialIn:'Radial in',maneuver:'Maneuver',target:'Selene target'};
 const wrapPitch=a=>((a+180)%360+360)%360-180;
 function setSASMode(f,mode){
  if(!Object.hasOwn(SAS_MODES,mode)||(mode==='maneuver'&&maneuverPitch(f)===null)||(mode==='target'&&targetPitch(f)===null))return false;
- f.sasEnabled=true;f.sasMode=mode;
+ if(!canPowerSAS(f))return false;
+ f.sasEnabled=true;f.sasMode=mode;f.powerLost=false;
  f.sasHeading=Math.atan2(f.y,f.x)+f.pitch*deg;
  return true;
 }
@@ -1522,7 +1581,9 @@ function updateSASPanel(){
  $('fl-sas').classList.toggle('active',on);$('fl-sas').setAttribute('aria-pressed',String(on));$('fl-sas').setAttribute('aria-expanded',String(on));
  $('fl-sas').textContent=on?'SAS ON':'SAS OFF';
  const target=on?navTargetPitch(flight):null;
- $('sas-status').textContent=on?SAS_MODES[flight.sasMode]:'Manual steering';
+ const powered=canPowerSAS(flight);
+ $('fl-sas').disabled=flight.ended||(!on&&!powered);
+ $('sas-status').textContent=on?SAS_MODES[flight.sasMode]:!powered?'No SAS power · manual steering':'Manual steering';
  $('fl-sas-error').textContent=!on?'':target===null?(flight.sasMode==='maneuver'?'Set maneuver Δv':'Waiting for velocity'):Math.abs(wrapPitch(target-flight.pitch))<1?'Aligned':Math.abs(wrapPitch(target-flight.pitch)).toFixed(0)+'° to target';
  $('sas-modes').hidden=!on;
  for(const b of $('sas-modes').querySelectorAll('[data-sas]')){
@@ -1627,11 +1688,85 @@ function flightStages(assembly,ps){
 function createFlight(assembly){
  const parts=clone(assembly),ps=calcPositions(parts,false),stages=flightStages(parts,ps),events=editableStagePlan(parts,stages);
  return {parts,ps,stageOf:stages.byId,separationParts:stages.dropById||null,stage:0,maxStage:events.length,events,detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),
+  charge:Object.fromEntries(parts.filter(n=>shape(n).electricCapacity).map(n=>[n.uid,shape(n).electricCapacity])),solarDeployed:new Set(),powerLost:false,
   fuel:Object.fromEntries(parts.map(n=>[n.uid,shape(n).fuel||0])),x:PLANET.radius+.1,y:0,vx:0,vy:0,t:0,throttle:1,pitch:0,
   running:false,ignited:false,airborne:false,ended:false,result:'Ready on the launch pad',warp:1,chute:false,sasEnabled:false,sasMode:'hold',sasHeading:0,
   path:[{x:PLANET.radius+.1,y:0}],nextTrail:0,lastThrust:0,dynamicPressure:0,acceleration:0,gLoad:PLANET.g/G,peakAltitude:0,stageEvents:[],maneuver:null,body:"planet",warpTarget:null,warpKind:null,targetMoon:false,referenceEvent:"",referenceEventUntil:0,lunarLanded:false};
 }
 function activeParts(f){return f.parts.filter(n=>!f.detached.has(n.uid))}
+// Electrical system: kW is power, kWh is stored energy. The distant sun is
+// fixed along the +X axis; Asterra and Selene cast parallel-ray shadows.
+const POD_POWER_KW=.22,SAS_POWER_KW=.45;
+function sunlightAt(s){
+ const m=moonAt(s.t||0),moon=s.body==='moon';
+ const gx=s.x+(moon?m.x:0),gy=s.y+(moon?m.y:0);
+ const mx=moon?s.x:s.x-m.x,my=moon?s.y:s.y-m.y;
+ if(gx<0&&Math.abs(gy)<PLANET.radius)return {lit:false,shadow:PLANET.name};
+ if(mx<0&&Math.abs(my)<MOON.radius)return {lit:false,shadow:MOON.name};
+ return {lit:true,shadow:''};
+}
+function electricalState(f,sample=f){
+ const sun=sunlightAt(sample);let capacity=0,charge=0,generation=0,baseDemand=0;
+ const batteries=[],deployable=[];
+ for(const n of activeParts(f)){
+  const p=shape(n);
+  if(p.electricCapacity){
+   const stored=clamp(f.charge?.[n.uid]??p.electricCapacity,0,p.electricCapacity);
+   capacity+=p.electricCapacity;charge+=stored;batteries.push({uid:n.uid,capacity:p.electricCapacity,charge:stored});
+  }
+  if(p.id==='pod')baseDemand+=POD_POWER_KW;
+  if(p.deployable)deployable.push(n.uid);
+  if(sun.lit&&p.solarKW&&(!p.deployable||f.solarDeployed?.has(n.uid)))generation+=p.solarKW;
+ }
+ return {...sun,capacity,charge,generation,baseDemand,demand:baseDemand+(f.sasEnabled?SAS_POWER_KW:0),batteries,deployable};
+}
+function canPowerSAS(f){
+ const e=electricalState(f);
+ return e.charge>1e-8||e.generation+1e-9>=e.baseDemand+SAS_POWER_KW;
+}
+function solarAllowed(f){const body=bodyOf(f);return !body.atmosphere||Math.hypot(f.x,f.y)>=body.radius+body.atmosphere}
+function stepElectrical(f,dt,sample=f){
+ if(!f.charge)f.charge=Object.fromEntries(f.parts.filter(n=>shape(n).electricCapacity).map(n=>[n.uid,shape(n).electricCapacity]));
+ if(!f.solarDeployed)f.solarDeployed=new Set();
+ // Retract the large arrays in atmosphere; no changes to the flight forces.
+ if(!solarAllowed(f))f.solarDeployed.clear();
+ const e=electricalState(f,sample),energy=(e.generation-e.demand)*Math.max(0,dt)/3600;
+ if(energy>0&&e.capacity>e.charge){
+  const free=e.capacity-e.charge,added=Math.min(free,energy);
+  for(const b of e.batteries)f.charge[b.uid]=clamp(b.charge+added*(b.capacity-b.charge)/free,0,b.capacity);
+ }else if(energy<0&&e.charge>0){
+  const removed=Math.min(-energy,e.charge);
+  for(const b of e.batteries)f.charge[b.uid]=clamp(b.charge-removed*b.charge/e.charge,0,b.capacity);
+ }
+ if(f.sasEnabled&&!canPowerSAS(f)){
+  f.sasEnabled=false;f.sasMode='hold';f.sasHeading=Math.atan2(f.y,f.x)+f.pitch*deg;f.powerLost=true;
+ }
+}
+function toggleSolarPanels(f){
+ if(!f||f.ended)return '';
+ const ids=electricalState(f).deployable;
+ if(!ids.length)return 'No deployable arrays attached.';
+ if(!f.solarDeployed)f.solarDeployed=new Set();
+ if(ids.some(id=>f.solarDeployed.has(id))){
+  for(const id of ids)f.solarDeployed.delete(id);
+  return 'Solar arrays retracted.';
+ }
+ if(!solarAllowed(f))return 'Deploy large solar arrays outside the atmosphere.';
+ for(const id of ids)f.solarDeployed.add(id);
+ return 'Solar arrays deployed.';
+}
+function updateElectricalPanel(f){
+ const e=electricalState(f),fraction=e.capacity?clamp(e.charge/e.capacity,0,1):0,percent=Math.round(fraction*100);
+ $('power-charge').textContent=e.charge.toFixed(2)+' / '+e.capacity.toFixed(2)+' kWh';
+ $('power-status').classList.toggle('low',fraction<.2);
+ $('power-light').textContent=e.lit?'Sunlight':'Shadow · '+e.shadow;
+ $('power-rates').textContent='+'+e.generation.toFixed(2)+' / −'+e.demand.toFixed(2)+' kW'+(e.charge<=1e-8&&e.generation<e.demand?' · Unpowered':'');
+ $('power-bar').style.width=(fraction*100)+'%';$('power-meter').setAttribute('aria-valuenow',String(percent));
+ const deployed=e.deployable.some(id=>f.solarDeployed?.has(id)),button=$('solar-toggle');
+ button.hidden=!e.deployable.length;button.disabled=f.ended||(!deployed&&!solarAllowed(f));
+ button.textContent=deployed?'Retract solar':solarAllowed(f)?'Deploy solar':'Solar · in atmosphere';
+ $('map-power').textContent='Battery '+percent+'% · '+(e.lit?'Sunlight':'Shadow');
+}
 function fuelCompartments(f,engineIds=f.engines){
  const active=activeParts(f),groups=new Map();
  for(const n of active)if(engineIds.has(n.uid)&&shape(n).thrust){
@@ -2048,7 +2183,7 @@ function updateManeuverPanel(){
  $('maneuver-burn').textContent=estimate.seconds===null?'No fueled engine':estimate.enough?estimate.seconds.toFixed(1)+' s':'Insufficient fuel';
  $('maneuver-start').textContent=estimate.enough?(n.immediate?'NOW':formatManeuverTime(eta-estimate.seconds/2)):'—';
  $('maneuver-apo').textContent=o?km(o.apo):'—';$('maneuver-peri').textContent=o?km(o.peri):'—';
- $('maneuver-sas').disabled=flight.ended||dv<1e-6;
+ $('maneuver-sas').disabled=flight.ended||dv<1e-6||!canPowerSAS(flight);
  $('maneuver-summary').textContent='Maneuver '+(n.complete?'CHECK BURN':n.burnStarted?'BURNING':n.immediate?'NOW':formatManeuverTime(eta))+' · '+remaining.toFixed(0)+' m/s left';
  let note='Vacuum prediction. Burn manually at the planned time.';
  if(n.complete)note=remaining<=Math.max(5,.01*dv)?'Planned impulse delivered. Cut throttle and check the actual orbit.':'Burn exceeded planned impulse. Cut throttle and check the actual orbit.';
@@ -2121,6 +2256,7 @@ function densityAt(altitude,body=PLANET){return altitude>=body.atmosphere?0:body
 function stageThrust(f){const ids=f.stage===0?new Set((f.events[0]?.actions||[]).filter(a=>a.type==='engine').map(a=>a.uid)):f.engines;return activeParts(f).filter(n=>ids.has(n.uid)).reduce((sum,n)=>sum+(shape(n).thrust||0),0)}
 function simulateFlight(f,dt){
  if(!f.ignited||!f.running||f.ended)return;
+ stepElectrical(f,dt);
  applySAS(f,dt);
  updateArmedChutes(f);
  const s=flightState(f),body=bodyOf(f),mass0=flightMass(f),groups=fuelCompartments(f);
@@ -2180,7 +2316,7 @@ function makeFlightScene(){
  flightCraft=new THREE.Group();flightScene.add(flightCraft);buildFlightVehicle();
 }
 function buildFlightVehicle(){
- clearStageGlow();disposeGroup(flightCraft);flightFlames=[];flightChute=null;
+ clearStageGlow();disposeGroup(flightCraft);flightFlames=[];flightSolarWings=[];flightChute=null;
  const list=activeParts(flight),ps=flight.ps;
  if(!list.length)return;
  const bottom=Math.min(...list.map(n=>ps.get(n.uid).y-shape(n).h/2)),top=Math.max(...list.map(n=>ps.get(n.uid).y+shape(n).h/2));
@@ -2188,6 +2324,7 @@ function buildFlightVehicle(){
  const shifted=new Map(list.map(n=>[n.uid,ps.get(n.uid).clone().sub(V(0,middle,0))]));
  for(const n of list){
   const model=makePart(n);model.position.copy(shifted.get(n.uid));flightCraft.add(model);
+  const wings=model.getObjectByName('solar-wings');if(wings)flightSolarWings.push(wings);
   if(flight.engines.has(n.uid)&&shape(n).thrust){
    const engine=shape(n),flame=new THREE.Mesh(new THREE.CylinderGeometry(engine.r*.68,.035,2.6,20,1),new THREE.MeshBasicMaterial({color:0xffc76d,transparent:true,opacity:.88}));
    flame.position.copy(shifted.get(n.uid));flame.position.y-=engine.h/2+1.3;flame.visible=false;flame.userData.engineUid=n.uid;flightCraft.add(flame);flightFlames.push(flame);
@@ -2379,6 +2516,7 @@ function renderFlight3D(now){
  flightCraft.rotation.z=-flight.pitch*deg*(flight.chute?0:1);
  flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;flightFloor.material.color.set(flight.body==="moon"?0x77777d:0x506b67);flightFloor.children.forEach(p=>p.visible=flight.body!=="moon");
  if(flightChute)flightChute.visible=flight.chute;
+ for(const wing of flightSolarWings)wing.visible=!!flight.solarDeployed?.has(wing.userData.solarUid);
  for(const [i,flame] of flightFlames.entries()){
   flame.visible=flight.lastThrust>0&&!flight.ended&&activeParts(flight).some(n=>flight.stageOf[n.uid]===flight.stageOf[flame.userData.engineUid]&&(flight.fuel[n.uid]||0)>0);
   flame.scale.y=.5+flight.throttle*.6+Math.sin(now*.025+i)*.12;
@@ -2482,7 +2620,7 @@ function updateFlightPanel(){
  $('fl-stage-button').textContent=flight.stage>=flight.maxStage?'All stages fired':'Fire stage '+(flight.stage+1)+' · SPACE';
  $('fl-parachute').disabled=flight.body==='moon'||flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
  $('fl-parachute').textContent=flight.chute?'Chute deployed':flight.armedChutes.size?'Chute armed':'Deploy parachute';
- updateSASPanel();
+ updateElectricalPanel(flight);updateSASPanel();
  $('fl-local-g').textContent=(bodyOf(flight).mu/(s.r*s.r)/G).toFixed(2)+' g';
  $('fl-g-load').textContent=(flight.gLoad||0).toFixed(2)+' g';
  $('nav-speed').textContent=fmt(s.speed)+' m/s';
@@ -2528,7 +2666,7 @@ function leaveFlight(){
  flight.running=false;
  if(flightCraft)disposeGroup(flightCraft);
  if(flightScene)disposeGroup(flightScene);
- flightScene=flightCraft=flightCamera=flightFloor=flightChute=null;flightFlames=[];flight=null;
+ flightScene=flightCraft=flightCamera=flightFloor=flightChute=null;flightFlames=[];flightSolarWings=[];flight=null;
  $('flight').hidden=true;document.body.classList.remove('in-flight');$('editor').hidden=false;$('view').prepend(renderer.domElement);controls.enabled=true;resize();rebuild();fit();notice('Returned to assembly hangar. Your design is unchanged.');
 }
 function toggleFlight(){
@@ -2553,6 +2691,7 @@ function chuteFlight(){
  else flightNotice('Deploy while descending below 8 km and slower than 250 m/s.');
 }
 function bindFlightUI(){
+ $('solar-toggle').onclick=()=>{if(flight){flightNotice(toggleSolarPanels(flight));updateFlightPanel()}};
  $('fl-ignite').onclick=toggleFlight;$('fl-stage-button').onclick=stageFlight;$('fl-parachute').onclick=chuteFlight;$('fl-return').onclick=leaveFlight;
  $('fl-throttle').oninput=e=>{if(flight){flight.throttle=Number(e.target.value)/100;updateFlightPanel()}};
  $('fl-pitch').oninput=e=>{if(flight){manualPitch(flight,Number(e.target.value));updateFlightPanel()}};
@@ -2605,7 +2744,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.15.1 ready';$('build-indicator').textContent='0.2.15.1';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.16 ready';$('build-indicator').textContent='0.2.16';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
