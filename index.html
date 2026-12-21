@@ -223,7 +223,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.17</span><span class="version">V0.2.17 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.17.1</span><span class="version">V0.2.17.1 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button>
@@ -258,7 +258,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.17</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.17.1</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -320,7 +320,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.17 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.17.1 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -2814,7 +2814,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.17: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.17.1: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 const newVesselId=()=> 'v'+(++vesselSequence);
@@ -3085,11 +3085,22 @@ function renderOtherCraft(f){
 function practiceRendezvous(){
  const assembly=[];for(const id of ['dock','pod','monoTank','tank','engine']){const prev=assembly.at(-1);assembly.push({uid:freshId(),id,parent:prev?.uid||null,port:prev?'bottom':null,selfPort:prev?'top':null})}
  const tank=assembly.find(n=>n.id==='monoTank');for(const side of ['east','west'])assembly.push({uid:freshId(),id:'rcs',parent:tank.uid,port:side,selfPort:OPP[side]});
- const a=newVessel(assembly,'Practice chaser'),b=newVessel(assembly,'Practice target'),r=PLANET.radius+PLANET.atmosphere+100000;
- for(const v of [a,b]){Object.assign(v,{x:r,y:0,vx:0,vy:Math.sqrt(PLANET.mu/r),airborne:true,ignited:true,running:true,throttle:0,stage:v.maxStage,rcsEnabled:true,engines:new Set(v.parts.filter(n=>shape(n).thrust).map(n=>n.uid))});v.path=[{x:v.x,y:v.y}]}
- const m=centerY(a),port=a.parts.find(n=>n.id==='dock'),length=a.ps.get(port.uid).y-m+shape(port).h/2;
- b.x=r+2*length+18;b.pitch=180;b.running=false;a.targetId=b.vesselId;b.targetId=a.vesselId;
- if(held)cancel(false);nodes=assembly;assemblyAnchor=null;$('name').value='Practice chaser';mode='Sandbox';showVessel(a);flightNotice('Docking practice: align docking ports with SAS, match velocity, then hold I to approach. Brake with K.');
+ const a=newVessel(assembly,'Practice chaser'),b=newVessel(assembly,'Practice target');
+ // Start in two distinct, prograde circular orbits. The target leads by
+ // the phase angle of an ideal Hohmann transfer plus a 150 m safety lead.
+ const r1=PLANET.radius+160000,r2=PLANET.radius+165000;
+ const transferTime=Math.PI*Math.sqrt(((r1+r2)/2)**3/PLANET.mu),
+  targetRate=Math.sqrt(PLANET.mu/r2**3),phase=Math.PI-targetRate*transferTime+150/r2;
+ for(const [v,r,theta] of [[a,r1,0],[b,r2,phase]]){
+  const speed=Math.sqrt(PLANET.mu/r);
+  Object.assign(v,{x:r*Math.cos(theta),y:r*Math.sin(theta),vx:-speed*Math.sin(theta),vy:speed*Math.cos(theta),
+   pitch:90,airborne:true,ignited:true,running:false,throttle:0,stage:v.maxStage,rcsEnabled:true,engines:new Set(v.parts.filter(n=>shape(n).thrust).map(n=>n.uid)),
+   result:'Circular orbit — rendezvous practice'});
+  v.path=[{x:v.x,y:v.y}];
+ }
+ a.targetId=b.vesselId;b.targetId=a.vesselId;
+ if(held)cancel(false);nodes=assembly;assemblyAnchor=null;$('name').value='Practice chaser';mode='Sandbox';
+ $('orbit-altitude').value='165';showVessel(a);flightNotice('Rendezvous practice · 160 km chaser / 165 km target. Plan a target orbit, resume for the burn, then match velocity and use RCS for docking.');
 }
 // A circular-orbit request is converted to the exact tangential impulse of a
 // two-body transfer. Re-plan at the destination apsis to circularize.
@@ -3131,7 +3142,7 @@ function planTargetOrbit(f,altitude){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.17 ready';$('build-indicator').textContent='0.2.17';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.17.1 ready';$('build-indicator').textContent='0.2.17.1';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
