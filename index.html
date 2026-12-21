@@ -189,17 +189,19 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .transfer-summary{border-bottom:1px solid #97b3c23a;padding-bottom:7px;margin:3px 0 7px}.transfer-summary small{font-size:10px;color:#bdcfdf}.transfer-summary p{color:#aabfce!important;margin:4px 0!important}.transfer-summary p.has-encounter{color:#ffc679!important;font-weight:700}.transfer-summary button,.warp-node-button{width:100%;margin-top:3px}.warp-node-button{border-color:#a4b6dd!important;color:#e4edff!important}#map-system[aria-pressed="true"]{color:#b8e0fb;border-color:#8ec9ec}.nav-speed #nav-reference{font-size:9px;white-space:nowrap}#map-maneuver{max-height:calc(100dvh - 180px)}@media(max-width:580px){#map-maneuver{max-height:calc(100dvh - 190px)}.transfer-summary small{font-size:9px}}
 
 .apsis-time{display:block;color:#b5d5e7;font-size:10px;line-height:1.15;margin-top:2px}.stage-dv{display:block;color:#a5e6be;font-size:10px;font-variant-numeric:tabular-nums}.apsis-buttons{display:flex;gap:5px}.apsis-buttons button{flex:1}.maneuver-progress{height:5px;overflow:hidden;background:#7b87953f;margin:7px 0;border-radius:3px}.maneuver-progress>div{height:100%;width:0%;background:#a6edb4}.maneuver-data #maneuver-remaining{color:#b7f2c6}#target-nav{color:#ffcb85;font-size:10px}#target-readout{margin-top:5px}#target-selene[aria-pressed="true"]{border-color:#ffcb85;color:#ffcb85}
+
+#part-filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;flex-shrink:0}#part-filters button{padding:4px 7px;min-height:27px;font-size:10px;line-height:1.1;flex:1}#part-filters .active{color:#abebd0;border-color:#8de1b6}#parts button .part-spec{display:block;color:#a6d5df;font-weight:600;line-height:1.25;margin-top:3px}#parts button[data-part="radsep"] .part-spec{color:#f3c478}#parts button{min-height:50px}#parts{overflow-y:auto;min-height:0} .catalog{min-height:0}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.14</span><span class="version">V0.2.14 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.15</span><span class="version">V0.2.15 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button>
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
 <main id="editor" data-panel="catalog" hidden>
- <aside class="catalog"><h2>PART LIBRARY</h2><div id="parts"></div></aside>
+ <aside class="catalog"><h2>PART LIBRARY</h2><div id="part-filters" role="group" aria-label="Part categories"><button class="active" data-category-filter="all" aria-pressed="true">All</button><button data-category-filter="fuel" aria-pressed="false">Fuel</button><button data-category-filter="engine" aria-pressed="false">Engines</button><button data-category-filter="structure" aria-pressed="false">Structure</button><button data-category-filter="crew" aria-pressed="false">Command</button></div><div id="parts"></div></aside>
  <section id="hangar">
     <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="held-label">No part held</span></div>
     <div id="view"><div id="snap-overlay" aria-hidden="true"></div><div id="hint">Choose a part to begin building.</div></div>
@@ -227,7 +229,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.14</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.15</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -280,7 +282,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.14 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.15 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -290,7 +292,18 @@ const catalog=[
  {id:'large',name:'FT-800 Fuel Tank',h:4,r:.85,dry:650,fuel:5400,cost:1900,radial:true},
  {id:'engine',name:'Vanguard Liquid Engine',h:1.1,r:.8,dry:450,thrust:180000,isp:310,cost:2200},
  {id:'vac',name:'Horizon Vacuum Engine',h:1.3,r:.8,dry:300,thrust:65000,isp:345,cost:2600},
- {id:'sep',name:'Stack Decoupler',h:.25,r:.85,dry:90,cost:300}
+ {id:'sep',name:'Stack Decoupler',h:.25,r:.85,dry:90,cost:300},
+ {id:'reserve',name:'FT-60 Reserve Tank',h:.65,r:.85,dry:110,fuel:500,cost:340,radial:true,color:0xbdd8dc},
+ {id:'small',name:'FT-100 Compact Tank',h:1.1,r:.85,dry:190,fuel:950,cost:480,radial:true,color:0xdbe4ef},
+ {id:'stretch',name:'FT-1400 Long Tank',h:6,r:.85,dry:1000,fuel:8800,cost:3200,radial:true,color:0xdce1d6},
+ {id:'atlas',name:'Atlas Heavy Lift Engine',h:1.55,r:.80,dry:980,thrust:420000,isp:295,cost:4900,nozzle:.78,accent:0xc99853},
+ {id:'vector',name:'Aquila Sustainer Engine',h:1.25,r:.80,dry:720,thrust:270000,isp:325,cost:4100,nozzle:.72,accent:0x82a8b4},
+ {id:'lander',name:'Lynx Landing Engine',h:.72,r:.80,dry:140,thrust:25000,isp:330,cost:1800,nozzle:.40,accent:0x88b797},
+ {id:'deep',name:'Ionis High-Efficiency Engine',h:1.65,r:.80,dry:280,thrust:42000,isp:400,cost:5200,nozzle:.76,accent:0x9fb4c9},
+ {id:'spacer',name:'Structural Spacer',h:.45,r:.85,dry:80,cost:180,radial:true},
+ {id:'truss',name:'Open Structural Truss',h:1.2,r:.85,dry:125,cost:420,radial:true},
+ {id:'nose',name:'Booster Nose Cone',h:1.25,r:.85,dry:100,cost:250},
+ {id:'radsep',name:'RD-1 Radial Decoupler',h:.85,r:.22,dry:65,cost:450}
 ];
 const lookup=id=>catalog.find(p=>p.id===id), fmt=n=>Math.round(n).toLocaleString();
 const OPP={top:'bottom',bottom:'top',east:'west',west:'east',north:'south',south:'north'};
@@ -304,7 +317,14 @@ const freshId=()=> 'p'+(++uidCounter);
 const clone=a=>a.map(x=>({...x}));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const shape=n=>lookup(n.id);
-function ports(n){return shape(n).radial?[...axial,...RADIAL]:axial}
+function ports(n,list=nodes){
+ if(n.id==='nose')return ['bottom'];
+ if(n.id==='radsep'){
+  const first=n.parent!=null&&RADIAL.includes(n.selfPort)?n.selfPort:list.find(x=>x.parent===n.uid&&RADIAL.includes(x.port))?.port;
+  return first?[first,OPP[first]]:RADIAL.slice();
+ }
+ return shape(n).radial?[...axial,...RADIAL]:axial;
+}
 function offset(n,port){
  const p=shape(n);
  if(port==='top')return V(0,p.h/2,0);
@@ -360,8 +380,9 @@ function occupied(n,port,list){
 }
 function openPoints(){
  if(!held)return [];
- const movingRoot=held.items[0], allowed=ports(movingRoot), out=[];
- for(const n of visibleNodes)for(const port of ports(n)){
+ const movingRoot=held.items[0], allowed=ports(movingRoot,held.items), out=[];
+ for(const n of visibleNodes)for(const port of ports(n,visibleNodes)){
+  if(n.id==='radsep'&&movingRoot.id==='radsep')continue;
   const self=OPP[port];
   if(!allowed.includes(self)||occupied(n,port,visibleNodes)||occupied(movingRoot,self,held.items))continue;
   out.push({uid:n.uid,port,self,pos:positions.get(n.uid).clone().add(offset(n,port)),radial:RADIAL.includes(port)});
@@ -508,6 +529,15 @@ function makePart(n,preview=false){
   // into the frame. Neither object has an exposed air gap behind it.
   windowPanel('pod-window-frame',.42,.035,.325,-.010,.004,dark);
   windowPanel('pod-window-glass',.355,.074,.286,-.003,.006,glass);
+ }else if(p.nozzle){
+  const accent=material(p.accent,.43,.56);used.add(accent);
+  const top=p.h/2,mount=Math.min(.12,p.h*.18);
+  cyl(.80,.80,mount,top-mount/2,metal);
+  cyl(.43,.35,p.h*.26,top-mount-p.h*.13,trim);
+  const bellHeight=p.h-mount-p.h*.26;
+  cyl(.24,p.nozzle,bellHeight,-top+bellHeight/2,dark);
+  ring(p.nozzle,-top+.035,accent,.07);
+  ring(.44,top-mount-.035,accent,.07);
  }else if(p.thrust){
   cyl(.48,.48,p.h*.24,p.h*.38,metal);
   cyl(.35,p.r,p.h*.73,-p.h*.13,dark);
@@ -527,6 +557,26 @@ function makePart(n,preview=false){
  }else if(p.id==='chute'){
   // The capsule's upper rim is .36 m: the parachute's flange matches it exactly.
   cyl(.19,p.r,p.h,0,white);ring(p.r,-p.h/2+.03,dark,.06);
+ }else if(p.id==='radsep'){
+  const accent=material(0xe3ad55,.47,.55);
+  // Circular cross section is symmetric in the four mounting orientations.
+  cyl(.21,.21,p.h-.12,0,metal,16);
+  ring(.22,p.h/2-.055,accent,.11);ring(.22,-p.h/2+.055,accent,.11);
+  ring(.22,0,dark,.10);
+ }else if(p.id==='nose'){
+  cyl(.025,p.r,p.h,0,white);ring(p.r,-p.h/2+.035,trim,.07);
+ }else if(p.id==='spacer'){
+  cyl(p.r,p.r,p.h,0,trim);ring(p.r,p.h/2-.045,metal,.09);ring(p.r,-p.h/2+.045,metal,.09);
+ }else if(p.id==='truss'){
+  ring(p.r,p.h/2-.065,metal,.13);ring(p.r,-p.h/2+.065,metal,.13);
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4,m=new THREE.Mesh(new THREE.BoxGeometry(.10,p.h-.24,.10),trim);
+   m.position.set(Math.cos(a)*.73,0,Math.sin(a)*.73);m.rotation.y=-a;m.userData.uid=n.uid;group.add(m);used.add(trim);if(!preview)meshes.push(m)
+  }
+ }else if(p.color){
+  const coat=material(p.color,.54,.25);cyl(p.r,p.r,p.h,0,coat);
+  ring(p.r,p.h/2-.045,trim,.09);ring(p.r,-p.h/2+.045,trim,.09);
+  if(p.h>3)for(let y=-p.h/2+1.5;y<p.h/2-.7;y+=1.5)ring(p.r,y,trim,.045);
  }else{
   cyl(p.r,p.r,p.h,0,white);ring(p.r+.016,p.h/2-.08,trim,.12);ring(p.r+.016,-p.h/2+.08,trim,.12);
   if(p.h>3)ring(p.r+.01,0,trim,.055);
@@ -777,16 +827,17 @@ function metrics(){
   if(f&&t&&rem>f)dv+=t/flow*Math.log(rem/(rem-f));
   rem-=ps.reduce((a,p)=>a+p.dry+(p.fuel||0),0);
  }
+ if(plan.dropById&&nodes.some(n=>n.id==='pod'))dv=stageDeltaVEstimates(createFlight(nodes)).total;
  const h=nodes.length?Math.max(...nodes.map(n=>pos.get(n.uid).y+shape(n).h/2))-FLOOR:0;
- return {mass,fuel,thrust,dv,h,first,stageOf,stageIds:plan.byId,maxStage:nodes.length?cuts.length+1:0,sorted,cost:costOf(nodes)};
+ return {mass,fuel,thrust,dv,h,first,stageOf,stageIds:plan.byId,maxStage:nodes.length?(plan.groupCount||cuts.length+1):0,sorted,cost:costOf(nodes)};
 }
-function stagingType(n){return shape(n).thrust?'engine':n.id==='sep'?'decoupler':n.id==='chute'?'parachute':null}
+function stagingType(n){return shape(n).thrust?'engine':(n.id==='sep'||n.id==='radsep')?'decoupler':n.id==='chute'?'parachute':null}
 // Staging events and physical fuel compartments are deliberately separate.
 function editableStagePlan(parts,physical=flightStages(parts,calcPositions(parts,false))){
- const map=new Map(),last=physical.cuts.length+1;
+ const map=new Map(),defaultIds=physical.defaultById||physical.byId,last=physical.defaultById?Math.max(1,...parts.map(n=>(defaultIds[n.uid]||1)+(n.id==='sep'?2:n.id==='radsep'?1:0))):physical.cuts.length+1;
  for(const n of parts){
   const type=stagingType(n);if(!type)continue;
-  const fallback=type==='engine'?physical.byId[n.uid]:type==='decoupler'?physical.byId[n.uid]+1:last+1;
+  const fallback=type==='engine'?defaultIds[n.uid]:type==='decoupler'?defaultIds[n.uid]+(physical.defaultById&&n.id==='sep'?2:1):last+1;
   const number=Number.isInteger(n.eventStage)&&n.eventStage>0&&n.eventStage<=1000?n.eventStage:fallback;
   const action={uid:n.uid,type,name:shape(n).name,number};
   if(!map.has(number))map.set(number,[]);map.get(number).push(action);
@@ -980,7 +1031,7 @@ function updatePanel(){
  const shroudPositions=assemblyPositions(),fitted=nodes.map(n=>engineShroudSpec(n,nodes,shroudPositions)).filter(Boolean);
  if(fitted.length)rows.push(['Engine shrouds',String(fitted.length)]);
  $('stats').replaceChildren(...rows.map(([label,value])=>{const row=document.createElement('div');row.className='statline';const span=document.createElement('span');span.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(span,b);return row}));
- if(nodes.some(n=>RADIAL.includes(n.port))){const p=document.createElement('p');p.className='subtext';p.textContent='Stage and fuel estimates for side-mounted tanks are simplified.';$('stats').append(p)}
+ if(nodes.some(n=>RADIAL.includes(n.port))){const p=document.createElement('p');p.className='subtext';p.textContent=nodes.some(n=>n.id==='radsep')?'Radial decouplers isolate booster fuel and detach the outboard branch. Drag their staging events to choose when they separate.':'Side-mounted tanks without a radial decoupler share their stack fuel compartment.';$('stats').append(p)}
  updateVabStages();
  $('stack').replaceChildren();
  for(const n of [...m.sorted].reverse()){
@@ -1086,10 +1137,20 @@ function loadInspectionRocket(){
   notice('TEST ROCKET: blue window is flush with the capsule; the white interstage encloses the upper engine. The bottom engine stays exposed.');
  }
 }
+function partCategory(p){return p.fuel?'fuel':p.thrust?'engine':['pod','chute'].includes(p.id)?'crew':'structure'}
+function filterPartCatalog(category='all'){
+ for(const b of $('parts').querySelectorAll('[data-part]'))b.hidden=category!=='all'&&b.dataset.category!==category;
+ for(const b of $('part-filters').querySelectorAll('[data-category-filter]')){
+  const active=b.dataset.categoryFilter===category;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))
+ }
+}
 function bindUI(){
+ for(const b of $('part-filters').querySelectorAll('[data-category-filter]'))b.onclick=()=>filterPartCatalog(b.dataset.categoryFilter);
  for(const p of catalog){
-  const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.textContent=p.name;
+  const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.dataset.category=partCategory(p);b.textContent=p.name;
   const s=document.createElement('small');s.textContent=fmt(p.dry)+' kg dry · '+fmt(p.cost)+' cr';b.append(s);
+  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='nose'?'Top cover · structural':p.id==='chute'?'Recovery':'Structural / command';b.append(stat);
+  b.title=p.name+' · '+stat.textContent+' · '+s.textContent;
   b.addEventListener('pointerdown',e=>{
    if(e.button!==0||e.isPrimary===false||!renderer)return;
    setCursor(e.clientX,e.clientY);takeNew(p.id);pending={kind:'palette',id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false};
@@ -1498,13 +1559,72 @@ function bindExpandedMap(){
  window.addEventListener('resize',()=>{if(mapExpanded)drawFlightMap()});
 }
 
+// Radial decouplers create separate fuel islands. The retained side is
+// determined by the path to the command pod, not the order parts were built.
+function radialStageLayout(assembly,ps){
+ const index=new Map(assembly.map(n=>[n.uid,n])),adj=new Map(assembly.map(n=>[n.uid,[]]));
+ for(const n of assembly)if(n.parent!=null&&adj.has(n.parent)){
+  adj.get(n.uid).push(n.parent);adj.get(n.parent).push(n.uid)
+ }
+ const radial=new Set(assembly.filter(n=>n.id==='radsep').map(n=>n.uid));
+ const command=assembly.find(n=>n.id==='pod')||assembly.find(n=>!radial.has(n.uid)&&n.parent==null)||assembly.find(n=>!radial.has(n.uid))||assembly[0];
+ const depth=new Map(),queue=command?[command.uid]:[];if(command)depth.set(command.uid,0);
+ for(let i=0;i<queue.length;i++)for(const id of adj.get(queue[i])||[])if(!depth.has(id)){depth.set(id,depth.get(queue[i])+1);queue.push(id)}
+ const compOf=new Map(),components=[];
+ for(const n of assembly){
+  if(radial.has(n.uid)||compOf.has(n.uid))continue;
+  const comp={ids:[],minDepth:Infinity,cuts:[],offset:0};components.push(comp);
+  const q=[n.uid];compOf.set(n.uid,comp);
+  for(let i=0;i<q.length;i++){
+   const id=q[i];comp.ids.push(id);comp.minDepth=Math.min(comp.minDepth,depth.get(id)??Infinity);
+   for(const next of adj.get(id)||[])if(!radial.has(next)&&!compOf.has(next)){compOf.set(next,comp);q.push(next)}
+  }
+  comp.cuts=[...new Set(comp.ids.filter(id=>index.get(id).id==='sep').map(id=>Math.round(ps.get(id).y*10000)/10000))].sort((a,b)=>a-b)
+ }
+ const dropById={},radLinks=[];
+ for(const id of radial){
+  const nearby=adj.get(id)||[],inboard=nearby.find(n=>(depth.get(n)??Infinity)<(depth.get(id)??Infinity))||nearby[0]||null;
+  const branch=[id],seen=new Set(inboard?[id,inboard]:[id]);
+  for(let i=0;i<branch.length;i++)for(const next of adj.get(branch[i])||[])if(!seen.has(next)){seen.add(next);branch.push(next)}
+  dropById[id]=branch;
+  const inside=compOf.get(inboard);
+  const outside=nearby.filter(n=>n!==inboard).map(n=>compOf.get(n)).filter(Boolean);
+  for(const comp of outside)comp.parentLink={id,inboard,inside};
+  radLinks.push({id,inboard,inside})
+ }
+ components.sort((a,b)=>a.minDepth-b.minDepth);
+ const byId={},defaultById={},layerById={};let groupCount=0;
+ for(const comp of components){
+  const link=comp.parentLink;
+  comp.offset=link&&defaultById[link.inboard]!=null?defaultById[link.inboard]-1:0;
+  const base=groupCount;groupCount+=comp.cuts.length+1;
+  for(const id of comp.ids){
+   const layer=1+comp.cuts.filter(y=>y<ps.get(id).y-.0001).length;
+   layerById[id]=layer;byId[id]=base+layer;defaultById[id]=comp.offset+1+(layer-1)*2
+  }
+ }
+ for(const link of radLinks){
+  byId[link.id]=byId[link.inboard]??++groupCount;defaultById[link.id]=defaultById[link.inboard]??1;
+ }
+ // Inline separators still discard their own lower stack. Include radial
+ // assemblies mounted to that discarded stack; other boosters remain.
+ for(const comp of components)for(const id of comp.ids){
+  if(index.get(id).id!=='sep')continue;
+  const cut=layerById[id],drop=new Set(comp.ids.filter(u=>layerById[u]<=cut));
+  for(const link of radLinks)if(drop.has(link.inboard))for(const u of dropById[link.id])drop.add(u);
+  dropById[id]=[...drop]
+ }
+ return {cuts:components[0]?.cuts||[],byId,defaultById,dropById,groupCount};
+}
+
 function flightStages(assembly,ps){
+ if(assembly.some(n=>n.id==='radsep'))return radialStageLayout(assembly,ps);
  const cuts=[...new Set(assembly.filter(n=>n.id==='sep').map(n=>Math.round(ps.get(n.uid).y*10000)/10000))].sort((a,b)=>a-b);
  return {cuts,byId:Object.fromEntries(assembly.map(n=>[n.uid,1+cuts.filter(y=>y<ps.get(n.uid).y-.0001).length]))};
 }
 function createFlight(assembly){
  const parts=clone(assembly),ps=calcPositions(parts,false),stages=flightStages(parts,ps),events=editableStagePlan(parts,stages);
- return {parts,ps,stageOf:stages.byId,stage:0,maxStage:events.length,events,detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),
+ return {parts,ps,stageOf:stages.byId,separationParts:stages.dropById||null,stage:0,maxStage:events.length,events,detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),
   fuel:Object.fromEntries(parts.map(n=>[n.uid,shape(n).fuel||0])),x:PLANET.radius+.1,y:0,vx:0,vy:0,t:0,throttle:1,pitch:0,
   running:false,ignited:false,airborne:false,ended:false,result:'Ready on the launch pad',warp:1,chute:false,sasEnabled:false,sasMode:'hold',sasHeading:0,
   path:[{x:PLANET.radius+.1,y:0}],nextTrail:0,lastThrust:0,dynamicPressure:0,acceleration:0,gLoad:PLANET.g/G,peakAltitude:0,stageEvents:[],maneuver:null,body:"planet",warpTarget:null,warpKind:null,targetMoon:false,referenceEvent:"",referenceEventUntil:0,lunarLanded:false};
@@ -1539,8 +1659,8 @@ function fireFlightStage(f){
  // Disconnect the lower compartment(s) before lighting the retained engines.
  for(const action of event.actions.filter(a=>a.type==='decoupler')){
   if(f.detached.has(action.uid))continue;
-  const cut=f.stageOf[action.uid];
-  for(const n of activeParts(f))if(f.stageOf[n.uid]<=cut){
+  const cut=f.stageOf[action.uid],drop=f.separationParts?.[action.uid]?new Set(f.separationParts[action.uid]):null;
+  for(const n of activeParts(f))if(drop?drop.has(n.uid):f.stageOf[n.uid]<=cut){
    f.detached.add(n.uid);f.engines.delete(n.uid);f.armedChutes.delete(n.uid);f.openChutes.delete(n.uid);removed.push(n.uid);
   }
  }
@@ -2429,7 +2549,7 @@ function bindFlightUI(){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.14 ready';$('build-indicator').textContent='0.2.14';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.15 ready';$('build-indicator').textContent='0.2.15';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
@@ -2437,3 +2557,6 @@ function bindFlightUI(){
 </script>
 
 </body></html>
+
+
+
