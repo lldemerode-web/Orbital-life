@@ -223,7 +223,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.17.1</span><span class="version">V0.2.17.1 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.17.2</span><span class="version">V0.2.17.2 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button>
@@ -258,7 +258,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.17.1</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.17.2</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -320,7 +320,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.17.1 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.17.2 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -2720,14 +2720,42 @@ function openFlight(){
  if(!nodes.some(n=>n.id==='pod')){notice('Add a command pod.');return}
  if(!nodes.some(n=>shape(n).fuel)){notice('Add fuel to the rocket.');return}
  if(!nodes.some(n=>shape(n).thrust)){notice('Add an engine.');return}
- const f=newVessel(nodes,$('name').value||'Untitled vehicle');showVessel(f);
+ const f=newVessel(nodes,$('name').value||'Untitled vehicle');if(!showVessel(f)){fleet=fleet.filter(v=>v!==f);refreshFleetResume()}
 }
 function showVessel(f){
- flight=f;if(f.maneuver){$('maneuver-prograde').value=String(f.maneuver.prograde);$('maneuver-radial').value=String(f.maneuver.radial)}engineFuelMapKey='';$('map-engine-fuel-panel').hidden=true;$('map-fuel-toggle').setAttribute('aria-expanded','false');mapSystem=false;encounterCache={key:'',at:0,result:null};maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');flightLast=0;flightUiAt=0;throttleKeys.clear();resetMapTransform();
- $('editor').hidden=true;$('menu').hidden=true;$('flight').hidden=false;document.body.classList.add('in-flight');
- $('flight-name').textContent=flight.name||'Vehicle';$('flight-view').prepend(renderer.domElement);controls.enabled=false;
- try{makeFlightScene();resizeFlight();resetCockpitView();updateFlightPanel();flightNotice(flight.ignited?'Controlling '+flight.name:'Ready: press SPACE or Fire stage 1 to start the sequence.')}
- catch(err){console.error(err);leaveFlight();notice('Flight graphics could not start.')}
+ const cameFromMenu=!$('menu').hidden;
+ try{
+  // Practice and resumed missions can be opened directly from the menu.
+  // The renderer and its animation loop must exist BEFORE entering flight.
+  if(!renderer||!controls||!scene||!rocket)buildScene();
+  flight=f;
+  if(f.maneuver){$('maneuver-prograde').value=String(f.maneuver.prograde);$('maneuver-radial').value=String(f.maneuver.radial)}
+  engineFuelMapKey='';$('map-engine-fuel-panel').hidden=true;$('map-fuel-toggle').setAttribute('aria-expanded','false');
+  mapSystem=false;encounterCache={key:'',at:0,result:null};maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;
+  $('map-plan-toggle').setAttribute('aria-expanded','true');flightLast=0;flightUiAt=0;throttleKeys.clear();clearRCSKeys();resetMapTransform();
+  // Build the craft first, then reveal the cockpit and draw the first frame.
+  makeFlightScene();
+  $('editor').hidden=true;$('menu').hidden=true;$('flight').hidden=false;document.body.classList.add('in-flight');
+  $('flight-name').textContent=f.name||'Vehicle';$('flight-view').prepend(renderer.domElement);controls.enabled=false;
+  resizeFlight();resetCockpitView();updateFlightPanel();renderFlight3D(performance.now());
+  flightNotice(f.ignited?'Controlling '+f.name:'Ready: press SPACE or Fire stage 1 to start the sequence.');
+  return true;
+ }catch(err){
+  console.error('Flight startup failed:',err);
+  // Never leave a partly initialized cockpit on screen. Restore the
+  // originating screen and retain the build so the player can retry.
+  f.running=false;flight=null;clearRCSKeys();throttleKeys.clear();
+  try{if(flightScene)disposeGroup(flightScene)}catch(cleanupErr){console.warn(cleanupErr)}
+  flightScene=flightCraft=flightCamera=flightFloor=flightChute=null;
+  flightFlames=[];flightSolarWings=[];otherCraft=null;
+  $('flight').hidden=true;$('fleet-panel').hidden=true;document.body.classList.remove('in-flight','map-open');
+  $('full-map').hidden=true;$('menu').hidden=!cameFromMenu;$('editor').hidden=cameFromMenu;
+  if(renderer?.domElement)$('view').prepend(renderer.domElement);
+  if(controls)controls.enabled=true;
+  const message='Flight could not start: '+(err?.message||'Unknown graphics error')+'. You can retry from here.';
+  if(cameFromMenu)$('loading').textContent=message;else notice(message);
+  return false;
+ }
 }
 function leaveFlight(){
  if(!flight)return;
@@ -2814,7 +2842,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.17.1: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.17.2: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 const newVesselId=()=> 'v'+(++vesselSequence);
@@ -3100,7 +3128,7 @@ function practiceRendezvous(){
  }
  a.targetId=b.vesselId;b.targetId=a.vesselId;
  if(held)cancel(false);nodes=assembly;assemblyAnchor=null;$('name').value='Practice chaser';mode='Sandbox';
- $('orbit-altitude').value='165';showVessel(a);flightNotice('Rendezvous practice · 160 km chaser / 165 km target. Plan a target orbit, resume for the burn, then match velocity and use RCS for docking.');
+ $('orbit-altitude').value='165';if(!showVessel(a)){fleet=fleet.filter(v=>v!==a&&v!==b);refreshFleetResume();return}flightNotice('Rendezvous practice · 160 km chaser / 165 km target. Plan a target orbit, resume for the burn, then match velocity and use RCS for docking.');
 }
 // A circular-orbit request is converted to the exact tangential impulse of a
 // two-body transfer. Re-plan at the destination apsis to circularize.
@@ -3142,7 +3170,7 @@ function planTargetOrbit(f,altitude){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.17.1 ready';$('build-indicator').textContent='0.2.17.1';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.17.2 ready';$('build-indicator').textContent='0.2.17.2';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
