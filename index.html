@@ -231,10 +231,11 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 #rv-assist{border-color:#a9d7c5!important;color:#d9ffeb!important}#rv-assist[aria-pressed=true]{border-color:#bcead6!important}#rv-status{flex:0 0 100%;font-size:11px;color:#d0e9dd;text-shadow:0 1px 3px #081522} 
 .mission-controls{margin-top:12px}.mission-controls button{width:100%}.mission-editor-actions{margin-top:0}#mission-status{min-height:15px}#menu{overflow:auto}
 #snap-guides[aria-pressed="true"]{border-color:#9ae9b8;color:#a9f2c1}
+#snap-assist[aria-pressed="true"]{border-color:#9ae9b8;color:#a9f2c1}#assembly-status{color:#c6d7e3}#assembly-choice{display:flex;align-items:center;gap:5px;font-size:10px}#assembly-choice select{flex:1;min-width:0;font-size:10px;background:#213644;color:#eef5f8;padding:4px;border:1px solid #668198;border-radius:4px}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.19</span><span class="version">V0.2.19 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.20</span><span class="version">V0.2.20 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button><button id="mission-load" disabled>Load saved mission</button>
@@ -243,21 +244,21 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <main id="editor" data-panel="catalog" hidden>
  <aside class="catalog"><h2>PART LIBRARY</h2><div id="part-filters" role="group" aria-label="Part categories"><button class="active" data-category-filter="all" aria-pressed="true">All</button><button data-category-filter="fuel" aria-pressed="false">Fuel</button><button data-category-filter="engine" aria-pressed="false">Engines</button><button data-category-filter="structure" aria-pressed="false">Structure</button><button data-category-filter="crew" aria-pressed="false">Command</button><button data-category-filter="power" aria-pressed="false">Power</button><button data-category-filter="rcs" aria-pressed="false">RCS</button><button data-category-filter="dock" aria-pressed="false">Docking</button></div><div id="parts"></div></aside>
  <section id="hangar">
-    <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="held-label">No part held</span></div>
+    <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="assembly-status" hidden></span><span id="held-label">No part held</span></div>
     <div id="view"><div id="snap-overlay" aria-hidden="true"></div><div id="hint">Choose a part to begin building.</div></div>
-    <div class="toolbar"><button id="cancel" disabled>Cancel</button><button id="remove" disabled>Delete</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="snap-guides" type="button" aria-pressed="false" title="Show optional attachment guides">Guides off</button><button id="clear">Clear</button></div>
+    <div class="toolbar"><button id="cancel" disabled>Cancel</button><button id="remove" disabled>Delete</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="snap-guides" type="button" aria-pressed="true" title="Show optional attachment guides">Guides on</button><button id="snap-assist" type="button" aria-pressed="true" title="Toggle snapping to green attachment points">Snap on</button><button id="clear">Clear</button></div>
     <div id="notice" role="status" aria-live="polite"></div>
  </section>
  <div id="editor-switch"><button class="active" data-editor-panel="catalog">Part library</button><button data-editor-panel="details">Rocket details</button></div>
  <aside class="details">
   <div class="editor-vehicle"><h2 id="mode"></h2><input id="name" value="Untitled vehicle" aria-label="Vehicle name"></div>
-  <div class="detail-tabs"><button class="active" data-detail-tab="stages">Stages</button><button data-detail-tab="parts">Parts</button><button data-detail-tab="stats">Stats</button></div>
+  <div id="assembly-choice" hidden><label for="assembly-root">Launch assembly</label><select id="assembly-root"></select></div><div class="detail-tabs"><button class="active" data-detail-tab="stages">Stages</button><button data-detail-tab="parts">Parts</button><button data-detail-tab="stats">Stats</button></div>
   <section class="detail-panel" id="detail-stages">
     <div class="vab-staging-heading"><h2>STAGING</h2><span><b id="vab-stage-count">0</b> stages</span><button id="reset-stages" title="Restore automatic staging">Reset</button></div>
     
     <div id="vab-stages"></div>
     
-    <small class="vab-stage-note">Drag parts between stages. Drop between cards to create a new stage. Drag a stage header to reorder it.</small>
+    <small class="vab-stage-note">Drag parts between stages. Drop between cards to create a new stage. Drag a stage header to reorder it. Loose parts stay in the hangar.</small>
   </section>
   <section class="detail-panel" id="detail-parts" hidden><div id="stack"></div></section>
   <section class="detail-panel" id="detail-stats" hidden><div id="stats"></div></section>
@@ -269,7 +270,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"><div id="flight-target-marker" class="flight-range-marker" hidden><i></i><span></span></div><div id="flight-self-marker" class="flight-range-marker self" hidden><i></i><span>Your spacecraft</span></div></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.19</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.20</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -332,7 +333,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.19 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.20 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -370,7 +371,7 @@ const axial=['top','bottom'];
 let THREE,OrbitControls,scene,camera,renderer,controls,rocket,ghost,raycaster;
 let nodes=[],assemblyAnchor=null,mode='Sandbox',held=null,history=[],uidCounter=0,meshes=[],points=[],target=null;
 let pending=null, cursor=null, positions=new Map(), visibleNodes=[], needFit=false, overlayNodes=[];
-let snapShroud=null,snapShroudKey=null,snapGuides=false;
+let snapShroud=null,snapShroudKey=null,snapGuides=true,snapAssist=true,selectedRootId=null;
 const freshId=()=> 'p'+(++uidCounter);
 const clone=a=>a.map(x=>({...x}));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -402,6 +403,19 @@ function subtree(id,list=nodes){
  while(changed){changed=false;for(const n of list)if(ids.has(n.parent)&&!ids.has(n.uid)){ids.add(n.uid);changed=true}}
  return ids;
 }
+function validOffset(a){return Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)}
+function assemblyGroups(list=nodes){
+ return list.filter(n=>n.parent==null).map(root=>{
+  const ids=subtree(root.uid,list);return {root,parts:list.filter(n=>ids.has(n.uid))};
+ });
+}
+function mainAssembly(list=nodes){
+ const groups=assemblyGroups(list),pods=groups.filter(g=>g.parts.some(n=>n.id==='pod')),choices=pods.length?pods:groups;
+ return (choices.find(g=>g.root.uid===selectedRootId)||choices[0])?.parts||[];
+}
+function launchAssembly(){
+ return mainAssembly().map(n=>{const p={...n};if(p.parent==null)delete p.workspaceOffset;return p});
+}
 function calcPositions(list,ground=true,rootCenter=V()){
  const out=new Map(), index=new Map(list.map(n=>[n.uid,n]));
  const place=(n,trail=new Set())=>{
@@ -409,7 +423,9 @@ function calcPositions(list,ground=true,rootCenter=V()){
   if(trail.has(n.uid))throw Error('Invalid circular assembly');
   trail.add(n.uid);
   const parent=index.get(n.parent);
-  const v=parent?place(parent,trail).clone().add(offset(parent,n.port)).sub(offset(n,n.selfPort)):rootCenter.clone();
+  let v;
+  if(parent){v=place(parent,trail).clone();if(validOffset(n.surfaceOffset))v.add(V(...n.surfaceOffset));else v.add(offset(parent,n.port)).sub(offset(n,n.selfPort))}
+  else{v=rootCenter.clone();if(validOffset(n.workspaceOffset))v.add(V(...n.workspaceOffset))}
   out.set(n.uid,v);return v;
  };
  for(const n of list)place(n);
@@ -426,19 +442,27 @@ function assemblyPositions(list=nodes){
 function anchorCurrent(){
  if(!assemblyAnchor&&nodes.length){
   const root=nodes.find(n=>n.parent==null);
-  if(root)assemblyAnchor=assemblyPositions().get(root.uid).toArray();
+  if(root)assemblyAnchor=assemblyPositions().get(root.uid).clone().sub(V(...(root.workspaceOffset||[0,0,0]))).toArray();
  }
 }
 function keepAboveFloor(){
  if(!nodes.length){assemblyAnchor=null;return}
  anchorCurrent();
- const ps=assemblyPositions();
- const low=Math.min(...nodes.map(n=>ps.get(n.uid).y-shape(n).h/2));
- if(low<FLOOR)assemblyAnchor[1]+=FLOOR-low;
+ const ps=assemblyPositions(),groups=assemblyGroups();
+ // Extending one rocket below the floor must not move every loose part.
+ if(groups.length===1){
+  const low=Math.min(...nodes.map(n=>ps.get(n.uid).y-shape(n).h/2));
+  if(low<FLOOR)assemblyAnchor[1]+=FLOOR-low;
+ }else for(const group of groups){
+  const low=Math.min(...group.parts.map(n=>ps.get(n.uid).y-shape(n).h/2));
+  if(low<FLOOR){
+   const shift=(group.root.workspaceOffset||[0,0,0]).slice();shift[1]+=FLOOR-low;group.root.workspaceOffset=shift;
+  }
+ }
 }
 function occupied(n,port,list){
  return (n.parent!=null&&n.selfPort===port&&list.some(p=>p.uid===n.parent))||
-   list.some(c=>c.parent===n.uid&&c.port===port);
+   list.some(c=>c.parent===n.uid&&c.port===port&&!c.surfaceOffset);
 }
 function openPoints(){
  if(!held)return [];
@@ -790,95 +814,88 @@ function placementHint(text){const hint=$('hint');if(hint&&hint.textContent!==te
 function orientPowerPreview(port){
  if(held&&shape(held.items[0]).solarKW&&ghost.children[0])ghost.children[0].rotation.y=({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[port]||0;
 }
-// Project the whole attachment part, not just a tiny connector dot.
-function projectedPartBounds(n){
- const p=shape(n),v=positions.get(n.uid);if(!v)return null;
- const corners=[];
- for(const x of [-p.r,p.r])for(const y of [-p.h/2,p.h/2])for(const z of [-p.r,p.r]){
-  const q=screen(v.clone().add(V(x,y,z)));if(q)corners.push(q);
- }
- if(!corners.length)return null;
- return {left:Math.min(...corners.map(q=>q.x)),right:Math.max(...corners.map(q=>q.x)),
-  top:Math.min(...corners.map(q=>q.y)),bottom:Math.max(...corners.map(q=>q.y))};
-}
-function distanceToBounds(q,b){
- if(!q||!b)return Infinity;
- return Math.hypot(Math.max(0,b.left-q.x,q.x-b.right),Math.max(0,b.top-q.y,q.y-b.bottom));
-}
-// Magnetic placement: compare the dragged part's center, its connector,
-// and the pointer over the target part's entire visible footprint.
-// Rank candidates before testing collisions so a blocked nearest port
-// does not prevent a nearby compatible connection.
-function magnetAttachment(free,pointer,coarse,previous=null){
- const centerView=screen(free),bounds=new Map(),parents=new Map(visibleNodes.map(n=>[n.uid,n])),candidates=[];
- if(!centerView)return null;
+// Green connectors remain optional: only a close approach to a connector
+// attracts a part. Otherwise its free workspace position is respected.
+function connectorAttachment(free,pointer,coarse){
+ if(!snapAssist)return null;
+ const candidates=[],reach=coarse?34:24;
  for(const p of points){
-  const nodeView=screen(p.pos),center=snapCenter(p),destination=screen(center);
-  if(!nodeView||!destination)continue;
-  const moving=screen(free.clone().add(offset(held.items[0],p.self)));
-  if(!bounds.has(p.uid))bounds.set(p.uid,projectedPartBounds(parents.get(p.uid)));
-  const b=bounds.get(p.uid);
-  const connectorD=Math.min(Math.hypot(pointer.x-nodeView.x,pointer.y-nodeView.y),moving?Math.hypot(moving.x-nodeView.x,moving.y-nodeView.y)+3:Infinity);
-  const centerD=Math.hypot(centerView.x-destination.x,centerView.y-destination.y);
-  const bodyD=Math.min(distanceToBounds(pointer,b),distanceToBounds(centerView,b));
-  // A large tank remains easy to target even when zoomed in. A small
-  // component gets a generous minimum radius on touch and desktop.
-  const size=b?Math.min(240,Math.max(b.right-b.left,b.bottom-b.top)):0;
-  const reach=Math.max(coarse?90:70,Math.min(coarse?165:140,size*.4+(coarse?42:30)));
-  if(Math.min(connectorD,centerD)>reach&&bodyD>(coarse?35:25))continue;
-  const dx=free.x-center.x,dy=free.y-center.y,dz=free.z-center.z;
-  const score=Math.min(connectorD+7,centerD)+Math.min(12,bodyD*.08);
-  const front=camera.position.distanceTo(center);
-  candidates.push({...p,center,score,worldDistance:Math.hypot(dx,dy,dz),front});
+  const q=screen(p.pos),moving=screen(free.clone().add(offset(held.items[0],p.self)));
+  if(!q)continue;
+  const d=Math.min(Math.hypot(pointer.x-q.x,pointer.y-q.y),moving?Math.hypot(moving.x-q.x,moving.y-q.y)+3:Infinity);
+  if(d>reach)continue;
+  const center=snapCenter(p),depth=camera.position.distanceTo(center);
+  candidates.push({...p,center,d,depth});
  }
- candidates.sort((a,b)=>{
-  const diff=a.score-b.score;
-  if(Math.abs(diff)>3)return diff;
-  // When front and back ports project alike, prefer the accessible one.
-  const depth=a.front-b.front;if(Math.abs(depth)>.05)return depth;
-  return a.worldDistance-b.worldDistance||diff;
- });
- if(!candidates.length)return null;
- const good=candidates.find(c=>!overlaps(c.center));
- if(good){
-  // Hold a still-valid preview through a few pixels of cursor jitter.
-  const sticky=previous&&candidates.find(c=>c.uid===previous.uid&&c.port===previous.port);
-  if(sticky&&sticky.score<=good.score+4&&!overlaps(sticky.center))return {...sticky,valid:true};
-  return {...good,valid:true};
+ candidates.sort((a,b)=>a.d-b.d||a.depth-b.depth);
+ const best=candidates.find(p=>!overlaps(p.center));
+ return best?{...best,valid:true}:null;
+}
+// Contact placement works even if green-dot snapping is switched off.
+function stackContact(free){
+ const candidates=[],root=held.items[0],r=shape(root);
+ for(const p of points){
+  if(p.radial)continue;
+  const center=snapCenter(p),dy=Math.abs(free.y-center.y),side=Math.hypot(free.x-center.x,free.z-center.z);
+  if(dy>.24||side>Math.min(.28,r.r*.45)||overlaps(center))continue;
+  candidates.push({...p,center,valid:true,contact:true,d:free.distanceTo(center)});
  }
- return {...candidates[0],valid:false};
+ return candidates.sort((a,b)=>a.d-b.d)[0]||null;
+}
+// Side-mounted hardware can be placed along the height of a compatible
+// cylindrical surface instead of being limited to the green midpoint.
+// Keep the four existing side directions so engine orientation,
+// decoupling, flow and the rest of flight engineering remain unchanged.
+function surfaceAttachment(free,pointer,coarse){
+ const root=held.items[0],r=shape(root),allowed=ports(root,held.items),candidates=[];
+ if(!allowed.some(p=>RADIAL.includes(p)))return null;
+ const screenFree=screen(free);
+ for(const n of visibleNodes){
+  const p=shape(n),pos=positions.get(n.uid);
+  if(!p.radial||n.id==='radsep')continue;
+  const limit=p.h/2+Math.min(.15,r.h*.15);
+  if(Math.abs(free.y-pos.y)>limit)continue;
+  for(const port of RADIAL){
+   const self=OPP[port];if(!allowed.includes(self)||occupied(root,self,held.items))continue;
+   const center=pos.clone().add(offset(n,port)).sub(offset(root,self));
+   center.y=Math.max(pos.y-p.h/2,Math.min(pos.y+p.h/2,free.y));
+   const worldDistance=free.distanceTo(center);
+   if(worldDistance>Math.max(.28,Math.min(.8,r.r*.8+.2)))continue;
+   const q=screen(center);if(!q||!screenFree)continue;
+   const d=Math.hypot(q.x-screenFree.x,q.y-screenFree.y);
+   if(d>(coarse?28:20)||overlaps(center))continue;
+   candidates.push({uid:n.uid,port,self,radial:true,surface:true,valid:true,center,d,worldDistance,depth:camera.position.distanceTo(center),
+    surfaceOffset:center.clone().sub(pos).toArray()});
+  }
+ }
+ candidates.sort((a,b)=>a.d-b.d||a.worldDistance-b.worldDistance||a.depth-b.depth);
+ return candidates[0]||null;
 }
 function updatePreview(){
  if(!held)return;
- const previous=target;
- orientPowerPreview(null);
- target=null;
- const first=!visibleNodes.length,free=freePosition();
- if(first){
-  syncSnapShroud(null,false);
-  // Root placement is free in the construction plane, not locked to (0,0,0).
-  const center=floorClamp(free||held.initialCenter.clone());
+ orientPowerPreview(null);target=null;
+ const free=freePosition();
+ if(!free&&!visibleNodes.length){
+  const center=floorClamp(held.initialCenter.clone());
   ghost.position.copy(center);ghost.visible=true;previewMaterial(true);
-  target={root:true,valid:true,center:center.clone()};placementHint('FREE PLACEMENT · Move your part anywhere above the floor, then release.');return;
+  target={root:true,valid:true,center};placementHint('Place the first part anywhere in the hangar.');return;
  }
- // The player can aim at a part's body or drag near its final position;
- // the preview finds the best compatible port automatically.
- if(cursor&&free){
-  const r=rect(),best=magnetAttachment(free,{x:cursor.x-r.left,y:cursor.y-r.top},window.matchMedia('(pointer:coarse)').matches,previous);
-  if(best){
-   target=best;orientPowerPreview(best.self);ghost.position.copy(best.center);ghost.visible=true;syncSnapShroud(best,best.valid);previewMaterial(best.valid);
-   const parent=visibleNodes.find(n=>n.uid===best.uid),side=best.radial?'side':best.port;
-   placementHint(best.valid?'RELEASE TO ATTACH · '+shape(parent).name+' ('+side+')':'BLOCKED · Move toward another part or an open side.');return;
-  }
+ if(!free||!cursor){syncSnapShroud(null,false);ghost.visible=false;return}
+ const r=rect(),pointer={x:cursor.x-r.left,y:cursor.y-r.top},coarse=window.matchMedia('(pointer:coarse)').matches;
+ const best=connectorAttachment(free,pointer,coarse)||stackContact(free)||surfaceAttachment(free,pointer,coarse);
+ if(best){
+  target=best;orientPowerPreview(best.self);ghost.position.copy(best.center);ghost.visible=true;
+  syncSnapShroud(best.surface?null:best,true);previewMaterial(true);
+  const parent=visibleNodes.find(n=>n.uid===best.uid);
+  placementHint(best.surface?'SURFACE ATTACH · Release at this height.':best.contact?'CONTACT READY · Release to connect.':'SNAP READY · Attach to '+shape(parent).name+'.');return;
  }
+ // No attachment is necessary to place a part in empty space.
  syncSnapShroud(null,false);
- ghost.visible=Boolean(free);
- placementHint('Drag near the rocket to attach automatically.');
- if(free){
-  ghost.position.copy(free);
-  // A neutral translucent preview remains easy to see when not snapped.
-  ghost.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(0x315874);o.material.emissiveIntensity=.35;o.material.opacity=.7}});
- }
+ const center=floorClamp(free),valid=!overlaps(center);
+ target={root:true,valid,center};ghost.visible=true;ghost.position.copy(center);
+ if(!valid){previewMaterial(false);placementHint('PARTS OVERLAP · Move into empty space or attach.');return}
+ ghost.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(0x315874);o.material.emissiveIntensity=.35;o.material.opacity=.75}});
+ placementHint(visibleNodes.length?'FREE PLACEMENT · Release to leave this part in the workspace.':'FREE PLACEMENT · Release to place your first part.');
 }
 function resetOverlay(){
  const overlay=$('snap-overlay');overlay.replaceChildren();overlayNodes=[];
@@ -894,7 +911,7 @@ function drawNodes(){
  for(const {p,el} of overlayNodes){
   const s=screen(p.pos);
   el.hidden=!s;if(!s)continue;
-  const active=p.root||(target&&target.uid===p.uid&&target.port===p.port);
+  const active=p.root||(target&&!target.surface&&target.uid===p.uid&&target.port===p.port);
   el.className='node'+(p.radial?' radial':'')+(active?' target':'')+(active&&!p.root&&!target.valid?' invalid':'');
   el.style.left=s.x+'px';el.style.top=s.y+'px';
  }
@@ -919,20 +936,20 @@ function rebuild(){
  if(held){updatePreview();drawNodes()}
 }
 function notice(t){$('notice').textContent=t}
-function snapshot(){history.push({nodes:clone(nodes),anchor:assemblyAnchor?.slice()||null});if(history.length>30)history.shift()}
+function snapshot(){history.push({nodes:clone(nodes),anchor:assemblyAnchor?.slice()||null,selectedRootId});if(history.length>30)history.shift()}
 function takeNew(id){
  const p=lookup(id);if(!p)return;
  if(mode==='Career'&&costOf(nodes)+p.cost>BUDGET){notice('Budget exceeded.');return}
  if(held)cancel(false);
  const n={uid:freshId(),id,parent:null,port:null,selfPort:null};
  held={moving:false,items:[n],initialCenter:controls.target.clone(),planePoint:controls.target.clone(),grabOffset:V()};controls.enableRotate=true;controls.enablePan=false;rebuild();
- notice(nodes.length?'Drag near the rocket, then release when the preview attaches.':'Drag the first part anywhere in the hangar, then release.');
+ notice('Place anywhere in empty space, or use a green attachment point.');
 }
 function takeExisting(uid,grabPoint=null){
  const orig=nodes.find(n=>n.uid===uid);if(!orig)return;
  if(held)cancel(false);
  const ids=subtree(uid);
- const root={...orig,parent:null,port:null,selfPort:null};
+ const root={...orig,parent:null,port:null,selfPort:null};delete root.workspaceOffset;delete root.surfaceOffset;
  const center=assemblyPositions().get(uid).clone();
  const grab=grabPoint?grabPoint.clone():center.clone();
  held={moving:true,items:[root,...clone(nodes.filter(n=>ids.has(n.uid)&&n.uid!==uid))],initialCenter:center,planePoint:grab.clone(),grabOffset:grab.sub(center)};
@@ -945,19 +962,24 @@ function cancel(show=true){
 function place(x,y){
  if(!held||!isInView(x,y))return false;
  setCursor(x,y);camera.updateMatrixWorld();updatePreview();
- if(!target||!target.valid){notice('No compatible attachment here. Move closer to the rocket or an open side.');return false}
+ if(!target||!target.valid){notice('Parts overlap. Move to empty space or connect to an attachment point.');return false}
  const item=held.items[0],rootTarget=target.root;
  snapshot();
- if(rootTarget)assemblyAnchor=target.center.toArray();else anchorCurrent();
+ const standalone=rootTarget&&!visibleNodes.length;
+ if(standalone)assemblyAnchor=target.center.toArray();else anchorCurrent();
  if(held.moving){const moving=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!moving.has(n.uid))}
- nodes.push({...item,parent:rootTarget?null:target.uid,port:rootTarget?null:target.port,selfPort:rootTarget?null:target.self},...held.items.slice(1));
+ const placed={...item,parent:rootTarget?null:target.uid,port:rootTarget?null:target.port,selfPort:rootTarget?null:target.self};
+ delete placed.workspaceOffset;delete placed.surfaceOffset;
+ if(rootTarget&&!standalone)placed.workspaceOffset=target.center.clone().sub(V(...assemblyAnchor)).toArray();
+ if(target.surface)placed.surfaceOffset=target.surfaceOffset.slice();
+ nodes.push(placed,...held.items.slice(1));
  const title=shape(item).name;
  keepAboveFloor();
  held=null;controls.enableRotate=true;controls.enablePan=true;rebuild();
  // Do not recenter the camera after a deliberate root move.
  if(!rootTarget)ensureVisible();
  const currentPositions=assemblyPositions(),installed=nodes.map(n=>engineShroudSpec(n,nodes,currentPositions)).filter(Boolean);
- notice(title+' attached.'+(installed.some(shroud=>shroud.owner===item.uid||shroud.engine===item.uid)?' Engine shroud fitted.':''));return true;
+ notice(title+(rootTarget?' placed in workspace.':' attached.')+(installed.some(shroud=>shroud.owner===item.uid||shroud.engine===item.uid)?' Engine shroud fitted.':''));return true;
 }
 function ensureVisible(){
  const pos=assemblyPositions();
@@ -973,30 +995,30 @@ function removeHeld(){
 }
 function undo(){
  if(!history.length)return;if(held)cancel(false);
- const previous=history.pop();nodes=previous.nodes;assemblyAnchor=previous.anchor;rebuild();fit();notice('Previous assembly restored.');
+ const previous=history.pop();nodes=previous.nodes;assemblyAnchor=previous.anchor;selectedRootId=previous.selectedRootId||null;rebuild();fit();notice('Previous assembly restored.');
 }
 function costOf(list){return list.reduce((s,n)=>s+shape(n).cost,0)}
 function metrics(){
- const pos=calcPositions(nodes), sorted=[...nodes].sort((a,b)=>pos.get(a.uid).y-pos.get(b.uid).y);
+ const parts=mainAssembly(),pos=calcPositions(parts),workspacePos=assemblyPositions(),sorted=[...nodes].sort((a,b)=>workspacePos.get(a.uid).y-workspacePos.get(b.uid).y);
  // For the original inline stack, each decoupler separates the stages above and below it.
  // Side-mounted tanks are grouped by their center height. Fuel flow is an ideal estimate.
- const plan=flightStages(nodes,calcPositions(nodes,false)),cuts=plan.cuts;
+ const plan=flightStages(parts,calcPositions(parts,false)),cuts=plan.cuts;
  const stageOf=n=>plan.byId[n.uid];
- const mass=nodes.reduce((s,n)=>s+shape(n).dry+(shape(n).fuel||0)+(shape(n).mono||0),0);
- const fuel=nodes.reduce((s,n)=>s+(shape(n).fuel||0),0);
- const initial=editableStagePlan(nodes,plan)[0]?.actions.filter(a=>a.type==='engine')||[];
- const initialIds=new Set(initial.map(a=>a.uid)),groups=new Set(nodes.filter(n=>initialIds.has(n.uid)).map(stageOf));
- const first=nodes.filter(n=>groups.has(stageOf(n))).map(shape);
- const thrust=nodes.filter(n=>initialIds.has(n.uid)).reduce((v,n)=>v+(shape(n).thrust||0),0);
+ const mass=parts.reduce((s,n)=>s+shape(n).dry+(shape(n).fuel||0)+(shape(n).mono||0),0);
+ const fuel=parts.reduce((s,n)=>s+(shape(n).fuel||0),0);
+ const initial=editableStagePlan(parts,plan)[0]?.actions.filter(a=>a.type==='engine')||[];
+ const initialIds=new Set(initial.map(a=>a.uid)),groups=new Set(parts.filter(n=>initialIds.has(n.uid)).map(stageOf));
+ const first=parts.filter(n=>groups.has(stageOf(n))).map(shape);
+ const thrust=parts.filter(n=>initialIds.has(n.uid)).reduce((v,n)=>v+(shape(n).thrust||0),0);
  let rem=mass,dv=0;
  for(let i=1;i<=cuts.length+1;i++){
-  const ps=nodes.filter(n=>stageOf(n)===i).map(shape),f=ps.reduce((a,p)=>a+(p.fuel||0),0),eng=ps.filter(p=>p.thrust),t=eng.reduce((a,p)=>a+p.thrust,0),flow=eng.reduce((a,p)=>a+p.thrust/(p.isp*G),0);
+  const ps=parts.filter(n=>stageOf(n)===i).map(shape),f=ps.reduce((a,p)=>a+(p.fuel||0),0),eng=ps.filter(p=>p.thrust),t=eng.reduce((a,p)=>a+p.thrust,0),flow=eng.reduce((a,p)=>a+p.thrust/(p.isp*G),0);
   if(f&&t&&rem>f)dv+=t/flow*Math.log(rem/(rem-f));
   rem-=ps.reduce((a,p)=>a+p.dry+(p.fuel||0)+(p.mono||0),0);
  }
- if(plan.dropById&&nodes.some(n=>n.id==='pod'))dv=stageDeltaVEstimates(createFlight(nodes)).total;
- const h=nodes.length?Math.max(...nodes.map(n=>pos.get(n.uid).y+shape(n).h/2))-FLOOR:0;
- return {mass,fuel,thrust,dv,h,first,stageOf,stageIds:plan.byId,maxStage:nodes.length?(plan.groupCount||cuts.length+1):0,sorted,cost:costOf(nodes)};
+ if(plan.dropById&&parts.some(n=>n.id==='pod'))dv=stageDeltaVEstimates(createFlight(launchAssembly())).total;
+ const h=parts.length?Math.max(...parts.map(n=>pos.get(n.uid).y+shape(n).h/2))-FLOOR:0;
+ return {mass,fuel,thrust,dv,h,first,stageOf,stageIds:plan.byId,maxStage:parts.length?(plan.groupCount||cuts.length+1):0,sorted,parts,cost:costOf(nodes)};
 }
 function stagingType(n){return shape(n).thrust?'engine':(n.id==='sep'||n.id==='radsep')?'decoupler':n.id==='chute'?'parachute':null}
 // Staging events and physical fuel compartments are deliberately separate.
@@ -1070,7 +1092,7 @@ function reorderStagePlan(original,source,target){
 }
 function stagePlanSignature(plan){return JSON.stringify(plan.map(s=>s.actions.map(a=>a.uid).sort()))}
 function commitStageDrop(source,target){
- const plan=editableStagePlan(nodes),next=reorderStagePlan(plan,source,target);
+ const plan=editableStagePlan(mainAssembly()),next=reorderStagePlan(plan,source,target);
  if(stagePlanSignature(plan)===stagePlanSignature(next))return false;
  snapshot();assignStageNumbers(nodes,next);updatePanel();notice('Stage sequence updated.');return true;
 }
@@ -1152,7 +1174,7 @@ function stageGap(index){
 }
 function updateVabStages(){
  const container=$('vab-stages'),scroll=container.scrollTop||0;container.replaceChildren();
- const stages=editableStagePlan(nodes);$('vab-stage-count').textContent=String(stages.length);
+ const stages=editableStagePlan(mainAssembly());$('vab-stage-count').textContent=String(stages.length);
  if(!stages.length){const empty=document.createElement('div');empty.className='vab-stage-empty';empty.textContent='Add an engine, decoupler or parachute.';container.append(empty);return}
  container.append(stageGap(0));
  for(const [index,stage] of stages.entries()){
@@ -1187,13 +1209,20 @@ function bindBuilderPages(){
   clearStageGlow();
   for(const x of document.querySelectorAll('[data-detail-tab]')){x.classList.toggle('active',x===b);$('detail-'+x.dataset.detailTab).hidden=x!==b}
  };
- $('reset-stages').onclick=()=>{if(held){notice('Finish placement first.');return}snapshot();for(const n of nodes)delete n.eventStage;updatePanel();notice('Automatic staging restored.')};
+ $('reset-stages').onclick=()=>{if(held){notice('Finish placement first.');return}snapshot();for(const n of mainAssembly())delete n.eventStage;updatePanel();notice('Automatic staging restored.')};
  bindStageDrag();
  window.addEventListener('resize',()=>{if(flight){cockpitStageKey='';drawCockpitStages()}});
 }
 
 function updatePanel(){
- const m=metrics(),rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Monopropellant',fmt(nodes.reduce((a,n)=>a+(shape(n).mono||0),0))+' kg'],['RCS thrust',(nodes.reduce((a,n)=>a+(shape(n).rcs||0),0)/1000).toFixed(1)+' kN'],['Battery storage',nodes.reduce((a,n)=>a+(shape(n).electricCapacity||0),0).toFixed(1)+' kWh'],['Solar output',nodes.reduce((a,n)=>a+(shape(n).solarKW||0),0).toFixed(2)+' kW max'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Asterra gravity',(PLANET.g/G).toFixed(2)+' g'],['Initial TWR',m.mass?(m.thrust/(m.mass*PLANET.g)).toFixed(2):'0.00'],['Ideal Δv (stack)',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
+ const groups=assemblyGroups(),pods=groups.filter(g=>g.parts.some(n=>n.id==='pod')),choices=pods.length?pods:groups;
+ const active=choices.find(g=>g.root.uid===selectedRootId)||choices[0];selectedRootId=active?.root.uid||null;
+ $('assembly-choice').hidden=pods.length<2;
+ fillSelect($('assembly-root'),pods.map((g,i)=>[g.root.uid,'Rocket '+(i+1)+' · '+g.parts.length+' parts']),selectedRootId||'');
+ const m=metrics(),main=m.parts,loose=nodes.length-main.length;
+ $('assembly-status').hidden=!loose;$('assembly-status').textContent=loose+' loose part'+(loose===1?'':'s');
+ const rows=[['Mass',fmt(m.mass)+' kg'],['Fuel',fmt(m.fuel)+' kg'],['Monopropellant',fmt(main.reduce((a,n)=>a+(shape(n).mono||0),0))+' kg'],['RCS thrust',(main.reduce((a,n)=>a+(shape(n).rcs||0),0)/1000).toFixed(1)+' kN'],['Battery storage',main.reduce((a,n)=>a+(shape(n).electricCapacity||0),0).toFixed(1)+' kWh'],['Solar output',main.reduce((a,n)=>a+(shape(n).solarKW||0),0).toFixed(2)+' kW max'],['Height',m.h.toFixed(2)+' m'],['Stage 1 thrust',fmt(m.thrust/1000)+' kN'],['Asterra gravity',(PLANET.g/G).toFixed(2)+' g'],['Initial TWR',m.mass?(m.thrust/(m.mass*PLANET.g)).toFixed(2):'0.00'],['Ideal Δv (stack)',fmt(m.dv)+' m/s'],['Cost',fmt(m.cost)+' cr']];
+ if(loose)rows.push(['Loose / separate parts',String(loose)]);
  if(mode==='Career')rows.push(['Budget remaining',fmt(BUDGET-m.cost)+' cr']);
  const shroudPositions=assemblyPositions(),fitted=nodes.map(n=>engineShroudSpec(n,nodes,shroudPositions)).filter(Boolean);
  if(fitted.length)rows.push(['Engine shrouds',String(fitted.length)]);
@@ -1202,7 +1231,7 @@ function updatePanel(){
  updateVabStages();
  $('stack').replaceChildren();
  for(const n of [...m.sorted].reverse()){
-  const b=document.createElement('button');b.textContent='S'+m.stageOf(n)+' · '+shape(n).name+(fitted.some(shroud=>shroud.owner===n.uid)?' · Shroud fitted':fitted.some(shroud=>shroud.engine===n.uid)?' · Enclosed':'');
+  const b=document.createElement('button');b.textContent=(m.stageOf(n)==null?'Loose':'S'+m.stageOf(n))+' · '+shape(n).name+(fitted.some(shroud=>shroud.owner===n.uid)?' · Shroud fitted':fitted.some(shroud=>shroud.engine===n.uid)?' · Enclosed':'');
   if(held?.items.some(p=>p.uid===n.uid))b.classList.add('held');
   b.style.touchAction='none';
   // The staging list is also a drag handle. Capture on its stable parent,
@@ -1221,7 +1250,7 @@ function updatePanel(){
  $('held-label').textContent=held?'Holding: '+shape(held.items[0]).name+(held.items.length>1?' + '+(held.items.length-1)+' parts':''):'No part held';
  $('cancel').disabled=!held;$('remove').disabled=!held;$('undo').disabled=!history.length;
  $('clear').disabled=!nodes.length&&!held;
- $('hint').textContent=held?(visibleNodes.length?'Drag near the rocket and release to attach automatically':'Drag the first part anywhere above the floor, then release'):(nodes.length?'Drag a part to move its section • drag empty space to orbit • scroll or pinch to zoom':'Choose a part to begin building.');
+ $('hint').textContent=held?(visibleNodes.length?'Place freely or connect using the green guides':'Drag the first part anywhere above the floor, then release'):(nodes.length?'Drag a part to move its section • drag empty space to orbit • scroll or pinch to zoom':'Choose a part to begin building.');
  document.body.classList.toggle('holding',Boolean(held));
 }
 function capturePointer(el,e){
@@ -1274,7 +1303,8 @@ function validateSave(s){
  if(Array.isArray(s.nodes)){
   const a=s.nodes, ids=new Set(a.map(n=>n.uid));
   if(a.length!==ids.size||a.some(n=>!lookup(n.id)||typeof n.uid!=='string'||(n.parent!=null&&(!ids.has(n.parent)||!OPP[n.port]||OPP[n.port]!==n.selfPort))))throw Error('Invalid assembly');
-  if(a.length&&a.filter(n=>n.parent==null).length!==1)throw Error('Missing root');
+  if(a.length&&!a.some(n=>n.parent==null))throw Error('Missing root');
+  if(a.some(n=>(n.workspaceOffset!=null&&(!validOffset(n.workspaceOffset)||n.parent!=null))||(n.surfaceOffset!=null&&(!validOffset(n.surfaceOffset)||n.parent==null||!RADIAL.includes(n.port)))))throw Error('Invalid workspace position');
   calcPositions(a);
   for(const n of a){const count=Number(n.uid.replace(/^p/,''));if(Number.isFinite(count))uidCounter=Math.max(uidCounter,count)}
   return clone(a).map(n=>{if(!Number.isInteger(n.eventStage)||n.eventStage<1||n.eventStage>1000)delete n.eventStage;return n});
@@ -1297,7 +1327,7 @@ function sampleRocket(){
 }
 function loadInspectionRocket(){
  if(held)cancel(false);
- nodes=sampleRocket();assemblyAnchor=null;history=[];pending=null;
+ nodes=sampleRocket();assemblyAnchor=null;selectedRootId=null;history=[];pending=null;
  $('name').value='Window & interstage test';
  open('Sandbox');
  if(!$('editor').hidden){
@@ -1328,7 +1358,7 @@ function bindUI(){
   $('parts').append(b);
  }
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  if(held)cancel(false);nodes=[];assemblyAnchor=null;history=[];$('name').value='Untitled vehicle';open(b.dataset.mode);
+  if(held)cancel(false);nodes=[];assemblyAnchor=null;selectedRootId=null;history=[];$('name').value='Untitled vehicle';open(b.dataset.mode);
  });
  $('test-rocket').onclick=loadInspectionRocket;
  $('home').onclick=()=>{if(flight)leaveFlight();if(held)cancel(false);$('editor').hidden=true;$('menu').hidden=false};
@@ -1338,12 +1368,14 @@ function bindUI(){
   $('snap-guides').textContent=snapGuides?'Guides on':'Guides off';$('snap-guides').setAttribute('aria-pressed',String(snapGuides));
   resetOverlay();drawNodes();
  };
- $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];assemblyAnchor=null;rebuild();fit();notice('Assembly cleared.')};
+ $('snap-assist').onclick=()=>{snapAssist=!snapAssist;$('snap-assist').textContent=snapAssist?'Snap on':'Snap off';$('snap-assist').setAttribute('aria-pressed',String(snapAssist));if(held){updatePreview();drawNodes()}};
+ $('assembly-root').onchange=()=>{selectedRootId=$('assembly-root').value;updatePanel();notice('Selected rocket will launch. Other assemblies stay in the hangar.')};
+ $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];assemblyAnchor=null;selectedRootId=null;rebuild();fit();notice('Assembly cleared.')};
  $('save').onclick=()=>{try{
-  localStorage.setItem('orbital-life-v01',JSON.stringify({version:3,nodes,anchor:assemblyAnchor,mode,name:$('name').value}));notice('Vehicle saved on this device.');
+  localStorage.setItem('orbital-life-v01',JSON.stringify({version:4,nodes,anchor:assemblyAnchor,mode,selectedRootId,name:$('name').value}));notice('Vehicle saved on this device.');
  }catch{notice('Local storage unavailable.')}};
  $('resume').onclick=()=>{try{
-  if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);assemblyAnchor=Array.isArray(s.anchor)&&s.anchor.length===3&&s.anchor.every(Number.isFinite)?s.anchor.slice():null;keepAboveFloor();history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
+  if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);selectedRootId=typeof s.selectedRootId==='string'?s.selectedRootId:null;assemblyAnchor=Array.isArray(s.anchor)&&s.anchor.length===3&&s.anchor.every(Number.isFinite)?s.anchor.slice():null;keepAboveFloor();history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
  }catch{alert('No valid saved vehicle.')}};
  $('launch').onclick=openFlight;$('resume-fleet').onclick=resumeFleet;$('fleet-menu').onclick=resumeFleet;$('dock-practice').onclick=practiceRendezvous;
  bindBuilderPages();bindFlightUI();bindMissionUI();
@@ -2852,11 +2884,11 @@ function flightFrame(now){
 }
 function openFlight(){
  if(held){notice('Place or cancel the held part before launching.');return}
- const m=metrics();
- if(!nodes.some(n=>n.id==='pod')){notice('Add a command pod.');return}
- if(!nodes.some(n=>shape(n).fuel)){notice('Add fuel to the rocket.');return}
- if(!nodes.some(n=>shape(n).thrust)){notice('Add an engine.');return}
- const f=newVessel(nodes,$('name').value||'Untitled vehicle');if(!showVessel(f)){fleet=fleet.filter(v=>v!==f);refreshFleetResume()}
+ const parts=launchAssembly();
+ if(!parts.some(n=>n.id==='pod')){notice('Connect a command pod to the rocket.');return}
+ if(!parts.some(n=>shape(n).fuel)){notice('Connect fuel to the pod assembly. Loose parts stay in the hangar.');return}
+ if(!parts.some(n=>shape(n).thrust)){notice('Connect an engine to the pod assembly. Loose parts stay in the hangar.');return}
+ const f=newVessel(parts,$('name').value||'Untitled vehicle');if(!showVessel(f)){fleet=fleet.filter(v=>v!==f);refreshFleetResume()}
 }
 function showVessel(f){
  const cameFromMenu=!$('menu').hidden;
@@ -2979,7 +3011,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.19: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.20: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 
@@ -3048,7 +3080,7 @@ function decodeVessel(raw,seen){
 }
 function encodeMission(){
  return {schema:1,savedAt:new Date().toISOString(),clock:missionClock,sequence:vesselSequence,uidCounter,activeId:flight?.vesselId||lastVesselId,
-  mode,name:$('name').value,nodes:clone(nodes),anchor:assemblyAnchor?.slice()||null,fleet:fleet.map(encodeVessel)};
+  mode,name:$('name').value,selectedRootId,nodes:clone(nodes),anchor:assemblyAnchor?.slice()||null,fleet:fleet.map(encodeVessel)};
 }
 function decodeMission(data){
  missionAssert(data&&data.schema===1&&Array.isArray(data.fleet)&&Array.isArray(data.nodes)&&Number.isFinite(data.clock)&&data.clock>=0&&Number.isSafeInteger(data.sequence)&&data.sequence>=0&&Number.isSafeInteger(data.uidCounter)&&data.uidCounter>=0,'Unsupported or damaged mission save.');
@@ -3063,7 +3095,7 @@ function decodeMission(data){
  const seq=Math.max(data.sequence,...Array.from(seen,id=>Number(id.slice(1))),0);
  missionAssert(Number.isSafeInteger(seq),'Invalid mission sequence.');
  return {fleet:restored,nodes:assembly,anchor:anchor?.slice()||null,clock:data.clock,sequence:seq,counter,activeId:data.activeId,
-  mode:data.mode==='Career'?'Career':'Sandbox',name:String(data.name||'Untitled vehicle'),savedAt:data.savedAt};
+  mode:data.mode==='Career'?'Career':'Sandbox',selectedRootId:typeof data.selectedRootId==='string'?data.selectedRootId:null,name:String(data.name||'Untitled vehicle'),savedAt:data.savedAt};
 }
 function saveMission(){
  if(held){missionStatus('Place or cancel the selected part before saving.');return false}
@@ -3085,7 +3117,7 @@ function loadMission(){
  }catch(err){missionStatus('Could not load mission: '+(err.message||'Storage unavailable.'));return false}
  if((fleet.length||nodes.length)&&!confirm('Load saved mission and replace the current unsaved session?'))return false;
  if(flight)leaveFlight();if(held)cancel(false);
- fleet=data.fleet;nodes=data.nodes;assemblyAnchor=data.anchor;history=[];held=null;pending=null;
+ fleet=data.fleet;nodes=data.nodes;assemblyAnchor=data.anchor;selectedRootId=data.selectedRootId;history=[];held=null;pending=null;
  uidCounter=data.counter;missionClock=data.clock;vesselSequence=data.sequence;lastVesselId=data.activeId;
  mode=data.mode;$('name').value=data.name;missionOwned=true;refreshFleetResume();
  const v=liveVessels().find(f=>f.vesselId===lastVesselId)||liveVessels()[0];
@@ -3387,7 +3419,7 @@ function practiceRendezvous(){
   v.path=[{x:v.x,y:v.y}];
  }
  a.targetId=b.vesselId;b.targetId=a.vesselId;
- if(held)cancel(false);nodes=assembly;assemblyAnchor=null;$('name').value='Practice chaser';mode='Sandbox';
+ if(held)cancel(false);nodes=assembly;assemblyAnchor=null;selectedRootId=null;$('name').value='Practice chaser';mode='Sandbox';
  $('orbit-altitude').value='165';if(!showVessel(a)){fleet=fleet.filter(v=>v!==a&&v!==b);refreshFleetResume();return}flightNotice('Rendezvous practice · 160 km chaser / 165 km target. Press Rendezvous assist for the transfer and approach, or fly manually.');
 }
 // A circular-orbit request is converted to the exact tangential impulse of a
@@ -3554,7 +3586,7 @@ function updateRendezvousUI(f){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.19 ready';$('build-indicator').textContent='0.2.19';refreshMissionButtons();
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.20 ready';$('build-indicator').textContent='0.2.20';refreshMissionButtons();
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
