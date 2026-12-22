@@ -220,10 +220,18 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 #fleet-dock-status{color:#dbc7f3}#fleet-panel small{display:block;color:#abc1d2;margin-top:9px}
 .target-orbit-form{margin:6px 0 9px}.target-orbit-form label{display:block;font-size:10px;color:#b7d0e0;padding-bottom:4px}.target-orbit-form div{display:flex;gap:5px}.target-orbit-form input{width:72px;min-width:0;background:#122333;color:white;border:1px solid #7692a6;border-radius:4px;padding:4px}.target-orbit-form button{flex:1;min-width:0;font-size:10px}
 @media(max-width:650px){#rcs-strip{gap:4px}#rcs-strip button{padding:4px 6px!important}#fleet-panel{top:90px;max-height:calc(100dvh - 100px)}}
+
+/* Long-range rendezvous markers stay legible without scaling up the ship models. */
+.flight-range-marker{position:absolute;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);color:#f1c3ff;text-shadow:0 1px 3px #07101b,0 0 4px #07101b;white-space:nowrap}
+.flight-range-marker[hidden]{display:none!important}
+.flight-range-marker i{display:block;width:12px;height:12px;border:1.5px solid currentColor;transform:rotate(45deg);box-shadow:0 0 3px #080e1b}
+.flight-range-marker span{position:absolute;top:18px;font-size:11px;font-weight:650;max-width:min(240px,40vw);overflow:hidden;text-overflow:ellipsis;text-align:center}
+.flight-range-marker.self{color:#a3efc4}
+#fl-frame-target[aria-pressed=true]{border-color:#d6b5f2!important;color:#eaccff!important}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.17.2</span><span class="version">V0.2.17.2 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.17.3</span><span class="version">V0.2.17.3 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button>
@@ -255,14 +263,14 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 </main>
 <main id="flight" hidden>
  <section class="flight-main">
-  <div id="flight-view" aria-label="Live 3D flight view"></div>
+  <div id="flight-view" aria-label="Live 3D flight view"><div id="flight-target-marker" class="flight-range-marker" hidden><i></i><span></span></div><div id="flight-self-marker" class="flight-range-marker self" hidden><i></i><span>Your spacecraft</span></div></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.17.2</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.17.3</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
-  <div class="cockpit-subhead"><span id="fl-status">Ready on launch pad</span><div class="cockpit-tools"><button id="fl-stage-toggle" aria-expanded="true">Stages</button><button id="fl-telemetry-toggle" aria-expanded="true">Telemetry</button><button id="fl-controls-toggle" aria-expanded="true">Controls</button><button id="fl-reset-camera" title="Reset camera">Reset view</button></div></div>
+  <div class="cockpit-subhead"><span id="fl-status">Ready on launch pad</span><div class="cockpit-tools"><button id="fl-stage-toggle" aria-expanded="true">Stages</button><button id="fl-telemetry-toggle" aria-expanded="true">Telemetry</button><button id="fl-controls-toggle" aria-expanded="true">Controls</button><button id="fl-zoom-in" title="Zoom flight camera in" aria-label="Zoom in">+</button><button id="fl-zoom-out" title="Zoom flight camera out" aria-label="Zoom out">−</button><button id="fl-frame-target" title="Frame your spacecraft and the selected target" aria-pressed="false" disabled>Frame target</button><button id="fl-reset-camera" title="Reset camera">Reset view</button></div></div>
   <aside class="stage-panel" id="flight-stage-panel"><div class="instrument-title"><h2>STAGES</h2><strong id="fl-stage">1 / 1</strong></div><div id="stage-stack"></div><div class="current-stage"><label>Active stage fuel</label><div class="fuel-track"><div id="fl-fuel-bar"></div></div><span id="fl-fuel" class="fuel-label"></span><div class="thrust-readout"><span>Thrust</span><strong id="fl-thrust">0 kN</strong></div><div class="thrust-readout"><span>Active ideal Δv</span><strong id="fl-active-dv">0 m/s</strong></div><div class="thrust-readout"><span>Total ideal Δv</span><strong id="fl-total-dv">0 m/s</strong></div></div></aside>
   <aside class="flight-panel" id="flight-telemetry-panel">
    <div class="instrument-title"><h2>ORBIT / FLIGHT</h2></div>
@@ -320,7 +328,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.17.2 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.17.3 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -2363,7 +2371,7 @@ function separateFlightStage(f){return fireFlightStage(f)}
 function flightNotice(msg){$('flight-message').textContent=msg}
 function makeFlightScene(){
  flightScene=new THREE.Scene();flightScene.background=new THREE.Color(0x76aed5);
- flightCamera=new THREE.PerspectiveCamera(40,1,.05,5000);
+ flightCamera=new THREE.PerspectiveCamera(40,1,.05,2000000);
  flightScene.add(new THREE.HemisphereLight(0xdbeaff,0x536c7c,1.9));
  const sun=new THREE.DirectionalLight(0xfff5dd,3.1);sun.position.set(8,15,10);flightScene.add(sun);
  const fill=new THREE.DirectionalLight(0x91c5ed,1);fill.position.set(-8,5,-10);flightScene.add(fill);
@@ -2397,7 +2405,8 @@ function buildFlightVehicle(){
  }
 }
 // Cockpit instruments use the same flight state as the orbital simulation.
-let cockpitStageKey='',cameraYaw=.42,cameraElevation=.12,cameraZoom=1,cameraDrag=null;
+const FLIGHT_VIEW_RANGE=250000,MAX_CAMERA_DISTANCE=1200000;
+let cockpitStageKey='',cameraYaw=.42,cameraElevation=.12,cameraZoom=1,cameraDrag=null,frameTarget=false;
 function updateCockpitLayout(){
  const deck=$('flight-controls-home');
  $('flight').style.setProperty('--deck-height',deck.hidden?'0px':deck.offsetHeight+'px');
@@ -2406,7 +2415,64 @@ function setCockpitPanel(panelId,buttonId,show){
  $(panelId).hidden=!show;$(buttonId).setAttribute('aria-expanded',String(show));
  if(flight){updateCockpitLayout();drawAttitudeDial();drawFlightMap()}
 }
-function resetCockpitCamera(){cameraYaw=.42;cameraElevation=.12;cameraZoom=1;cameraDrag=null}
+function resetCockpitCamera(){cameraYaw=.42;cameraElevation=.12;cameraZoom=1;cameraDrag=null;frameTarget=false;updateViewButtons()}
+function selectedViewTarget(f){
+ const v=selectedVessel(f);
+ if(!v||v.body!==f.body)return null;
+ const relative=relativeVessel(f,v);
+ if(relative.distance>FLIGHT_VIEW_RANGE)return null;
+ const radial=Math.atan2(f.y,f.x);
+ return {v,relative,x:-relative.x*Math.sin(radial)+relative.y*Math.cos(radial),y:relative.x*Math.cos(radial)+relative.y*Math.sin(radial)};
+}
+function flightCameraLayout(f,aspect){
+ const height=f.height||2,nearDistance=Math.max(7,height*2.1)*(aspect<.75?1.2:1),target=selectedViewTarget(f);
+ let x=0,y=-height*.18,base=nearDistance;
+ if(frameTarget&&target){
+  x=target.x/2;y=target.y/2;
+  const halfHeight=20*deg,halfWidth=Math.atan(Math.tan(halfHeight)*Math.max(.1,aspect)),halfFov=Math.min(halfHeight,halfWidth);
+  const extent=target.relative.distance/2+Math.max(height,target.v.height||8);
+  base=Math.max(nearDistance,extent/Math.sin(halfFov)*1.12);
+ }
+ return {x,y,distance:clamp(base*cameraZoom,nearDistance*.5,MAX_CAMERA_DISTANCE),base,target};
+}
+function updateViewButtons(){
+ const b=$('fl-frame-target');if(!b)return;
+ const target=flight&&selectedViewTarget(flight);
+ if(!target&&frameTarget){frameTarget=false;cameraZoom=1;}
+ b.disabled=!target;
+ b.setAttribute('aria-pressed',String(frameTarget));
+ b.textContent=frameTarget?'Follow ship':'Frame target';
+ b.title=target?'Target '+(target.relative.distance<1000?target.relative.distance.toFixed(0)+' m':(target.relative.distance/1000).toFixed(1)+' km'):'Select a spacecraft within 250 km in Fleet / target';
+}
+function adjustFlightZoom(factor){
+ if(!flight||mapExpanded)return;
+ const layout=flightCameraLayout(flight,flightCamera?.aspect||1);
+ cameraZoom=clamp(cameraZoom*factor,.5,Math.max(.5,MAX_CAMERA_DISTANCE/layout.base));
+}
+function toggleTargetFrame(){
+ if(!flight||!selectedViewTarget(flight))return;
+ frameTarget=!frameTarget;cameraZoom=1;
+ if(frameTarget){cameraYaw=0;cameraElevation=0}
+ else {cameraYaw=.42;cameraElevation=.12}
+ updateViewButtons();
+}
+function placeFlightMarker(el,x,y,label){
+ const w=$('flight-view').clientWidth,h=$('flight-view').clientHeight;
+ if(!w||!h){el.hidden=true;return}
+ const p=V(x,y,0).project(flightCamera);
+ if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.z<-1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1){el.hidden=true;return}
+ el.style.left=clamp((p.x+1)*w/2,12,w-12)+'px';
+ el.style.top=clamp((1-p.y)*h/2,12,h-22)+'px';
+ const text=el.querySelector('span');if(text.textContent!==label)text.textContent=label;
+ el.hidden=false;
+}
+function updateFlightMarkers(layout){
+ const targetMarker=$('flight-target-marker'),selfMarker=$('flight-self-marker'),t=layout.target;
+ if(!t){targetMarker.hidden=true;selfMarker.hidden=true;return}
+ const d=t.relative.distance,range=d<1000?d.toFixed(1)+' m':(d/1000).toFixed(2)+' km';
+ placeFlightMarker(targetMarker,t.x,t.y,t.v.name+' · '+range);
+ if(frameTarget||layout.distance>400)placeFlightMarker(selfMarker,0,0,'Your spacecraft');else selfMarker.hidden=true;
+}
 function resetCockpitView(){
  cockpitStageKey='';resetCockpitCamera();
  const wide=window.innerWidth>740&&window.innerHeight>460;
@@ -2545,6 +2611,9 @@ function bindCockpitUI(){
   $(button).onclick=()=>setCockpitPanel(panel,button,$(panel).hidden);
  }
  $('fl-reset-camera').onclick=resetCockpitCamera;
+ $('fl-zoom-in').onclick=()=>adjustFlightZoom(1/1.9);
+ $('fl-zoom-out').onclick=()=>adjustFlightZoom(1.9);
+ $('fl-frame-target').onclick=toggleTargetFrame;
  const view=$('flight-view');
  view.addEventListener('pointerdown',e=>{
   if(!flight||mapExpanded||e.button!==0||e.isPrimary===false)return;
@@ -2556,7 +2625,7 @@ function bindCockpitUI(){
   cameraDrag.x=e.clientX;cameraDrag.y=e.clientY;
  });
  for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,e=>{if(cameraDrag?.id===e.pointerId)cameraDrag=null});
- view.addEventListener('wheel',e=>{if(!flight||mapExpanded)return;e.preventDefault();cameraZoom=clamp(cameraZoom*Math.exp(e.deltaY*.0015),.5,3)},{passive:false});
+ view.addEventListener('wheel',e=>{if(!flight||mapExpanded)return;e.preventDefault();adjustFlightZoom(Math.exp(clamp(e.deltaY,-1200,1200)*.0015))},{passive:false});
  if(window.ResizeObserver)new ResizeObserver(updateCockpitLayout).observe($('flight-controls-home'));
  else window.addEventListener('resize',updateCockpitLayout);
 }
@@ -2570,9 +2639,13 @@ function renderFlight3D(now){
  if(!flight||!flightScene||$('flight').hidden)return;
  const s=flightState(flight),b=bodyOf(flight),fade=b.atmosphere?clamp(s.altitude/b.atmosphere,0,1):1;
  flightScene.background.setRGB(.46*(1-fade)+.013*fade,.68*(1-fade)+.025*fade,.84*(1-fade)+.055*fade);
- const height=flight.height||2,cameraDist=Math.max(7,height*2.1)*cameraZoom*(flightCamera.aspect<.75?1.2:1);
- const targetY=-height*.18,flat=cameraDist*Math.cos(cameraElevation);
- flightCamera.position.set(flat*Math.sin(cameraYaw),targetY+cameraDist*Math.sin(cameraElevation),flat*Math.cos(cameraYaw));flightCamera.lookAt(0,targetY,0);
+ const height=flight.height||2,layout=flightCameraLayout(flight,flightCamera.aspect),cameraDist=layout.distance;
+ const flat=cameraDist*Math.cos(cameraElevation);
+ // A dynamic near plane preserves detail close up while permitting far views.
+ const near=Math.max(.05,cameraDist/10000);
+ if(Math.abs(flightCamera.near-near)>Math.max(.001,near*.03)){flightCamera.near=near;flightCamera.updateProjectionMatrix()}
+ flightCamera.position.set(layout.x+flat*Math.sin(cameraYaw),layout.y+cameraDist*Math.sin(cameraElevation),flat*Math.cos(cameraYaw));flightCamera.lookAt(layout.x,layout.y,0);
+ flightCamera.updateMatrixWorld(true);
  flightCraft.rotation.z=-flight.pitch*deg*(flight.chute?0:1);
  flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;flightFloor.material.color.set(flight.body==="moon"?0x77777d:0x506b67);flightFloor.children.forEach(p=>p.visible=flight.body!=="moon");
  if(flightChute)flightChute.visible=flight.chute;
@@ -2583,7 +2656,7 @@ function renderFlight3D(now){
   flame.material.opacity=.65+Math.sin(now*.02+i)*.15;
  }
  renderOtherCraft(flight);
- renderer.render(flightScene,flightCamera);
+ renderer.render(flightScene,flightCamera);updateFlightMarkers(layout);
 }
 function paintMapBody(c,x,y,body,scale,label=true){
  const R=body.radius*scale;
@@ -2681,7 +2754,7 @@ function updateFlightPanel(){
  $('fl-stage-button').textContent=flight.joint?'Docked · staging locked':flight.stage>=flight.maxStage?'All stages fired':'Fire stage '+(flight.stage+1)+' · SPACE';
  $('fl-parachute').disabled=flight.body==='moon'||flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
  $('fl-parachute').textContent=flight.chute?'Chute deployed':flight.armedChutes.size?'Chute armed':'Deploy parachute';
- updateElectricalPanel(flight);updateSASPanel();updateFleetUI(flight);
+ updateElectricalPanel(flight);updateSASPanel();updateFleetUI(flight);updateViewButtons();
  $('fl-local-g').textContent=(bodyOf(flight).mu/(s.r*s.r)/G).toFixed(2)+' g';
  $('fl-g-load').textContent=(flight.gLoad||0).toFixed(2)+' g';
  $('nav-speed').textContent=fmt(s.speed)+' m/s';
@@ -2842,7 +2915,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.17.2: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.17.3: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 const newVesselId=()=> 'v'+(++vesselSequence);
@@ -2975,6 +3048,7 @@ function resumeFleet(){
 }
 function switchVessel(v){
  if(!v||v===flight||v.ended)return;
+ resetCockpitCamera();
  parkVessel(flight);lastVesselId=v.vesselId;clearRCSKeys();throttleKeys.clear();flight=v;v.running=v.ignited&&!v.lunarLanded;
  resetMapTransform();encounterCache={key:'',at:0,result:null};engineFuelMapKey='';cockpitStageKey='';otherModelKey='';
  if(v.maneuver){$('maneuver-prograde').value=String(v.maneuver.prograde);$('maneuver-radial').value=String(v.maneuver.radial)}buildFlightVehicle();$('flight-name').textContent=v.name;updateFlightPanel();flightNotice('Controlling '+v.name);
@@ -3044,7 +3118,7 @@ function undockVessels(f){
  fleet=fleet.filter(v=>v!==f);fleet.push(a,b);return a;
 }
 function replaceActiveVessel(v){
- clearRCSKeys();throttleKeys.clear();flight=v;lastVesselId=v.vesselId;engineFuelMapKey='';cockpitStageKey='';otherModelKey='';encounterCache={key:'',at:0,result:null};
+ resetCockpitCamera();clearRCSKeys();throttleKeys.clear();flight=v;lastVesselId=v.vesselId;engineFuelMapKey='';cockpitStageKey='';otherModelKey='';encounterCache={key:'',at:0,result:null};
  $('flight-name').textContent=v.name;buildFlightVehicle();resetMapTransform();updateFlightPanel();
 }
 function fillSelect(el,options,desired){
@@ -3098,7 +3172,7 @@ function drawFleetMap(c,f,g){
 function renderOtherCraft(f){
  if(!otherCraft)return;
  const target=selectedVessel(f),relative=target&&relativeVessel(f,target);
- otherCraft.visible=!!(target&&f.body===target.body&&relative.distance<180);
+ otherCraft.visible=!!(target&&f.body===target.body&&relative.distance<=FLIGHT_VIEW_RANGE);
  if(!otherCraft.visible)return;
  const key=target.vesselId+':'+activeParts(target).map(n=>n.uid).join(',');
  if(key!==otherModelKey){
@@ -3170,7 +3244,7 @@ function planTargetOrbit(f,altitude){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.17.2 ready';$('build-indicator').textContent='0.2.17.2';
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.17.3 ready';$('build-indicator').textContent='0.2.17.3';
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
