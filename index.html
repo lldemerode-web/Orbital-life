@@ -232,10 +232,11 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .mission-controls{margin-top:12px}.mission-controls button{width:100%}.mission-editor-actions{margin-top:0}#mission-status{min-height:15px}#menu{overflow:auto}
 #snap-guides[aria-pressed="true"]{border-color:#9ae9b8;color:#a9f2c1}
 #snap-assist[aria-pressed="true"]{border-color:#9ae9b8;color:#a9f2c1}#assembly-status{color:#c6d7e3}#assembly-choice{display:flex;align-items:center;gap:5px;font-size:10px}#assembly-choice select{flex:1;min-width:0;font-size:10px;background:#213644;color:#eef5f8;padding:4px;border:1px solid #668198;border-radius:4px}
+#symmetry-toggle[aria-pressed="true"]{border-color:#a4c9ff;color:#c9e0ff}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.20</span><span class="version">V0.2.20 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.21</span><span class="version">V0.2.21 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button><button id="mission-load" disabled>Load saved mission</button>
@@ -246,7 +247,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
  <section id="hangar">
     <div class="hangarheading"><span>ASSEMBLY HANGAR</span><span id="assembly-status" hidden></span><span id="held-label">No part held</span></div>
     <div id="view"><div id="snap-overlay" aria-hidden="true"></div><div id="hint">Choose a part to begin building.</div></div>
-    <div class="toolbar"><button id="cancel" disabled>Cancel</button><button id="remove" disabled>Delete</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="snap-guides" type="button" aria-pressed="true" title="Show optional attachment guides">Guides on</button><button id="snap-assist" type="button" aria-pressed="true" title="Toggle snapping to green attachment points">Snap on</button><button id="clear">Clear</button></div>
+    <div class="toolbar"><button id="cancel" disabled>Cancel</button><button id="remove" disabled>Delete</button><button id="undo" disabled>Undo</button><button id="fit">Fit view</button><button id="snap-guides" type="button" aria-pressed="true" title="Show optional attachment guides">Guides on</button><button id="snap-assist" type="button" aria-pressed="true" title="Toggle snapping to green attachment points">Snap on</button><button id="symmetry-toggle" type="button" title="Cycle radial symmetry: 1, 2 or 4 matching parts" aria-pressed="false">Symmetry 1×</button><button id="duplicate-part" type="button" disabled title="Copy the currently picked-up section">Duplicate</button><button id="clear">Clear</button></div>
     <div id="notice" role="status" aria-live="polite"></div>
  </section>
  <div id="editor-switch"><button class="active" data-editor-panel="catalog">Part library</button><button data-editor-panel="details">Rocket details</button></div>
@@ -270,7 +271,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"><div id="flight-target-marker" class="flight-range-marker" hidden><i></i><span></span></div><div id="flight-self-marker" class="flight-range-marker self" hidden><i></i><span>Your spacecraft</span></div></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.20</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.21</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -333,7 +334,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.20 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.21 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -371,7 +372,7 @@ const axial=['top','bottom'];
 let THREE,OrbitControls,scene,camera,renderer,controls,rocket,ghost,raycaster;
 let nodes=[],assemblyAnchor=null,mode='Sandbox',held=null,history=[],uidCounter=0,meshes=[],points=[],target=null;
 let pending=null, cursor=null, positions=new Map(), visibleNodes=[], needFit=false, overlayNodes=[];
-let snapShroud=null,snapShroudKey=null,snapGuides=true,snapAssist=true,selectedRootId=null;
+let snapShroud=null,snapShroudKey=null,snapGuides=true,snapAssist=true,selectedRootId=null,symmetryCount=1,symmetryPreview=null,symmetryPreviewKey="";
 const freshId=()=> 'p'+(++uidCounter);
 const clone=a=>a.map(x=>({...x}));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -741,7 +742,7 @@ function buildScene(){
  // A hangar launch stand and pale construction axis.
  const stand=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.7,.1,64),material(0x54626e,.7,.4));stand.position.y=.015;scene.add(stand);
  const guide=new THREE.Mesh(new THREE.TorusGeometry(1.32,.025,8,64),material(0xa9bfca,.6,.2));guide.rotation.x=Math.PI/2;guide.position.y=.075;scene.add(guide);
- rocket=new THREE.Group();ghost=new THREE.Group();scene.add(rocket,ghost);ghost.visible=false;raycaster=new THREE.Raycaster();
+ rocket=new THREE.Group();ghost=new THREE.Group();symmetryPreview=new THREE.Group();scene.add(rocket,ghost,symmetryPreview);ghost.visible=false;symmetryPreview.visible=false;raycaster=new THREE.Raycaster();
  if(window.ResizeObserver)new ResizeObserver(resize).observe($('view'));else window.addEventListener('resize',resize);
  bindPointer();
  renderer.setAnimationLoop(now=>{
@@ -871,9 +872,123 @@ function surfaceAttachment(free,pointer,coarse){
  candidates.sort((a,b)=>a.d-b.d||a.worldDistance-b.worldDistance||a.depth-b.depth);
  return candidates[0]||null;
 }
+// Radial symmetry rotates only the construction geometry through exact
+// quarter-turns. All copied parts remain ordinary independently staged parts.
+const SYMMETRY_RING=['east','south','west','north'];
+function quarterTurn(t){return ((t%4)+4)%4}
+function rotatePort(port,t){
+ const i=SYMMETRY_RING.indexOf(port);return i<0?port:SYMMETRY_RING[(i+quarterTurn(t))%4];
+}
+function rotateArray(a,t){
+ if(!validOffset(a))return a;
+ const [x,y,z]=a;
+ return [[x,y,z],[z,y,-x],[-x,y,-z],[-z,y,x]][quarterTurn(t)];
+}
+function rotatedBranch(items,t){
+ return items.map(n=>{
+  const p={...n,port:rotatePort(n.port,t),selfPort:rotatePort(n.selfPort,t)};
+  if(p.surfaceOffset)p.surfaceOffset=rotateArray(p.surfaceOffset,t);
+  return p;
+ });
+}
+function collidesPart(a,av,b,bv){
+ const pa=shape(a),pb=shape(b);
+ return Math.abs(av.y-bv.y)<(pa.h+pb.h)/2-.025&&Math.hypot(av.x-bv.x,av.z-bv.z)<pa.r+pb.r-.025;
+}
+function symmetryPlan(best){
+ if(!best?.valid||held.moving||symmetryCount===1)return {valid:true,variants:[]};
+ const parent=visibleNodes.find(n=>n.uid===best.uid);
+ if(!parent)return {valid:true,variants:[]};
+ let targets;
+ if(parent.symmetryGroup){
+  const peers=visibleNodes.filter(n=>n.symmetryGroup===parent.symmetryGroup);
+  if(peers.length!==symmetryCount||new Set(peers.map(n=>n.symmetryTurn)).size!==peers.length)
+   return {valid:false,variants:[],reason:'Matching group has '+peers.length+' parts. Use 1× or the matching symmetry count.'};
+  targets=[{parent,t:0},...peers.filter(n=>n!==parent).map(n=>({parent:n,t:quarterTurn(n.symmetryTurn-parent.symmetryTurn)}))];
+ }else if(best.radial){
+  targets=(symmetryCount===2?[0,2]:[0,1,2,3]).map(t=>({parent,t}));
+ }else return {valid:true,variants:[]};
+ const parentPos=positions.get(parent.uid),relative=best.center.clone().sub(parentPos).toArray(),variants=[];
+ let reason='';
+ for(const {parent:dest,t} of targets){
+  const port=rotatePort(best.port,t),self=rotatePort(best.self,t),items=rotatedBranch(held.items,t),root=items[0],rel=calcPositions(items,false);
+  const offsetArray=rotateArray(relative,t),center=positions.get(dest.uid).clone().add(V(...offsetArray));
+  const variant={uid:dest.uid,port,self,radial:RADIAL.includes(port),surface:best.surface,center,items,rel,t};
+  if(best.surface)variant.surfaceOffset=offsetArray;
+  if(!ports(dest,visibleNodes).includes(port)||(!best.surface&&occupied(dest,port,visibleNodes))||
+    !ports(root,items).includes(self)||occupied(root,self,items)){
+   reason='A matching attachment point is blocked.';
+  }
+  for(const n of items){
+   const v=rel.get(n.uid).clone().add(center);
+   if(visibleNodes.some(b=>collidesPart(n,v,b,positions.get(b.uid))))reason='A matching part would overlap existing hardware.';
+   for(const other of variants)for(const b of other.items){
+    if(collidesPart(n,v,b,other.rel.get(b.uid).clone().add(other.center)))reason='The symmetric copies would overlap.';
+   }
+  }
+  variants.push(variant);
+ }
+ if(mode==='Career'&&costOf(nodes)+costOf(held.items)*variants.length>BUDGET)reason='Not enough budget for every symmetric copy.';
+ return {valid:!reason,variants,reason};
+}
+function clearSymmetryPreview(){
+ if(!symmetryPreview)return; symmetryPreview.visible=false;
+}
+function drawSymmetryPreview(plan){
+ if(!symmetryPreview)return;
+ const variants=plan.variants.slice(1);
+ if(!variants.length){clearSymmetryPreview();return}
+ const key=variants.map(v=>[v.uid,v.port,v.t,v.items.map(n=>n.uid).join(',')].join(':')).join('|');
+ if(key!==symmetryPreviewKey){
+  disposeGroup(symmetryPreview);symmetryPreviewKey=key;
+  for(const v of variants){
+   const group=new THREE.Group();
+   for(const n of v.items){
+    const model=makePart(n===v.items[0]?{...n,selfPort:v.self}:n,true);
+    model.position.copy(v.rel.get(n.uid));group.add(model);
+   }
+   addAssemblyShrouds(v.items,v.rel,group,true);symmetryPreview.add(group);
+  }
+ }
+ variants.forEach((v,i)=>symmetryPreview.children[i].position.copy(v.center));
+ symmetryPreview.visible=true;
+ symmetryPreview.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(plan.valid?0x1e753f:0x81302e);o.material.emissiveIntensity=.65;o.material.opacity=plan.valid?.72:.44}});
+}
+function forgetSymmetry(items){
+ const groups=new Set(items.map(n=>n.symmetryGroup).filter(Boolean));
+ if(groups.size)for(const n of nodes)if(groups.has(n.symmetryGroup)){delete n.symmetryGroup;delete n.symmetryTurn}
+}
+function remapBranch(items,allocate=true){
+ const ids=new Map(items.map(n=>[n.uid,allocate?freshId():n.uid]));
+ return items.map(n=>{
+  const p={...n,uid:ids.get(n.uid),parent:n.parent==null?null:ids.get(n.parent)};
+  delete p.symmetryGroup;delete p.symmetryTurn;
+  return p;
+ });
+}
+function materializeSymmetry(variants){
+ // The primary branch keeps its held IDs. Every replica receives unique
+ // IDs, and matching components remember their construction group.
+ return variants.flatMap((v,i)=>{
+  const parts=remapBranch(v.items,i>0);
+  for(let j=0;j<parts.length;j++){
+   parts[j].symmetryGroup='sym-'+variants[0].items[j].uid;parts[j].symmetryTurn=v.t;
+  }
+  const root=parts[0];Object.assign(root,{parent:v.uid,port:v.port,selfPort:v.self});
+  delete root.workspaceOffset;delete root.surfaceOffset;
+  if(v.surface)root.surfaceOffset=v.surfaceOffset.slice();
+  return parts;
+ });
+}
+function duplicateHeld(){
+ if(!held?.moving)return;
+ if(mode==='Career'&&costOf(nodes)+costOf(held.items)>BUDGET){notice('Budget exceeded.');return}
+ held={...held,moving:false,items:remapBranch(held.items)};
+ rebuild();notice('Section copied. Place it anywhere or attach it using symmetry.');
+}
 function updatePreview(){
  if(!held)return;
- orientPowerPreview(null);target=null;
+ orientPowerPreview(null);target=null;clearSymmetryPreview();
  const free=freePosition();
  if(!free&&!visibleNodes.length){
   const center=floorClamp(held.initialCenter.clone());
@@ -884,8 +999,11 @@ function updatePreview(){
  const r=rect(),pointer={x:cursor.x-r.left,y:cursor.y-r.top},coarse=window.matchMedia('(pointer:coarse)').matches;
  const best=connectorAttachment(free,pointer,coarse)||stackContact(free)||surfaceAttachment(free,pointer,coarse);
  if(best){
-  target=best;orientPowerPreview(best.self);ghost.position.copy(best.center);ghost.visible=true;
-  syncSnapShroud(best.surface?null:best,true);previewMaterial(true);
+  const plan=symmetryPlan(best);target={...best,valid:plan.valid,variants:plan.variants,reason:plan.reason};
+  orientPowerPreview(best.self);ghost.position.copy(best.center);ghost.visible=true;
+  syncSnapShroud(best.surface?null:best,plan.valid);previewMaterial(plan.valid);drawSymmetryPreview(plan);
+  if(!plan.valid){placementHint('SYMMETRY BLOCKED · '+plan.reason);return}
+  if(plan.variants.length>1){placementHint('RELEASE TO ATTACH '+plan.variants.length+' MATCHING SECTIONS');return}
   const parent=visibleNodes.find(n=>n.uid===best.uid);
   placementHint(best.surface?'SURFACE ATTACH · Release at this height.':best.contact?'CONTACT READY · Release to connect.':'SNAP READY · Attach to '+shape(parent).name+'.');return;
  }
@@ -911,14 +1029,14 @@ function drawNodes(){
  for(const {p,el} of overlayNodes){
   const s=screen(p.pos);
   el.hidden=!s;if(!s)continue;
-  const active=p.root||(target&&!target.surface&&target.uid===p.uid&&target.port===p.port);
+  const active=p.root||(target&&!target.surface&&((target.uid===p.uid&&target.port===p.port)||target.variants?.some(v=>v.uid===p.uid&&v.port===p.port)));
   el.className='node'+(p.radial?' radial':'')+(active?' target':'')+(active&&!p.root&&!target.valid?' invalid':'');
   el.style.left=s.x+'px';el.style.top=s.y+'px';
  }
 }
 function rebuild(){
  if(!rocket)return;
- clearStageGlow();disposeGroup(rocket);disposeGroup(ghost);meshes=[];snapShroud=null;snapShroudKey=null;
+ clearStageGlow();disposeGroup(rocket);disposeGroup(ghost);if(symmetryPreview){disposeGroup(symmetryPreview);symmetryPreview.visible=false;symmetryPreviewKey="";}meshes=[];snapShroud=null;snapShroudKey=null;
  const omitted=held?.moving?new Set(held.items.map(n=>n.uid)):new Set();
  visibleNodes=nodes.filter(n=>!omitted.has(n.uid));
  // Keep the original assembly's coordinates during a move to avoid shifting attachment points.
@@ -962,18 +1080,23 @@ function cancel(show=true){
 function place(x,y){
  if(!held||!isInView(x,y))return false;
  setCursor(x,y);camera.updateMatrixWorld();updatePreview();
- if(!target||!target.valid){notice('Parts overlap. Move to empty space or connect to an attachment point.');return false}
+ if(!target||!target.valid){notice(target?.reason||'Parts overlap. Move to empty space or connect to an attachment point.');return false}
  const item=held.items[0],rootTarget=target.root;
  snapshot();
  const standalone=rootTarget&&!visibleNodes.length;
  if(standalone)assemblyAnchor=target.center.toArray();else anchorCurrent();
- if(held.moving){const moving=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!moving.has(n.uid))}
+ if(held.moving){forgetSymmetry(held.items);const moving=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!moving.has(n.uid))}
  const placed={...item,parent:rootTarget?null:target.uid,port:rootTarget?null:target.port,selfPort:rootTarget?null:target.self};
  delete placed.workspaceOffset;delete placed.surfaceOffset;
  if(rootTarget&&!standalone)placed.workspaceOffset=target.center.clone().sub(V(...assemblyAnchor)).toArray();
  if(target.surface)placed.surfaceOffset=target.surfaceOffset.slice();
- nodes.push(placed,...held.items.slice(1));
- const title=shape(item).name;
+ const variants=target.variants||[],count=variants.length;
+ if(count>1)nodes.push(...materializeSymmetry(variants));
+ else{
+  const branch=[placed,...held.items.slice(1)].map(n=>{const p={...n};delete p.symmetryGroup;delete p.symmetryTurn;return p});
+  nodes.push(...branch);
+ }
+ const title=(count>1?count+' × ':'')+shape(item).name;
  keepAboveFloor();
  held=null;controls.enableRotate=true;controls.enablePan=true;rebuild();
  // Do not recenter the camera after a deliberate root move.
@@ -990,7 +1113,7 @@ function ensureVisible(){
 }
 function removeHeld(){
  if(!held)return;
- if(held.moving){snapshot();const ids=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!ids.has(n.uid));if(!nodes.length)assemblyAnchor=null}
+ if(held.moving){snapshot();forgetSymmetry(held.items);const ids=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!ids.has(n.uid));if(!nodes.length)assemblyAnchor=null}
  cancel(false);notice('Held part or section removed.');
 }
 function undo(){
@@ -1248,7 +1371,7 @@ function updatePanel(){
  }
  for(const b of $('parts').querySelectorAll('button'))b.classList.toggle('active',held&&!held.moving&&held.items[0].id===b.dataset.part);
  $('held-label').textContent=held?'Holding: '+shape(held.items[0]).name+(held.items.length>1?' + '+(held.items.length-1)+' parts':''):'No part held';
- $('cancel').disabled=!held;$('remove').disabled=!held;$('undo').disabled=!history.length;
+ $('cancel').disabled=!held;$('remove').disabled=!held;$('duplicate-part').disabled=!held?.moving;$('undo').disabled=!history.length;
  $('clear').disabled=!nodes.length&&!held;
  $('hint').textContent=held?(visibleNodes.length?'Place freely or connect using the green guides':'Drag the first part anywhere above the floor, then release'):(nodes.length?'Drag a part to move its section • drag empty space to orbit • scroll or pinch to zoom':'Choose a part to begin building.');
  document.body.classList.toggle('holding',Boolean(held));
@@ -1304,6 +1427,7 @@ function validateSave(s){
   const a=s.nodes, ids=new Set(a.map(n=>n.uid));
   if(a.length!==ids.size||a.some(n=>!lookup(n.id)||typeof n.uid!=='string'||(n.parent!=null&&(!ids.has(n.parent)||!OPP[n.port]||OPP[n.port]!==n.selfPort))))throw Error('Invalid assembly');
   if(a.length&&!a.some(n=>n.parent==null))throw Error('Missing root');
+  if(a.some(n=>n.symmetryGroup!=null&&(typeof n.symmetryGroup!=='string'||!Number.isInteger(n.symmetryTurn)||n.symmetryTurn<0||n.symmetryTurn>3)))throw Error('Invalid symmetry group');
   if(a.some(n=>(n.workspaceOffset!=null&&(!validOffset(n.workspaceOffset)||n.parent!=null))||(n.surfaceOffset!=null&&(!validOffset(n.surfaceOffset)||n.parent==null||!RADIAL.includes(n.port)))))throw Error('Invalid workspace position');
   calcPositions(a);
   for(const n of a){const count=Number(n.uid.replace(/^p/,''));if(Number.isFinite(count))uidCounter=Math.max(uidCounter,count)}
@@ -1369,6 +1493,13 @@ function bindUI(){
   resetOverlay();drawNodes();
  };
  $('snap-assist').onclick=()=>{snapAssist=!snapAssist;$('snap-assist').textContent=snapAssist?'Snap on':'Snap off';$('snap-assist').setAttribute('aria-pressed',String(snapAssist));if(held){updatePreview();drawNodes()}};
+ $('symmetry-toggle').onclick=()=>{
+  symmetryCount=symmetryCount===1?2:symmetryCount===2?4:1;
+  $('symmetry-toggle').textContent='Symmetry '+symmetryCount+'×';$('symmetry-toggle').setAttribute('aria-pressed',String(symmetryCount>1));
+  if(held){updatePreview();drawNodes()}
+  notice(symmetryCount===1?'Single placement.':symmetryCount+'× symmetry: place a radial part or extend its matching group.');
+ };
+ $('duplicate-part').onclick=duplicateHeld;
  $('assembly-root').onchange=()=>{selectedRootId=$('assembly-root').value;updatePanel();notice('Selected rocket will launch. Other assemblies stay in the hangar.')};
  $('clear').onclick=()=>{if(nodes.length)snapshot();if(held)cancel(false);nodes=[];assemblyAnchor=null;selectedRootId=null;rebuild();fit();notice('Assembly cleared.')};
  $('save').onclick=()=>{try{
@@ -3011,7 +3142,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.20: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.21: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 
@@ -3586,7 +3717,7 @@ function updateRendezvousUI(f){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.20 ready';$('build-indicator').textContent='0.2.20';refreshMissionButtons();
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.21 ready';$('build-indicator').textContent='0.2.21';refreshMissionButtons();
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
