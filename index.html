@@ -250,10 +250,21 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 #station-research{width:100%;margin-top:7px;font-size:11px;padding:8px}
 #resource-context,#station-status,#transfer-limit{display:block;color:#a5bbcb;font-size:10px;margin:5px 0;line-height:1.4}
 @media(max-width:650px){#resource-panel{top:90px;max-height:calc(100dvh - 100px)}}
+
+/* Keep the active maneuver readout above the secondary transfer tools.
+   The map remains transparent; no black overlay is added to the controls. */
+#map-maneuver{top:var(--planner-top,145px);max-height:calc(100dvh - var(--planner-top,145px) - 10px)}
+#map-maneuver #maneuver-note{color:#f5d7ff;font-size:11px;overflow-wrap:anywhere}
+#map-maneuver .transfer-summary{border-top:1px solid #97b3c23a;border-bottom:0;padding:7px 0 0;margin-top:8px}
+#transfer-tools summary{cursor:pointer;font-size:11px;color:#cde0ea;font-weight:700;padding:3px 0}
+#full-map #orbit-map.node-hover{cursor:move}
+#map-node-brief{border-color:#b292cc!important;max-width:220px}
+#map-node-brief strong,#map-node-values{color:#f1c6ff!important;text-shadow:0 1px 3px #081521}
+#map-node-values{font-size:11px;line-height:1.25;white-space:normal}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.25.3</span><span class="version">V0.2.25.3 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.25.5</span><span class="version">V0.2.25.5 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button><button id="mission-load" disabled>Load saved mission</button>
@@ -296,7 +307,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"><div id="flight-target-marker" class="flight-range-marker" hidden><i></i><span></span></div><div id="flight-self-marker" class="flight-range-marker self" hidden><i></i><span>Your spacecraft</span></div></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.25.3</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.25.5</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -325,24 +336,26 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
  </div>
  <div id="full-map-canvas"></div>
  <div class="map-flight-readout">
-  <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong><small id="map-apo-time" class="apsis-time">—</small></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong><small id="map-peri-time" class="apsis-time">—</small></div><div><span>ALL ENGINE FUEL</span><strong id="map-fuel">0 kg</strong><small id="map-stage-dv" class="apsis-time">0 m/s</small></div>
+  <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong><small id="map-apo-time" class="apsis-time">—</small></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong><small id="map-peri-time" class="apsis-time">—</small></div><div><span>ALL ENGINE FUEL</span><strong id="map-fuel">0 kg</strong><small id="map-stage-dv" class="apsis-time">0 m/s</small></div><div id="map-node-brief" hidden><span>MANEUVER</span><strong id="map-node-clock">—</strong><small id="map-node-values" class="apsis-time">—</small></div>
  </div>
  <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-system" aria-pressed="false" title="Toggle system map">System</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button><button id="map-fuel-toggle" aria-expanded="false" aria-controls="map-engine-fuel-panel" title="Show all engine fuel bars">Fuel</button></div>
  <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span><span id="map-power"></span></div>
  <aside id="map-engine-fuel-panel" hidden aria-label="All engine fuel"><div class="maneuver-head"><h2>ENGINE FUEL</h2></div><div class="engine-fuel-summary"><span>Total usable fuel</span><strong id="map-engine-fuel-total">0 kg</strong></div><div id="map-engine-fuel-list"></div></aside><aside id="map-maneuver" aria-label="Maneuver planner">
  <div class="maneuver-head"><h2>Maneuver node</h2><button id="maneuver-clear" disabled>Clear</button></div>
- <div class="transfer-summary"><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><div class="target-orbit-form"><label for="orbit-altitude">Target circular orbit (km)</label><div><input type="number" id="orbit-altitude" min="5" max="100000" step="10" value="100" aria-label="Target orbit altitude in kilometers"><button id="target-orbit">Target orbit</button></div></div><button id="moon-transfer" title="Plan a transfer from your current orbital position">Plan Selene transfer now</button><button id="moon-insertion" hidden>Plan lunar orbit insertion</button><button id="target-selene" aria-pressed="false">Target Selene</button><div id="target-readout" hidden class="maneuver-data"><div><span>Distance to center</span><strong id="target-distance">—</strong></div><div><span>Relative speed</span><strong id="target-speed">—</strong></div><div><span>Closing speed</span><strong id="target-closing">—</strong></div></div><div class="apsis-buttons"><button id="warp-apo">Warp to AP</button><button id="warp-peri">Warp to PE</button></div></div>
- <p id="maneuver-hint">Click the dashed blue orbit to place a node. Drag to pan.</p>
+
+ <p id="maneuver-note" role="status"></p>
+ <p id="maneuver-hint">Click the blue orbit to add a node. Drag the map to pan, or drag the node to move it.</p>
  <div id="maneuver-details" hidden>
+  <div class="maneuver-data"><div><span>Planned Δv</span><strong id="maneuver-dv">0 m/s</strong></div><div><span>Remaining Δv</span><strong id="maneuver-remaining">0 m/s</strong></div><div><span>Node time</span><strong id="maneuver-eta">—</strong></div><div><span>Burn time left</span><strong id="maneuver-burn">—</strong></div><div><span>Start burn</span><strong id="maneuver-start">—</strong></div><div><span>Predicted apo</span><strong id="maneuver-apo">—</strong></div><div><span>Predicted peri</span><strong id="maneuver-peri">—</strong></div></div>
   <div class="maneuver-step"><label for="maneuver-step">Adjustment</label><select id="maneuver-step"><option value="1">1 m/s</option><option value="10" selected>10 m/s</option><option value="50">50 m/s</option><option value="100">100 m/s</option></select></div>
   <label class="maneuver-label" for="maneuver-prograde">Along velocity</label>
   <div class="maneuver-axis"><button data-dv-axis="prograde" data-dv-sign="-1" title="Retrograde">− Retro</button><input id="maneuver-prograde" type="number" min="-20000" max="20000" step="1" value="0" aria-label="Prograde delta-v, meters per second"><button data-dv-axis="prograde" data-dv-sign="1" title="Prograde">+ Pro</button></div>
   <label class="maneuver-label" for="maneuver-radial">Radial</label>
   <div class="maneuver-axis"><button data-dv-axis="radial" data-dv-sign="-1" title="Radial inward">− In</button><input id="maneuver-radial" type="number" min="-20000" max="20000" step="1" value="0" aria-label="Radial delta-v, meters per second"><button data-dv-axis="radial" data-dv-sign="1" title="Radial outward">+ Out</button></div>
-  <div class="maneuver-data"><div><span>Planned Δv</span><strong id="maneuver-dv">0 m/s</strong></div><div><span>Remaining Δv</span><strong id="maneuver-remaining">0 m/s</strong></div><div><span>Node time</span><strong id="maneuver-eta">—</strong></div><div><span>Burn time left</span><strong id="maneuver-burn">—</strong></div><div><span>Start burn</span><strong id="maneuver-start">—</strong></div><div><span>Predicted apo</span><strong id="maneuver-apo">—</strong></div><div><span>Predicted peri</span><strong id="maneuver-peri">—</strong></div></div>
+
   <div class="maneuver-progress" aria-label="Maneuver completion"><div id="maneuver-progress-fill"></div></div><div class="maneuver-actions"><button id="maneuver-sas" disabled>Point to maneuver</button><button id="maneuver-reset">Zero Δv</button></div><button id="warp-node" class="warp-node-button" disabled>Warp to burn</button>
  </div>
- <p id="maneuver-note" role="status"></p>
+ <details class="transfer-summary" id="transfer-tools" open><summary>Orbit and transfer tools</summary><small id="map-reference">Gravity: Asterra</small><p id="map-encounter">No predicted lunar encounter</p><div class="target-orbit-form"><label for="orbit-altitude">Target circular orbit (km)</label><div><input type="number" id="orbit-altitude" min="5" max="100000" step="10" value="100" aria-label="Target orbit altitude in kilometers"><button id="target-orbit">Target orbit</button></div></div><button id="moon-transfer" title="Plan a transfer from your current orbital position">Plan Selene transfer now</button><button id="moon-insertion" hidden>Plan lunar orbit insertion</button><button id="target-selene" aria-pressed="false">Target Selene</button><div id="target-readout" hidden class="maneuver-data"><div><span>Distance to center</span><strong id="target-distance">—</strong></div><div><span>Relative speed</span><strong id="target-speed">—</strong></div><div><span>Closing speed</span><strong id="target-closing">—</strong></div></div><div class="apsis-buttons"><button id="warp-apo">Warp to AP</button><button id="warp-peri">Warp to PE</button></div></details>
 </aside><div id="full-map-controls"></div>
 </section>
 <aside id="fleet-panel" hidden aria-label="Spacecraft fleet and docking">
@@ -382,12 +395,13 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.25.3 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.25.5 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
  {id:'pod',name:'OL-1 Command Pod',h:1.4,r:.85,dry:900,cost:1800,electricCapacity:1.5},
- {id:'chute',name:'Recovery Parachute',h:.35,r:.36,dry:80,cost:400},
+ {id:'chute',name:'Recovery Parachute',h:.35,r:.36,dry:80,cost:400,parachute:true},
+ {id:'sideChute',name:'RP-80 Side Parachute',h:.58,r:.24,dry:80,cost:400,parachute:true,sideChute:true,radialOnly:true},
  {id:'tank',name:'FT-200 Fuel Tank',h:2,r:.85,dry:300,fuel:1800,cost:800,radial:true},
  {id:'large',name:'FT-800 Fuel Tank',h:4,r:.85,dry:650,fuel:5400,cost:1900,radial:true},
  {id:'engine',name:'Vanguard Liquid Engine',h:1.1,r:.8,dry:450,thrust:180000,isp:310,cost:2200},
@@ -432,6 +446,7 @@ const clone=a=>a.map(x=>({...x}));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const shape=n=>lookup(n.id);
 const isCommandPart=n=>n.id==='pod'||!!shape(n).command;
+const isParachute=n=>!!shape(n).parachute;
 const initialCargo=p=>p.cargoInitial||0;
 // Flight-plane rotation of a part after docking; old saves used a boolean.
 const layoutTurns=n=>Number.isInteger(n.layoutTurns)?quarterTurn(n.layoutTurns):0;
@@ -492,7 +507,7 @@ function ports(n,list=nodes){
 function offset(n,port){
  const p=shape(n),local=localPort(n,port),direction=CARDINAL_VECTORS[port];
  if(!direction)return V();
- const radius=axial.includes(local)?p.h/2:p.r+(p.hub?0:.025);
+ const radius=axial.includes(local)?p.h/2:p.r+(p.hub||p.sideChute?0:.025);
  return V(...direction).multiplyScalar(radius);
 }
 function subtree(id,list=nodes){
@@ -561,9 +576,28 @@ function occupied(n,port,list){
  return (n.parent!=null&&n.selfPort===port&&list.some(p=>p.uid===n.parent))||
    list.some(c=>c.parent===n.uid&&c.port===port&&!c.surfaceOffset);
 }
+function sideChuteMount(parent,root,port,localY=0){
+ const p=shape(parent),q=shape(root);
+ if(!q.sideChute||!RADIAL.includes(port)||isTipped(parent)||isTipped(root)||!(parent.id==='pod'||p.radial)||p.hub)return null;
+ const pos=positions.get(parent.uid);if(!pos)return null;
+ const pod=parent.id==='pod',taper=pod?Math.atan(.5/p.h):0;
+ const halfMargin=Math.min(p.h/2,q.h/2+.025);
+ const y=pod?-.28:clamp(localY,-p.h/2+halfMargin,p.h/2-halfMargin);
+ const radius=pod?p.r+(.35-p.r)*(y+p.h/2)/p.h:p.r;
+ const outward=V(...CARDINAL_VECTORS[port]),contact=outward.clone().multiplyScalar(radius).add(V(0,y,0));
+ const relative=contact.clone().addScaledVector(outward,q.r*Math.cos(taper)).add(V(0,q.r*Math.sin(taper),0));
+ return {uid:parent.uid,port,self:OPP[port],pos:pos.clone().add(contact),center:pos.clone().add(relative),radial:true,surface:true,sideMount:true,chuteTaper:taper,surfaceOffset:relative.toArray()};
+}
 function openPoints(){
  if(!held)return [];
  const movingRoot=held.items[0], allowed=ports(movingRoot,held.items), out=[];
+ if(shape(movingRoot).sideChute){
+  for(const n of visibleNodes)for(const port of RADIAL){
+   if(!allowed.includes(OPP[port])||occupied(movingRoot,OPP[port],held.items))continue;
+   const mount=sideChuteMount(n,movingRoot,port);if(mount)out.push(mount);
+  }
+  return out;
+ }
  for(const n of visibleNodes)for(const port of ports(n,visibleNodes)){
   if(n.id==='radsep'&&movingRoot.id==='radsep')continue;
   const self=OPP[port];
@@ -572,20 +606,23 @@ function openPoints(){
  }
  return out;
 }
-function overlaps(center){
+function overlaps(center,mount=null){
  if(!held||!visibleNodes.length)return false;
  const rel=held.rel;
  for(const a of held.items){
   const pa=shape(a),av=rel.get(a.uid).clone().add(center);
   for(const b of visibleNodes){
+   // A pack deliberately placed on the tapered capsule contacts the
+   // actual cone rather than the capsule's larger cylindrical envelope.
+   if(mount?.sideMount&&mount.chuteTaper&&a===held.items[0]&&b.uid===mount.uid)continue;
    if(collidesPart(a,av,b,positions.get(b.uid)))return true;
   }
  }
  return false;
 }
-function snapCenter(p){return p.pos.clone().sub(offset(held.items[0],p.self))}
+function snapCenter(p){return p.sideMount?p.center.clone():p.pos.clone().sub(offset(held.items[0],p.self))}
 function disposeGroup(group){
- group.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});
+ group.traverse(o=>{if(o.isMesh||o.isLine){o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});
  group.clear();
 }
 function material(color,roughness=.42,metalness=.55){
@@ -797,6 +834,22 @@ function makePart(n,preview=false){
    const ringMesh=new THREE.Mesh(tubeGeometry(p.r,.55,lo,hi),mat);
    ringMesh.name='flush-decoupler';ringMesh.userData.uid=n.uid;group.add(ringMesh);used.add(mat);if(!preview)meshes.push(ringMesh);
   }
+ }else if(p.sideChute){
+  const amber=material(0xcfa56c,.54,.42),cloth=material(0xbdcbd4,.8,.1);
+  function box(w,h,d,x,y,z,mat,name){
+   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.name=name||'side-recovery-pack';
+   m.position.set(x,y,z);m.userData.uid=n.uid;group.add(m);used.add(mat);if(!preview)meshes.push(m);return m;
+  }
+  // The backplate sits exactly at the calculated contact face.
+  box(.055,.54,.34,-p.r+.015,0,0,trim,'recovery-mount');
+  box(.36,.48,.36,-.035,-.015,0,white,'recovery-case');
+  box(.23,.08,.36,.055,.242,0,cloth,'recovery-cover');
+  box(.095,.40,.355,.188,-.02,0,metal,'recovery-door');
+  box(.012,.075,.36,.237,.085,0,amber,'recovery-latch');
+  box(.012,.045,.36,.237,-.15,0,dark,'recovery-band');
+  // Point the pack outward, then tilt it along a conical capsule if fitted.
+  group.rotation.y=({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[localPort(n,n.selfPort)]||0;
+  if(n.chuteTaper)group.rotateZ(n.chuteTaper);
  }else if(p.id==='chute'){
   // The capsule's upper rim is .36 m: the parachute's flange matches it exactly.
   cyl(.19,p.r,p.h,0,white);ring(p.r,-p.h/2+.03,dark,.06);
@@ -927,7 +980,7 @@ function makePart(n,preview=false){
   cyl(p.r,p.r,p.h,0,white);ring(p.r+.016,p.h/2-.08,trim,.12);ring(p.r+.016,-p.h/2+.08,trim,.12);
   if(p.h>3)ring(p.r+.01,0,trim,.055);
  }
- if(!p.solarKW)group.rotation.y+=quarterTurn(n.yawTurns||0)*Math.PI/2;
+ if(!p.solarKW&&!p.sideChute)group.rotation.y+=quarterTurn(n.yawTurns||0)*Math.PI/2;
  orientModel(n,group);
  if(preview)for(const m of used){m.transparent=true;m.opacity=.6;m.depthWrite=false;m.emissive.setHex(0x1b4639);m.emissiveIntensity=.5}
  for(const m of [metal,dark,trim,white,glass])if(!used.has(m))m.dispose();
@@ -1025,10 +1078,11 @@ function floorClamp(center){
  return center;
 }
 function placementHint(text){const hint=$('hint');if(hint&&hint.textContent!==text)hint.textContent=text}
-function orientPowerPreview(port){
- if(held&&shape(held.items[0]).solarKW&&ghost.children[0]){
+function orientPowerPreview(port,mount=null){
+ if(held&&(shape(held.items[0]).solarKW||shape(held.items[0]).sideChute)&&ghost.children[0]){
   const n=held.items[0],model=ghost.children[0];
   model.rotation.set(0,({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[localPort(n,port)]||0,0);
+  if(shape(n).sideChute&&mount?.chuteTaper)model.rotateZ(mount.chuteTaper);
   orientModel(n,model);
  }
 }
@@ -1046,7 +1100,7 @@ function connectorAttachment(free,pointer,coarse){
   candidates.push({...p,center,d,depth});
  }
  candidates.sort((a,b)=>a.d-b.d||a.depth-b.depth);
- const best=candidates.find(p=>!overlaps(p.center));
+ const best=candidates.find(p=>!overlaps(p.center,p));
  return best?{...best,valid:true}:null;
 }
 // Contact placement works even if green-dot snapping is switched off.
@@ -1054,10 +1108,10 @@ function stackContact(free){
  const candidates=[],root=held.items[0],r=shape(root);
  for(const p of points){
   const parent=visibleNodes.find(n=>n.uid===p.uid);
-  const sideways=p.radial&&(shape(root).hub||shape(parent).hub||isTipped(root)||isTipped(parent));
+  const sideways=p.radial&&(p.sideMount||shape(root).hub||shape(parent).hub||isTipped(root)||isTipped(parent));
   if(p.radial&&!sideways)continue;
   const center=snapCenter(p),dy=Math.abs(free.y-center.y),side=Math.hypot(free.x-center.x,free.z-center.z);
-  if(sideways){if(free.distanceTo(center)<=.33&&!overlaps(center))candidates.push({...p,center,valid:true,contact:true,d:free.distanceTo(center)});continue;}
+  if(sideways){if(free.distanceTo(center)<=.33&&!overlaps(center,p))candidates.push({...p,center,valid:true,contact:true,d:free.distanceTo(center)});continue;}
   if(dy>.24||side>Math.min(.28,r.r*.45)||overlaps(center))continue;
   candidates.push({...p,center,valid:true,contact:true,d:free.distanceTo(center)});
  }
@@ -1071,6 +1125,19 @@ function surfaceAttachment(free,pointer,coarse){
  const root=held.items[0],r=shape(root),allowed=ports(root,held.items),candidates=[];
  if(!allowed.some(p=>RADIAL.includes(p)))return null;
  const screenFree=screen(free);
+ if(r.sideChute){
+  for(const n of visibleNodes)for(const port of RADIAL){
+   if(!allowed.includes(OPP[port])||occupied(root,OPP[port],held.items))continue;
+   const mount=sideChuteMount(n,root,port,free.y-positions.get(n.uid).y);if(!mount)continue;
+   const worldDistance=free.distanceTo(mount.center);
+   if(worldDistance>.46||overlaps(mount.center,mount))continue;
+   const q=screen(mount.center);if(!q||!screenFree)continue;
+   const d=Math.hypot(q.x-screenFree.x,q.y-screenFree.y);
+   if(d>(coarse?28:20))continue;
+   candidates.push({...mount,valid:true,d,worldDistance,depth:camera.position.distanceTo(mount.center)});
+  }
+  return candidates.sort((a,b)=>a.d-b.d||a.worldDistance-b.worldDistance||a.depth-b.depth)[0]||null;
+ }
  for(const n of visibleNodes){
   const p=shape(n),pos=positions.get(n.uid);
   if(!p.radial||n.id==='radsep'||isTipped(n)||shape(root).hub)continue;
@@ -1149,15 +1216,15 @@ function symmetryPlan(best){
  for(const {parent:dest,t} of targets){
   const port=rotatePort(best.port,t),self=rotatePort(best.self,t),items=rotatedBranch(held.items,t),root=items[0],rel=calcPositions(items,false);
   const offsetArray=rotateArray(relative,t),center=positions.get(dest.uid).clone().add(V(...offsetArray));
-  const variant={uid:dest.uid,port,self,radial:RADIAL.includes(port),surface:best.surface,center,items,rel,t};
+  const variant={uid:dest.uid,port,self,radial:RADIAL.includes(port),surface:best.surface,sideMount:best.sideMount,chuteTaper:best.chuteTaper,center,items,rel,t};
   if(best.surface)variant.surfaceOffset=offsetArray;
-  if(!ports(dest,visibleNodes).includes(port)||(!best.surface&&occupied(dest,port,visibleNodes))||
+  if((!ports(dest,visibleNodes).includes(port)&&!(best.sideMount&&sideChuteMount(dest,root,port)))||(!best.surface&&occupied(dest,port,visibleNodes))||
     !ports(root,items).includes(self)||occupied(root,self,items)){
    reason='A matching attachment point is blocked.';
   }
   for(const n of items){
    const v=rel.get(n.uid).clone().add(center);
-   if(visibleNodes.some(b=>collidesPart(n,v,b,positions.get(b.uid))))reason='A matching part would overlap existing hardware.';
+   if(visibleNodes.some(b=>!(best.sideMount&&best.chuteTaper&&n===root&&b.uid===dest.uid)&&collidesPart(n,v,b,positions.get(b.uid))))reason='A matching part would overlap existing hardware.';
    for(const other of variants)for(const b of other.items){
     if(collidesPart(n,v,b,other.rel.get(b.uid).clone().add(other.center)))reason='The symmetric copies would overlap.';
    }
@@ -1174,13 +1241,13 @@ function drawSymmetryPreview(plan){
  if(!symmetryPreview)return;
  const variants=plan.variants.slice(1);
  if(!variants.length){clearSymmetryPreview();return}
- const key=variants.map(v=>[v.uid,v.port,v.t,v.items.map(n=>n.uid).join(',')].join(':')).join('|');
+ const key=variants.map(v=>[v.uid,v.port,v.t,v.chuteTaper||0,v.items.map(n=>n.uid).join(',')].join(':')).join('|');
  if(key!==symmetryPreviewKey){
   disposeGroup(symmetryPreview);symmetryPreviewKey=key;
   for(const v of variants){
    const group=new THREE.Group();
    for(const n of v.items){
-    const model=makePart(n===v.items[0]?{...n,selfPort:v.self}:n,true);
+    const model=makePart(n===v.items[0]?{...n,selfPort:v.self,chuteTaper:v.chuteTaper||0}:n,true);
     model.position.copy(v.rel.get(n.uid));group.add(model);
    }
    addAssemblyShrouds(v.items,v.rel,group,true);addPayloadFairings(v.items,v.rel,group,{},true);symmetryPreview.add(group);
@@ -1211,8 +1278,9 @@ function materializeSymmetry(variants){
    parts[j].symmetryGroup='sym-'+variants[0].items[j].uid;parts[j].symmetryTurn=v.t;
   }
   const root=parts[0];Object.assign(root,{parent:v.uid,port:v.port,selfPort:v.self});
-  delete root.workspaceOffset;delete root.surfaceOffset;
+  delete root.workspaceOffset;delete root.surfaceOffset;delete root.chuteTaper;
   if(v.surface)root.surfaceOffset=v.surfaceOffset.slice();
+  if(v.chuteTaper)root.chuteTaper=v.chuteTaper;
   return parts;
  });
 }
@@ -1226,7 +1294,7 @@ function exactConnectorContact(free){
  const candidates=[];
  for(const p of points){
   const center=snapCenter(p),d=free.distanceTo(center);
-  if(d<=.035&&!overlaps(center))candidates.push({...p,center,d,valid:true,contact:true});
+  if(d<=.035&&!overlaps(center,p))candidates.push({...p,center,d,valid:true,contact:true});
  }
  return candidates.sort((a,b)=>a.d-b.d)[0]||null;
 }
@@ -1272,7 +1340,7 @@ function updatePreview(){
  if(best){
   const plan=symmetryPlan(best);target={...best,valid:plan.valid,variants:plan.variants,reason:plan.reason};
   if(plan.valid)held.lastFree=best.center.clone();
-  orientPowerPreview(best.self);ghost.position.copy(best.center);ghost.visible=true;
+  orientPowerPreview(best.self,best);ghost.position.copy(best.center);ghost.visible=true;
   syncSnapShroud(best.surface?null:best,plan.valid);previewMaterial(plan.valid);drawSymmetryPreview(plan);
   if(!plan.valid){placementHint('SYMMETRY BLOCKED · '+plan.reason);return}
   if(plan.variants.length>1){placementHint('RELEASE TO ATTACH '+plan.variants.length+' MATCHING SECTIONS');return}
@@ -1301,7 +1369,7 @@ function drawNodes(){
  for(const {p,el} of overlayNodes){
   const s=screen(p.pos);
   el.hidden=!s;if(!s)continue;
-  const active=p.root||(target&&!target.surface&&((target.uid===p.uid&&target.port===p.port)||target.variants?.some(v=>v.uid===p.uid&&v.port===p.port)));
+  const active=p.root||(target&&(!target.surface||target.sideMount)&&((target.uid===p.uid&&target.port===p.port)||target.variants?.some(v=>v.uid===p.uid&&v.port===p.port)));
   el.className='node'+(p.radial?' radial':'')+(active?' target':'')+(active&&!p.root&&!target.valid?' invalid':'');
   el.style.left=s.x+'px';el.style.top=s.y+'px';
  }
@@ -1336,13 +1404,13 @@ function takeNew(id){
  if(held)cancel(false);
  const n={uid:freshId(),id,parent:null,port:null,selfPort:null};
  held={moving:false,items:[n],initialCenter:controls.target.clone(),planePoint:controls.target.clone(),grabOffset:V()};defaultRotationAxis(n);controls.enableRotate=true;controls.enablePan=false;rebuild();
- notice(id==='dockHub'?'Four docking collars around the sides; top and bottom are structural mounts. Q/E rotates around the stack.':id==='fairing'?'Attach the fairing base below the payload. The shell will automatically grow around it.':'Place anywhere in empty space, or use a green attachment point.');
+ notice(id==='sideChute'?'Mount the recovery pack on a pod or tank side. Use symmetry for multiple parachutes.':id==='dockHub'?'Four docking collars around the sides; top and bottom are structural mounts. Q/E rotates around the stack.':id==='fairing'?'Attach the fairing base below the payload. The shell will automatically grow around it.':'Place anywhere in empty space, or use a green attachment point.');
 }
 function takeExisting(uid,grabPoint=null){
  const orig=nodes.find(n=>n.uid===uid);if(!orig)return;
  if(held)cancel(false);
  const ids=subtree(uid);
- const root={...orig,parent:null,port:null,selfPort:null};delete root.workspaceOffset;delete root.surfaceOffset;
+ const root={...orig,parent:null,port:null,selfPort:null};delete root.workspaceOffset;delete root.surfaceOffset;delete root.chuteTaper;
  const center=assemblyPositions().get(uid).clone();
  const grab=grabPoint?grabPoint.clone():center.clone();
  held={moving:true,items:[root,...clone(nodes.filter(n=>ids.has(n.uid)&&n.uid!==uid))],initialCenter:center,planePoint:grab.clone(),grabOffset:grab.sub(center)};
@@ -1366,7 +1434,8 @@ function commitHeldPlacement(){
  if(standalone)assemblyAnchor=target.center.toArray();else anchorCurrent();
  if(held.moving){forgetSymmetry(held.items);const moving=new Set(held.items.map(n=>n.uid));nodes=nodes.filter(n=>!moving.has(n.uid))}
  const placed={...item,parent:rootTarget?null:target.uid,port:rootTarget?null:target.port,selfPort:rootTarget?null:target.self};
- delete placed.workspaceOffset;delete placed.surfaceOffset;
+ delete placed.workspaceOffset;delete placed.surfaceOffset;delete placed.chuteTaper;
+ if(target.chuteTaper)placed.chuteTaper=target.chuteTaper;
  if(rootTarget&&!standalone)placed.workspaceOffset=target.center.clone().sub(V(...assemblyAnchor)).toArray();
  if(target.surface)placed.surfaceOffset=target.surfaceOffset.slice();
  const variants=target.variants||[],count=variants.length;
@@ -1422,7 +1491,7 @@ function metrics(){
  const h=parts.length?Math.max(...parts.map(n=>pos.get(n.uid).y+partHalfHeight(n)),...parts.filter(n=>n.id==='fairing').map(n=>{const s=payloadFairingSpec(n,parts,pos);return s.origin.y+s.tip}))-FLOOR:0;
  return {mass,fuel,thrust,dv,h,first,stageOf,stageIds:plan.byId,maxStage:parts.length?(plan.groupCount||cuts.length+1):0,sorted,parts,cost:costOf(nodes)};
 }
-function stagingType(n){return shape(n).thrust?'engine':(n.id==='sep'||n.id==='radsep')?'decoupler':n.id==='chute'?'parachute':n.id==='fairing'?'fairing':null}
+function stagingType(n){return shape(n).thrust?'engine':(n.id==='sep'||n.id==='radsep')?'decoupler':isParachute(n)?'parachute':n.id==='fairing'?'fairing':null}
 // Staging events and physical fuel compartments are deliberately separate.
 function editableStagePlan(parts,physical=flightStages(parts,calcPositions(parts,false))){
  const map=new Map(),defaultIds=physical.defaultById||physical.byId,last=physical.defaultById?Math.max(1,...parts.map(n=>(defaultIds[n.uid]||1)+(n.id==='sep'?2:n.id==='radsep'?1:0))):physical.cuts.length+1;
@@ -1717,6 +1786,7 @@ function validateSave(s){
   if(a.length!==ids.size||a.some(n=>!lookup(n.id)||typeof n.uid!=='string'||(n.parent!=null&&(!ids.has(n.parent)||!OPP[n.port]||OPP[n.port]!==n.selfPort))))throw Error('Invalid assembly');
   if(a.length&&!a.some(n=>n.parent==null))throw Error('Missing root');
   if(a.some(n=>['yawTurns','layoutTurns'].some(k=>n[k]!=null&&(!Number.isInteger(n[k])||n[k]<0||n[k]>3))))throw Error('Invalid part rotation');
+  if(a.some(n=>n.chuteTaper!=null&&(!shape(n).sideChute||!Number.isFinite(n.chuteTaper)||n.chuteTaper<0||n.chuteTaper>.5)))throw Error('Invalid parachute mounting angle');
   if(a.some(n=>n.layoutAxes!=null&&!validLayoutAxes(n.layoutAxes)))throw Error('Invalid spatial part rotation');
   if(a.some(n=>n.symmetryGroup!=null&&(typeof n.symmetryGroup!=='string'||!Number.isInteger(n.symmetryTurn)||n.symmetryTurn<0||n.symmetryTurn>3)))throw Error('Invalid symmetry group');
   if(a.some(n=>(n.workspaceOffset!=null&&(!validOffset(n.workspaceOffset)||n.parent!=null))||(n.surfaceOffset!=null&&(!validOffset(n.surfaceOffset)||n.parent==null||(!RADIAL.includes(n.port)&&!isTipped(n)&&!isTipped(a.find(p=>p.uid===n.parent)))))))throw Error('Invalid workspace position');
@@ -1750,7 +1820,7 @@ function loadInspectionRocket(){
   notice('TEST ROCKET: blue window is flush with the capsule; the white interstage encloses the upper engine. The bottom engine stays exposed.');
  }
 }
-function partCategory(p){return p.station?'station':p.mono||p.rcs?'rcs':p.docking?'dock':(p.solarKW||p.electricCapacity&&p.id!=='pod')?'power':p.fuel?'fuel':p.thrust?'engine':['pod','chute'].includes(p.id)?'crew':'structure'}
+function partCategory(p){return p.station?'station':p.mono||p.rcs?'rcs':p.docking?'dock':(p.solarKW||p.electricCapacity&&p.id!=='pod')?'power':p.fuel?'fuel':p.thrust?'engine':(p.id==='pod'||p.parachute)?'crew':'structure'}
 function filterPartCatalog(category='all'){
  for(const b of $('parts').querySelectorAll('[data-part]'))b.hidden=category!=='all'&&b.dataset.category!==category;
  for(const b of $('part-filters').querySelectorAll('[data-category-filter]')){
@@ -1762,7 +1832,7 @@ function bindUI(){
  for(const p of catalog){
   const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.dataset.category=partCategory(p);b.textContent=p.name;
   const s=document.createElement('small');s.textContent=fmt(p.dry)+' kg dry · '+fmt(p.cost)+' cr';b.append(s);
-  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.berths?p.berths+' berths · Command module':p.labKW?p.scienceRate+' science/h · '+p.labKW+' kW':p.cargo?fmt(p.cargoInitial)+' / '+fmt(p.cargo)+' kg supplies':p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.mono?p.mono+' kg monopropellant':p.rcs?(p.rcs/1000).toFixed(1)+' kN · translation':p.hub?'Four working docking collars':p.docking?'Axial capture collar':p.solarKW?p.solarKW.toFixed(2)+' kW · '+(p.deployable?'Deployable':'Fixed'):p.electricCapacity?p.electricCapacity.toFixed(1)+' kWh'+(p.id==='pod'?' · Command':''):p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='fairing'?'Automatic shell · 180 kg jettison':p.id==='nose'?'Top cover · structural':p.id==='chute'?'Recovery':'Structural / command';b.append(stat);
+  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.berths?p.berths+' berths · Command module':p.labKW?p.scienceRate+' science/h · '+p.labKW+' kW':p.cargo?fmt(p.cargoInitial)+' / '+fmt(p.cargo)+' kg supplies':p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.mono?p.mono+' kg monopropellant':p.rcs?(p.rcs/1000).toFixed(1)+' kN · translation':p.hub?'Four working docking collars':p.docking?'Axial capture collar':p.solarKW?p.solarKW.toFixed(2)+' kW · '+(p.deployable?'Deployable':'Fixed'):p.electricCapacity?p.electricCapacity.toFixed(1)+' kWh'+(p.id==='pod'?' · Command':''):p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='fairing'?'Automatic shell · 180 kg jettison':p.id==='nose'?'Top cover · structural':p.sideChute?'Radial recovery · stageable':p.parachute?'Recovery':'Structural / command';b.append(stat);
   b.title=p.name+' · '+stat.textContent+' · '+s.textContent;
   b.addEventListener('pointerdown',e=>{
    if(e.button!==0||e.isPrimary===false||!renderer)return;
@@ -2133,8 +2203,8 @@ function updateHeldThrottle(f,realDt,keys=throttleKeys){
  f.throttle=clamp(f.throttle+throttleDirection(keys)*.40*realDt,0,1);
 }
 let mapSystem=false;
-let mapExpanded=false,mapZoom=1,mapPan={x:0,y:0},mapDrag=null;
-function resetMapTransform(){mapZoom=1;mapPan={x:0,y:0};mapDrag=null}
+let mapExpanded=false,mapZoom=1,mapPan={x:0,y:0},mapDrag=null,mapViewRange=null,mapViewKey='',mapPickFrame=null;
+function resetMapTransform(){mapZoom=1;mapPan={x:0,y:0};mapDrag=null;mapViewRange=null;mapViewKey='';mapPickFrame=null}
 function zoomMap(mult,point=null){
  const old=mapZoom;mapZoom=clamp(mapZoom*mult,.25,8);
  if(point){const ratio=mapZoom/old;mapPan.x=point.x-(point.x-mapPan.x)*ratio;mapPan.y=point.y-(point.y-mapPan.y)*ratio}
@@ -2193,15 +2263,37 @@ function bindExpandedMap(){
  },{passive:false});
  cv.addEventListener('pointerdown',e=>{
   if(!mapExpanded||e.button!==0)return;
-  mapDrag={id:e.pointerId,x:e.clientX,y:e.clientY,panX:mapPan.x,panY:mapPan.y,moved:false};capturePointer(cv,e);e.preventDefault()
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const g=pickGeometry(flight,r.width,r.height);
+  mapDrag={id:e.pointerId,x:e.clientX,y:e.clientY,panX:mapPan.x,panY:mapPan.y,moved:false,kind:nodeHit(flight,g,x,y)?'node':'pan',geometry:g,preview:null};
+  capturePointer(cv,e);e.preventDefault()
  });
  cv.addEventListener('pointermove',e=>{
-  if(!mapDrag||e.pointerId!==mapDrag.id)return;
+  if(!mapExpanded||!flight)return;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(!mapDrag){cv.classList.toggle('node-hover',nodeHit(flight,pickGeometry(flight,r.width,r.height),x,y));return}
+  if(e.pointerId!==mapDrag.id)return;
   if(!mapDrag.moved&&Math.hypot(e.clientX-mapDrag.x,e.clientY-mapDrag.y)>5)mapDrag.moved=true;
-  if(mapDrag.moved){mapPan.x=mapDrag.panX+e.clientX-mapDrag.x;mapPan.y=mapDrag.panY+e.clientY-mapDrag.y;drawFlightMap()}
+  if(!mapDrag.moved)return;
+  if(mapDrag.kind==='node'){
+   const hit=closestOrbitPoint(flight,r.width,r.height,x,y,mapDrag.geometry);
+   mapDrag.preview=hit?predictNodeAtAngle(flight,hit.theta):null;
+  }else{mapPan.x=mapDrag.panX+e.clientX-mapDrag.x;mapPan.y=mapDrag.panY+e.clientY-mapDrag.y}
+  drawFlightMap()
  });
- cv.addEventListener('pointerup',e=>{if(mapDrag?.id!==e.pointerId)return;const drag=mapDrag;mapDrag=null;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)placeManeuverAtPointer(e.clientX,e.clientY)});
- for(const event of ['pointercancel','lostpointercapture'])cv.addEventListener(event,e=>{if(mapDrag?.id===e.pointerId)mapDrag=null});
+ cv.addEventListener('pointerup',e=>{
+  if(mapDrag?.id!==e.pointerId)return;
+  const drag=mapDrag;mapDrag=null;
+  if(drag.kind==='node'&&!drag.moved){openNodePlanner();updateFlightPanel();return}
+  if(drag.kind==='node'&&drag.moved){
+   const node=drag.preview&&flight&&drag.geometry.body===bodyOf(flight)?predictNodeAtAngle(flight,drag.preview.theta):null;
+   if(node)commitMapNode(node);else {setManeuverFeedback('Drag the node along the blue orbit. Existing node kept.');drawFlightMap()}
+   return;
+  }
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)placeManeuverAtPointer(e.clientX,e.clientY,drag.geometry);
+ });
+ for(const event of ['pointercancel','lostpointercapture'])cv.addEventListener(event,e=>{if(mapDrag?.id===e.pointerId){mapDrag=null;drawFlightMap()}});
+ cv.addEventListener('pointerleave',()=>cv.classList.remove('node-hover'));
  bindManeuverUI();
  window.addEventListener('resize',()=>{if(mapExpanded)drawFlightMap()});
 }
@@ -2466,7 +2558,7 @@ function fireFlightStage(f){
 }
 function deployFlightChute(f){
  if(!canOpenChute(f))return false;
- for(const n of activeParts(f))if(n.id==='chute'&&!f.openChutes.has(n.uid))f.armedChutes.add(n.uid);
+ for(const n of activeParts(f))if(isParachute(n)&&!f.openChutes.has(n.uid))f.armedChutes.add(n.uid);
  return updateArmedChutes(f);
 }
 
@@ -2721,41 +2813,86 @@ function mapGeometry(f,w,h){
   if(after&&Number.isFinite(after.apo))range=Math.max(range,Math.min(R*20,R+Math.max(0,after.apo))*1.13);
  }
  if(system)range=Math.max(MOON.orbitRadius*1.23,range,f.body==='moon'?MOON.orbitRadius+s.r:0);
+ if(mapExpanded){
+  const key=(f.vesselId||'active')+':'+body.id+':'+system;
+  if(key!==mapViewKey||!Number.isFinite(mapViewRange)||mapViewRange<=0){mapViewKey=key;mapViewRange=range;mapPan={x:0,y:0}}
+  range=mapViewRange;
+ }
  const scale=Math.max(1,Math.min(w,h)/2-17)/range*(mapExpanded?mapZoom:1),
  cx=w/2+(mapExpanded?mapPan.x:0),cy=h/2+(mapExpanded?mapPan.y:0);
  const origin=system&&f.body==='moon'?m:{x:0,y:0};
  const globalScreen=(x,y)=>[cx+y*scale,cy-x*scale];
  const toScreen=(x,y)=>globalScreen(x+origin.x,y+origin.y);
- return {orb,body,range,scale,cx,cy,toScreen,globalScreen,system,moon:m};
+ const [bx,by]=toScreen(0,0);
+ // Culling follows the visible viewport, even after zooming/panning.
+ const maxVisibleRadius=Math.max(range*1.6,Math.hypot(Math.max(Math.abs(bx),Math.abs(w-bx)),Math.max(Math.abs(by),Math.abs(h-by)))/Math.max(scale,1e-12)*1.2);
+ return {orb,body,range,scale,cx,cy,toScreen,globalScreen,system,moon:m,w,h,maxVisibleRadius};
 }
-function closestOrbitPoint(f,w,h,x,y){
- const g=mapGeometry(f,w,h),o=g.orb;
+function pickGeometry(f,w,h){
+ const frame=mapPickFrame;
+ if(frame&&frame.vessel===f&&frame.g.body===bodyOf(f)&&frame.g.system===mapSystem&&Math.abs(frame.g.w-w)<1&&Math.abs(frame.g.h-h)<1)return frame.g;
+ return mapGeometry(f,w,h);
+}
+function nodeHit(f,g,x,y){
+ const n=f?.maneuver;if(!n||n.body!==(f.body||'planet'))return false;
+ const [nx,ny]=g.toScreen(n.x,n.y);
+ return Math.hypot(nx-x,ny-y)<=16;
+
+}
+function closestOrbitPoint(f,w,h,x,y,g=pickGeometry(f,w,h)){
+ const o=g.orb;
  if(o.p<=1)return null;
  let best=null;
  function check(theta){
   const den=1+o.eccentricity*Math.cos(theta-o.angle);if(den<=0)return;
-  const r=o.p/den;if(r<g.body.radius||r>g.range*1.6)return;
+  const r=o.p/den;if(r<g.body.radius||r>(g.maxVisibleRadius||g.range*1.6))return;
   const [sx,sy]=g.toScreen(r*Math.cos(theta),r*Math.sin(theta)),d=Math.hypot(sx-x,sy-y);
   if(!best||d<best.distance)best={theta,distance:d};
  }
+ // Start with the exact pointer angle, then refine the nearest point
+ // in screen space. This avoids jumping between coarse orbit samples.
+ const [bx,by]=g.toScreen(0,0);
+ check(Math.atan2(x-bx,by-y));
  for(let i=0;i<720;i++)check(o.angle+i/720*TAU);
- if(!best)return null;const angle=best.theta;
- for(let i=-12;i<=12;i++)check(angle+i*TAU/(720*12));
+ if(!best)return null;
+ let step=TAU/720;
+ for(let pass=0;pass<4;pass++){const angle=best.theta;for(let i=-8;i<=8;i++)check(angle+i*step/8);step/=8}
  return best.distance<=22?best:null;
 }
 let maneuverFeedback='',maneuverFeedbackUntil=0;
-function setManeuverFeedback(message){maneuverFeedback=message;maneuverFeedbackUntil=Date.now()+3500;$('maneuver-note').textContent=message}
-function placeManeuverAtPointer(clientX,clientY){
- if(!mapExpanded||!flight)return;
- const rect=$('orbit-map').getBoundingClientRect(),hit=closestOrbitPoint(flight,rect.width,rect.height,clientX-rect.left,clientY-rect.top);
- if(!hit){setManeuverFeedback('Click or tap the dashed blue predicted orbit.');return}
- const node=predictNodeAtAngle(flight,hit.theta);
- if(!node){setManeuverFeedback('That point is not on a reachable future coast trajectory.');return}
- // Moving an existing node keeps the chosen burn components.
+function openNodePlanner(){
+ $('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');
+ if(window.innerWidth<800){$('map-engine-fuel-panel').hidden=true;$('map-fuel-toggle').setAttribute('aria-expanded','false')}
+}
+function setManeuverFeedback(message){
+ maneuverFeedback=message;maneuverFeedbackUntil=Date.now()+6500;
+ openNodePlanner();$('maneuver-note').textContent=message;
+}
+function commitMapNode(node){
+ if(!flight||!node)return false;
+ // Only explicit placement/movement resets the progress; selecting a
+ // marker or reopening the planner never touches the planned burn.
  if(flight.maneuver){node.prograde=flight.maneuver.prograde;node.radial=flight.maneuver.radial}
+ if(flight.rv)stopRendezvous(flight);
  if(flight.warpTarget!=null)cancelNodeWarp(flight);
- flight.maneuver=node;maneuverFeedbackUntil=0;$('map-maneuver').hidden=false;$('map-plan-toggle').setAttribute('aria-expanded','true');
- syncManeuverInputs();updateFlightPanel();
+ flight.maneuver=node;maneuverFeedbackUntil=0;openNodePlanner();
+ $('transfer-tools').open=false;
+ syncManeuverInputs();updateFlightPanel();return true;
+}
+function placeManeuverAtPointer(clientX,clientY,g=null){
+ if(!mapExpanded||!flight)return;
+ const rect=$('orbit-map').getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
+ g=g&&g.body===bodyOf(flight)?g:pickGeometry(flight,rect.width,rect.height);
+ if(nodeHit(flight,g,x,y)){openNodePlanner();updateFlightPanel();return}
+ const hit=closestOrbitPoint(flight,rect.width,rect.height,x,y,g);
+ if(!hit){setManeuverFeedback('Click the dashed blue predicted orbit.');return}
+ const [sx,sy]=g.toScreen(flight.x,flight.y);
+ let node;
+ if(Math.hypot(sx-x,sy-y)<=7&&flight.airborne&&!flight.ended){
+  node={x:flight.x,y:flight.y,vx:flight.vx,vy:flight.vy,r:Math.hypot(flight.x,flight.y),body:flight.body||'planet',theta:Math.atan2(flight.y,flight.x),time:flight.t,immediate:true,prograde:0,radial:0};
+ }else node=predictNodeAtAngle(flight,hit.theta);
+ if(!node){setManeuverFeedback('That point is not on a reachable future coast trajectory.');return}
+ commitMapNode(node);
 }
 function formatManeuverTime(t){
  const a=Math.abs(t),hours=Math.floor(a/3600),mins=Math.floor(a/60)%60,sec=Math.floor(a)%60;
@@ -2766,6 +2903,14 @@ function syncManeuverInputs(){
  resetManeuverProgress(flight);
  $('maneuver-prograde').value=String(Math.round(n.prograde*10)/10);$('maneuver-radial').value=String(Math.round(n.radial*10)/10);
 }
+function maneuverReadout(f){
+ const n=f.maneuver,v=maneuverVector(n);if(!n)return null;
+ const dv=v?.dv||0,remaining=maneuverRemainingVector(n)?.dv||0,eta=n.time-f.t,
+  estimate=maneuverBurnEstimate(f,remaining),o=predictedManeuverOrbit(n);
+ const time=n.immediate&&eta>=-10?'NOW':formatManeuverTime(eta);
+ const burn=estimate.seconds===null?'No fueled engine':estimate.enough?estimate.seconds.toFixed(1)+' s':'Insufficient fuel';
+ return {dv,remaining,eta,estimate,o,time,burn};
+}
 function updateManeuverPanel(){
  if(!flight)return;
  const n=flight.maneuver,v=maneuverVector(n);
@@ -2775,23 +2920,28 @@ function updateManeuverPanel(){
  $('maneuver-clear').disabled=!n;
  $('maneuver-hint').hidden=!!n;
  $('maneuver-summary').hidden=!n;
+ $('map-node-brief').hidden=!n;
+ const tools=$('transfer-tools'),active=String(!!n);
+ if(tools.dataset.nodeActive!==active){tools.dataset.nodeActive=active;tools.open=!n}
  if(!n){$('maneuver-note').textContent=Date.now()<maneuverFeedbackUntil?maneuverFeedback:'';return}
- const o=predictedManeuverOrbit(n),eta=n.time-flight.t,dv=v?.dv||0,remaining=maneuverRemainingVector(n)?.dv||0,estimate=maneuverBurnEstimate(flight,remaining);
- const km=a=>Number.isFinite(a)?(a/1000).toFixed(1)+' km':'Escape';
+ const {o,eta,dv,remaining,estimate,time,burn}=maneuverReadout(flight);
+ $('map-node-clock').textContent=n.complete?'CHECK BURN':n.burnStarted?'BURNING':time;
+ $('map-node-values').textContent=remaining.toFixed(1)+' m/s left · Burn '+burn;
+ const km=a=>Number.isFinite(a)?a<0?'Impact':(a/1000).toFixed(1)+' km':'Escape';
  $('maneuver-dv').textContent=dv.toFixed(1)+' m/s';
  $('maneuver-remaining').textContent=remaining.toFixed(1)+' m/s';
  $('maneuver-progress-fill').style.width=(dv>0?clamp((1-remaining/dv)*100,0,100):0)+'%';
- $('maneuver-eta').textContent=n.immediate?'NOW':formatManeuverTime(eta);
- $('maneuver-burn').textContent=estimate.seconds===null?'No fueled engine':estimate.enough?estimate.seconds.toFixed(1)+' s':'Insufficient fuel';
+ $('maneuver-eta').textContent=time;
+ $('maneuver-burn').textContent=burn;
  $('maneuver-start').textContent=estimate.enough?(n.immediate?'NOW':formatManeuverTime(eta-estimate.seconds/2)):'—';
  $('maneuver-apo').textContent=o?km(o.apo):'—';$('maneuver-peri').textContent=o?km(o.peri):'—';
  $('maneuver-sas').disabled=flight.ended||dv<1e-6||!canPowerSAS(flight);
- $('maneuver-summary').textContent='Maneuver '+(n.complete?'CHECK BURN':n.burnStarted?'BURNING':n.immediate?'NOW':formatManeuverTime(eta))+' · '+remaining.toFixed(0)+' m/s left';
+ $('maneuver-summary').textContent='Maneuver '+(n.complete?'CHECK BURN':n.burnStarted?'BURNING':time)+' · '+remaining.toFixed(0)+' m/s left';
  let note='Vacuum prediction. Burn manually at the planned time.';
  if(n.complete)note=remaining<=Math.max(5,.01*dv)?'Planned impulse delivered. Cut throttle and check the actual orbit.':'Burn exceeded planned impulse. Cut throttle and check the actual orbit.';
  else if(n.burnStarted)note='Burn in progress. Remaining Δv accounts for the direction of thrust.';
  else if(n.targetOrbit!=null)note=n.circularization?'Target orbit: circularize at '+(n.targetOrbit/1000).toFixed(1)+' km.':'Target orbit: transfer to '+(n.targetOrbit/1000).toFixed(1)+' km, then plan again there to circularize.';
- else if(n.immediate)note='Immediate maneuver. Point to maneuver and burn now; replan if you wait.';
+ else if(n.immediate)note=eta< -10?'Immediate node is now in the past. Replan from your current position before burning.':'Immediate maneuver. Point to maneuver and burn now; replan if you wait.';
  else if(eta<0)note='Node time passed. Reposition or clear the node after burning.';
  else if(n.r<bodyOf(n).radius+bodyOf(n).atmosphere)note='Node is in atmosphere; drag makes this ideal prediction less accurate.';
  else if(flight.lastThrust>1)note='Trajectory changes during thrust. Reposition the node if needed.';
@@ -2814,12 +2964,12 @@ function bindManeuverUI(){
  $('maneuver-clear').onclick=clearManeuver;
  $('target-orbit').onclick=()=>{if(!flight)return;if(flight.rv)stopRendezvous(flight);const altitude=Number($('orbit-altitude').value)*1000;
  const result=planTargetOrbit(flight,altitude);if(!result.node){setManeuverFeedback(result.message);updateFlightPanel();return}
- cancelNodeWarp(flight);flight.maneuver=result.node;syncManeuverInputs();setManeuverFeedback(result.message);updateFlightPanel()};
- $('moon-transfer').onclick=()=>{if(!flight)return;const state=flightState(flight);if(state.altitude<PLANET.atmosphere+100||Math.abs(state.horizontal)<10){setManeuverFeedback('Reach space above Asterra with sideways orbital velocity first.');return}const node=planLunarTransfer(flight);if(!node){setManeuverFeedback('No safe immediate transfer found. Move around your orbit and try again.');return}if(flight.warpTarget!=null||flight.warp!==1)cancelNodeWarp(flight);flight.maneuver=node;encounterCache={key:[node.time,node.x,node.y,node.prograde,node.radial,node.body].join(':'),at:Date.now(),result:node.plannedEncounter};maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=true;resetMapTransform();updateFlightPanel()};
+ cancelNodeWarp(flight);flight.maneuver=result.node;openNodePlanner();$('transfer-tools').open=false;syncManeuverInputs();setManeuverFeedback(result.message);updateFlightPanel()};
+ $('moon-transfer').onclick=()=>{if(!flight)return;const state=flightState(flight);if(state.altitude<PLANET.atmosphere+100||Math.abs(state.horizontal)<10){setManeuverFeedback('Reach space above Asterra with sideways orbital velocity first.');return}const node=planLunarTransfer(flight);if(!node){setManeuverFeedback('No safe immediate transfer found. Move around your orbit and try again.');return}if(flight.warpTarget!=null||flight.warp!==1)cancelNodeWarp(flight);flight.maneuver=node;openNodePlanner();$('transfer-tools').open=false;encounterCache={key:[node.time,node.x,node.y,node.prograde,node.radial,node.body].join(':'),at:Date.now(),result:node.plannedEncounter};maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=true;resetMapTransform();updateFlightPanel()};
  $('warp-node').onclick=()=>{if(!flight)return;if(flight.warpTarget!=null&&flight.warpKind==='node'){cancelNodeWarp(flight);updateFlightPanel();return}const error=startNodeWarp(flight);if(error)setManeuverFeedback(error);updateFlightPanel()};
  $('map-system').onclick=()=>{mapSystem=!mapSystem;resetMapTransform();updateFlightPanel()};
  $('target-selene').onclick=()=>{if(!flight)return;flight.targetMoon=!flight.targetMoon;flight.targetId=null;flight.rcsMatch=false;if(!flight.targetMoon&&flight.sasMode==='target'){if(flight.sasEnabled)setSASMode(flight,'hold');else flight.sasMode='hold'}if(flight.targetMoon&&flight.body!=='moon'){mapSystem=true;resetMapTransform()}updateFlightPanel()};
- $('moon-insertion').onclick=()=>{if(!flight)return;const n=planLunarInsertion(flight);if(!n){setManeuverFeedback('No safe upcoming lunar periapsis. Adjust your approach above 5 km first.');return}if(flight.warpTarget!=null||flight.warp!==1)cancelNodeWarp(flight);flight.maneuver=n;maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=false;resetMapTransform();updateFlightPanel()};
+ $('moon-insertion').onclick=()=>{if(!flight)return;const n=planLunarInsertion(flight);if(!n){setManeuverFeedback('No safe upcoming lunar periapsis. Adjust your approach above 5 km first.');return}if(flight.warpTarget!=null||flight.warp!==1)cancelNodeWarp(flight);flight.maneuver=n;openNodePlanner();$('transfer-tools').open=false;maneuverFeedbackUntil=0;syncManeuverInputs();mapSystem=false;resetMapTransform();updateFlightPanel()};
  for(const kind of ['apo','peri'])$('warp-'+kind).onclick=()=>{if(!flight)return;if(flight.warpTarget!=null&&flight.warpKind===kind)cancelNodeWarp(flight);else{const error=startApsisWarp(flight,kind);if(error)setManeuverFeedback(error)}updateFlightPanel()};
  $('maneuver-reset').onclick=()=>{if(flight?.maneuver){if(flight.warpTarget!=null)cancelNodeWarp(flight);flight.maneuver.prograde=flight.maneuver.radial=0;syncManeuverInputs();updateFlightPanel()}};
  $('maneuver-sas').onclick=()=>{if(flight&&maneuverPitch(flight)!==null){setSASMode(flight,'maneuver');updateFlightPanel()}};
@@ -2833,28 +2983,47 @@ function drawMapConic(c,o,g,color){
  c.strokeStyle=color;c.lineWidth=1.6;c.setLineDash([5,4]);c.beginPath();let started=false;
  for(let i=0;i<=720;i++){
   const a=i/720*TAU,den=1+o.eccentricity*Math.cos(a),r=den>0?o.p/den:-1;
-  if(r<g.body.radius||r>g.range*1.6){started=false;continue}
+  if(r<g.body.radius||r>(g.maxVisibleRadius||g.range*1.6)){started=false;continue}
   const [x,y]=g.toScreen(r*Math.cos(a+o.angle),r*Math.sin(a+o.angle));if(started)c.lineTo(x,y);else{c.moveTo(x,y);started=true}
  }
  c.stroke();c.setLineDash([]);
 }
+function drawMapLabel(c,text,x,y,color){
+ c.save();c.font='bold 12px system-ui';c.textAlign='left';c.textBaseline='alphabetic';
+ c.lineJoin='round';c.strokeStyle='#081521';c.lineWidth=3;c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);c.restore();
+}
+function drawManeuverOrbit(c,f,g){
+ if(!mapExpanded||!f.maneuver)return;
+ const v=maneuverVector(f.maneuver);
+ if(v?.dv>1e-6)drawMapConic(c,predictedManeuverOrbit(f.maneuver),g,'#e4a8ff');
+}
 function drawManeuverMap(c,f,g){
  if(!mapExpanded)return;
  const o=g.orb;
- for(const [angle,alt,label] of [[o.angle,o.peri,'PE'],[o.angle+Math.PI,o.apo,'AP']]){
+ if(o.eccentricity>=1e-5)for(const [angle,alt,label] of [[o.angle,o.peri,'PE'],[o.angle+Math.PI,o.apo,'AP']]){
   if(!Number.isFinite(alt)||alt<0)continue;
   const r=g.body.radius+alt,[x,y]=g.toScreen(r*Math.cos(angle),r*Math.sin(angle));
   c.strokeStyle='#80dcfa';c.lineWidth=1.4;c.beginPath();c.arc(x,y,4,0,TAU);c.stroke();
-  c.fillStyle='#afe5fa';c.font='11px system-ui';c.textAlign='left';c.fillText(label,x+7,y-5);
+  drawMapLabel(c,label+' '+(alt/1000).toFixed(1)+' km',x+7,y-5,'#afe5fa');
  }
  const node=f.maneuver;if(!node)return;
- const v=maneuverVector(node);
- if(v?.dv>1e-6)drawMapConic(c,predictedManeuverOrbit(node),g,'#e4a8ff');
- const [x,y]=g.toScreen(node.x,node.y);
- c.fillStyle='#24203d';c.strokeStyle='#f1b7ff';c.lineWidth=2;c.beginPath();c.moveTo(x,y-7);c.lineTo(x+7,y);c.lineTo(x,y+7);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();
- c.font='bold 11px system-ui';c.fillStyle='#f1b7ff';c.textAlign='left';c.fillText('NODE',x+10,y-9);
+ const v=maneuverVector(node),[x,y]=g.toScreen(node.x,node.y);
+ c.fillStyle='#24203d';c.strokeStyle='#f1b7ff';c.lineWidth=2;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+8,y);c.lineTo(x,y+8);c.lineTo(x-8,y);c.closePath();c.fill();c.stroke();
  if(v?.dv>1e-6){
   const dx=v.dy/v.dv*25,dy=-v.dx/v.dv*25;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke();
+ }
+ if(x>=-10&&x<=g.w+10&&y>=-10&&y<=g.h+10){
+  const d=maneuverReadout(f);
+  const lines=['MANEUVER · '+(node.complete?'CHECK BURN':node.burnStarted?'BURNING':d.time),'Δv '+d.remaining.toFixed(1)+' m/s left','Burn: '+d.burn];
+  c.font='bold 12px system-ui';
+  const width=Math.max(...lines.map(t=>c.measureText(t).width));
+  const lx=clamp(x+width+14<=g.w?x+13:x-width-13,6,Math.max(6,g.w-width-6)),ly=clamp(y-12,15,Math.max(15,g.h-36));
+  lines.forEach((line,i)=>drawMapLabel(c,line,lx,ly+i*15,'#f1b7ff'));
+ }
+ const preview=mapDrag?.kind==='node'&&mapDrag.preview;
+ if(preview){
+  const [px,py]=g.toScreen(preview.x,preview.y);c.strokeStyle='#fcddff';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(px,py,8,0,TAU);c.stroke();c.setLineDash([]);
+  drawMapLabel(c,'Move node here',px+12,py-10,'#fcddff');
  }
 }
 
@@ -2923,6 +3092,28 @@ function makeFlightScene(){
  platform.rotation.x=Math.PI/2;
  flightCraft=new THREE.Group();flightScene.add(flightCraft);otherCraft=new THREE.Group();flightScene.add(otherCraft);otherModelKey='';buildFlightVehicle();
 }
+function buildRecoveryCanopies(list,shifted,top,opened){
+ const group=new THREE.Group();
+ for(const n of list.filter(isParachute)){
+  const p=shape(n),pack=shifted.get(n.uid),assembly=new THREE.Group();assembly.userData.chuteUid=n.uid;
+  const side=p.sideChute,normal=V(pack.x,0,pack.z);
+  if(side){const outward=flightPortDirection(n,OPP[localPort(n,n.selfPort)]||'east');const direction=CARDINAL_VECTORS[outward]||[1,0,0];if(direction[0]||direction[2])normal.set(direction[0],0,direction[2])}
+  if(normal.lengthSq()<.0001)normal.set(1,0,0);
+  normal.normalize();
+  // Separate radial canopies above the rocket, with suspension lines
+  // originating at their own pack rather than at the nose.
+  const anchor=pack.clone().add(V(0,p.h/2,0));
+  if(side)anchor.addScaledVector(normal,p.r*.7);
+  const center=V(pack.x,top+2.4,pack.z);
+  if(side)center.addScaledVector(normal,2.35);
+  const canopy=new THREE.Mesh(new THREE.SphereGeometry(2.15,32,12,0,2*Math.PI,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xe79245,roughness:.85,side:THREE.DoubleSide}));
+  canopy.scale.y=.6;canopy.position.copy(center);assembly.add(canopy);
+  const cordMat=new THREE.LineBasicMaterial({color:0xcbd9dd});
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,edge=center.clone().add(V(Math.cos(a)*2.13,0,Math.sin(a)*2.13)),geo=new THREE.BufferGeometry().setFromPoints([edge,anchor]);assembly.add(new THREE.Line(geo,cordMat))}
+  assembly.visible=opened.has(n.uid);group.add(assembly);
+ }
+ group.visible=opened.size>0;return group;
+}
 function buildFlightVehicle(){
  clearStageGlow();disposeGroup(flightCraft);flightFlames=[];flightSolarWings=[];flightChute=null;
  const list=activeParts(flight),ps=flight.ps;
@@ -2940,11 +3131,9 @@ function buildFlightVehicle(){
   }
  }
  addAssemblyShrouds(list,shifted,flightCraft);addPayloadFairings(list,shifted,flightCraft,flight.fairingOpen);
- if(list.some(n=>n.id==='chute')){
-  flightChute=new THREE.Group();const canopy=new THREE.Mesh(new THREE.SphereGeometry(2.15,32,12,0,2*Math.PI,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xe79245,roughness:.85,side:THREE.DoubleSide}));canopy.scale.y=.6;canopy.position.y=flight.height/2+2.4;flightChute.add(canopy);
-  const cordMat=new THREE.LineBasicMaterial({color:0xcbd9dd});
-  for(let i=0;i<8;i++){const a=i*Math.PI/4,geo=new THREE.BufferGeometry().setFromPoints([V(Math.cos(a)*2.13,flight.height/2+2.4,Math.sin(a)*2.13),V(0,flight.height/2,0)]);flightChute.add(new THREE.Line(geo,cordMat))}
-  flightChute.visible=flight.chute;flightCraft.add(flightChute);
+ if(list.some(isParachute)){
+  flightChute=buildRecoveryCanopies(list,shifted,flight.height/2,flight.openChutes);
+  flightCraft.add(flightChute);
  }
 }
 // Cockpit instruments use the same flight state as the orbital simulation.
@@ -3191,7 +3380,7 @@ function renderFlight3D(now){
  flightCamera.updateMatrixWorld(true);
  flightCraft.rotation.z=-flight.pitch*deg*(flight.chute?0:1);
  flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;flightFloor.material.color.set(flight.body==="moon"?0x77777d:0x506b67);flightFloor.children.forEach(p=>p.visible=flight.body!=="moon");
- if(flightChute)flightChute.visible=flight.chute;
+ if(flightChute){flightChute.visible=flight.chute;for(const canopy of flightChute.children)canopy.visible=flight.openChutes.has(canopy.userData.chuteUid)}
  for(const wing of flightSolarWings)wing.visible=!!flight.solarDeployed?.has(wing.userData.solarUid);
  for(const [i,flame] of flightFlames.entries()){
   flame.visible=flight.lastThrust>0&&!flight.ended&&activeParts(flight).some(n=>flight.stageOf[n.uid]===flight.stageOf[flame.userData.engineUid]&&(flight.fuel[n.uid]||0)>0);
@@ -3260,6 +3449,11 @@ function drawFlightMap(){
  const c=cv.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);
  c.clearRect(0,0,w,h);if(mapExpanded){c.fillStyle='#081521';c.fillRect(0,0,w,h)}if(!flight)return;
  const g=mapGeometry(flight,w,h),{orb,range,scale,cx,cy,toScreen,body}=g,R=body.radius;
+ if(mapExpanded){
+  mapPickFrame={vessel:flight,g};
+  const readout=document.querySelector('#full-map .map-flight-readout'),panel=$('map-maneuver');
+  if(readout){const top=Math.round(readout.getBoundingClientRect().bottom-r.top+8),value=Math.max(110,top)+'px';if(panel.style.getPropertyValue('--planner-top')!==value)panel.style.setProperty('--planner-top',value)}
+ }
  if(mapExpanded){c.strokeStyle='#183143';c.lineWidth=1;for(let x=cx%24;x<w;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=cy%24;y<h;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}}
  if(g.system){
   const [ax,ay]=g.globalScreen(0,0),[mx,my]=g.globalScreen(g.moon.x,g.moon.y);
@@ -3270,7 +3464,7 @@ function drawFlightMap(){
  }else{const [bx,by]=toScreen(0,0);paintMapBody(c,bx,by,body,scale);if(body===MOON&&mapExpanded){c.strokeStyle='#a3a6b85a';c.beginPath();c.arc(bx,by,MOON.soi*scale,0,TAU);c.stroke()}}
  // Predicted Keplerian orbit in the current body frame.
  drawMapConic(c,orb,g,'#79cde3');
- drawManeuverMap(c,flight,g);drawEncounter(c,flight,g);drawFleetMap(c,flight,g);
+ drawManeuverOrbit(c,flight,g);drawEncounter(c,flight,g);drawFleetMap(c,flight,g);
  c.strokeStyle='#eac06b';c.lineWidth=2;c.beginPath();flight.path.forEach((p,i)=>{const [x,y]=toScreen(p.x,p.y);if(i===0)c.moveTo(x,y);else c.lineTo(x,y)});c.stroke();
  const [px,py]=toScreen(flight.x,flight.y);c.fillStyle='#fdf4ce';c.beginPath();c.arc(px,py,4,0,TAU);c.fill();
  if(mapExpanded){
@@ -3278,6 +3472,7 @@ function drawFlightMap(){
   c.strokeStyle='#92edc1';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(px+dx*23,py+dy*23);c.stroke();
   c.fillStyle='#92edc1';c.beginPath();c.moveTo(px+dx*23,py+dy*23);c.lineTo(px+dx*15-dy*4,py+dy*15+dx*4);c.lineTo(px+dx*15+dy*4,py+dy*15-dx*4);c.closePath();c.fill();
  }
+ drawManeuverMap(c,flight,g);
 }
 function updateFlightPanel(){
  if(!flight)return;
@@ -3295,8 +3490,9 @@ function updateFlightPanel(){
  $('fl-ignite').textContent=flight.ended?'Flight ended':!flight.ignited?'Not launched':flight.running?'Pause':'Resume';
  $('fl-ignite').disabled=flight.ended||!flight.ignited;$('fl-stage-button').disabled=flight.ended||flight.stage>=flight.maxStage;
  $('fl-stage-button').textContent=flight.joint?'Docked · staging locked':flight.stage>=flight.maxStage?'All stages fired':'Fire stage '+(flight.stage+1)+' · SPACE';
- $('fl-parachute').disabled=flight.body==='moon'||flight.ended||!flight.airborne||flight.chute||!activeParts(flight).some(n=>n.id==='chute');
- $('fl-parachute').textContent=flight.chute?'Chute deployed':flight.armedChutes.size?'Chute armed':'Deploy parachute';
+ const recovery=activeParts(flight).filter(isParachute),packed=recovery.filter(n=>!flight.openChutes.has(n.uid));
+ $('fl-parachute').disabled=flight.body==='moon'||flight.ended||!flight.airborne||!packed.length;
+ $('fl-parachute').textContent=flight.chute&&!packed.length?'Chute deployed':flight.chute?'Deploy remaining chutes':flight.armedChutes.size?'Chute armed':'Deploy parachute';
  updateElectricalPanel(flight);updateSASPanel();updateFleetUI(flight);updateResourcePanel(flight);updateViewButtons();
  $('fl-local-g').textContent=(bodyOf(flight).mu/(s.r*s.r)/G).toFixed(2)+' g';
  $('fl-g-load').textContent=(flight.gLoad||0).toFixed(2)+' g';
@@ -3404,7 +3600,7 @@ function stageFlight(){
 function chuteFlight(){
  if(!flight)return;
  if(deployFlightChute(flight)){flightNotice('Parachute deployed. Engines throttled down.');updateFlightPanel()}
- else flightNotice(activeParts(flight).some(n=>n.id==='chute'&&fairingData(flight).shielded.has(n.uid))?'Jettison the fairing to expose the parachute.':'Deploy while descending below 8 km and slower than 250 m/s.');
+ else flightNotice(activeParts(flight).some(n=>isParachute(n)&&fairingData(flight).shielded.has(n.uid))?'Jettison the fairing to expose the parachute.':'Deploy while descending below 8 km and slower than 250 m/s.');
 }
 function bindFlightUI(){
  bindRCSFleetUI();bindResourceUI();
@@ -3461,7 +3657,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.25.3: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.25.5: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 
@@ -4016,10 +4212,15 @@ function renderOtherCraft(f){
  otherCraft.position.set(x,y,0);otherCraft.rotation.z=-(headingOf(target)-radial);
  otherCraft.traverse(o=>{if(o.name==='solar-wings')o.visible=target.solarDeployed.has(o.userData.solarUid)});
 }
-function practiceRendezvous(){
- const assembly=[];for(const id of ['dock','pod','monoTank','tank','engine']){const prev=assembly.at(-1);assembly.push({uid:freshId(),id,parent:prev?.uid||null,port:prev?'bottom':null,selfPort:prev?'top':null})}
- const tank=assembly.find(n=>n.id==='monoTank');for(const side of ['east','west'])assembly.push({uid:freshId(),id:'rcs',parent:tank.uid,port:side,selfPort:OPP[side]});
- const a=newVessel(assembly,'Practice chaser'),b=newVessel(assembly,'Practice target');
+function practiceAssembly(ids){
+ const assembly=[];for(const id of ids){const prev=assembly.at(-1);assembly.push({uid:freshId(),id,parent:prev?.uid||null,port:prev?'bottom':null,selfPort:prev?'top':null})}
+ const tank=assembly.find(n=>n.id==='monoTank');if(tank)for(const side of ['east','west'])assembly.push({uid:freshId(),id:'rcs',parent:tank.uid,port:side,selfPort:OPP[side]});
+ return assembly;
+}
+function createPracticeVessels(){
+ const assembly=practiceAssembly(['dock','pod','monoTank','tank','engine']);
+ const station=practiceAssembly(['dockHub','habitat','monoTank','tank','engine']);
+ const a=newVessel(assembly,'Practice chaser'),b=newVessel(station,'Practice station · DH-4');
  // Start in two distinct, prograde circular orbits. The target leads by
  // the phase angle of an ideal Hohmann transfer plus a 150 m safety lead.
  const r1=PLANET.radius+160000,r2=PLANET.radius+165000;
@@ -4033,8 +4234,13 @@ function practiceRendezvous(){
   v.path=[{x:v.x,y:v.y}];
  }
  a.targetId=b.vesselId;b.targetId=a.vesselId;
+ const pair=dockingPair(a,b);if(pair){a.dockSelfPort=pair.a.key;a.dockTargetPort=pair.b.key;a.dockPortTarget=b.vesselId}
+ return {assembly,a,b};
+}
+function practiceRendezvous(){
+ const {assembly,a,b}=createPracticeVessels();
  if(held)cancel(false);nodes=assembly;assemblyAnchor=null;selectedRootId=null;$('name').value='Practice chaser';mode='Sandbox';
- $('orbit-altitude').value='165';if(!showVessel(a)){fleet=fleet.filter(v=>v!==a&&v!==b);refreshFleetResume();return}flightNotice('Rendezvous practice · 160 km chaser / 165 km target. Press Rendezvous assist for the transfer and approach, or fly manually.');
+ $('orbit-altitude').value='165';if(!showVessel(a)){fleet=fleet.filter(v=>v!==a&&v!==b);refreshFleetResume();return}flightNotice('Rendezvous practice · 160 km chaser / 165 km DH-4 station. Choose a side port in Fleet / target, then use Rendezvous assist or fly manually.');
 }
 // A circular-orbit request is converted to the exact tangential impulse of a
 // two-body transfer. Re-plan at the destination apsis to circularize.
@@ -4122,9 +4328,11 @@ function stopRendezvous(f,message='Assistance cancelled. Manual control restored
 }
 function startRendezvous(f){
  if(!rvEligible(f)){f.rvMessage='Select a nearby spacecraft with an exposed docking port; RCS propellant and electricity are required.';return false}
- const target=selectedVessel(f),distance=relativeVessel(f,target).distance;
+ const target=selectedVessel(f),pair=dockingPair(f,target),distance=relativeVessel(f,target).distance;
+ if(!pair)return false;
  const plan=distance>RV_CLOSE?rvInterceptPlan(f,target):null;
  if(distance>RV_CLOSE&&!plan){f.rvMessage='No safe transfer within the available RCS fuel. Use a main-engine maneuver to approach first.';return false}
+ f.dockSelfPort=pair.a.key;f.dockTargetPort=pair.b.key;f.dockPortTarget=target.vesselId;
  cancelNodeWarp(f);f.throttle=0;f.maneuver=null;f.rcsMatch=false;f.rcsEnabled=true;f.rcsAssist=true;f.running=true;f.ignited=true;
  f.rv={targetId:target.vesselId,phase:plan?'burn':'standoff',plan,remainingX:plan?.dx||0,remainingY:plan?.dy||0,side:null};
  f.rvMessage=plan?'Transfer burn — RCS is adjusting your orbit.':'Approaching the target docking port.';
@@ -4200,7 +4408,7 @@ function updateRendezvousUI(f){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.25.3 ready';$('build-indicator').textContent='0.2.25.3';refreshMissionButtons();
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.25.5 ready';$('build-indicator').textContent='0.2.25.5';refreshMissionButtons();
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
