@@ -261,13 +261,23 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 #map-node-brief{border-color:#b292cc!important;max-width:220px}
 #map-node-brief strong,#map-node-values{color:#f1c6ff!important;text-shadow:0 1px 3px #081521}
 #map-node-values{font-size:11px;line-height:1.25;white-space:normal}
+
+/* Reentry telemetry stays transparent, with a warning color only when needed. */
+#flight .thermal-data{grid-column:1/-1;padding:4px 0!important}
+#flight .thermal-data .thermal-line{display:flex;justify-content:space-between;gap:5px;margin:3px 0}
+#flight .thermal-data .thermal-line strong{font-size:11px}
+#thermal-status{display:block;font-size:10px;line-height:1.2;color:#a7e4d5}
+#thermal-status.hot,#map-thermal.hot{color:#ffb273!important}
+#thermal-status.critical,#map-thermal.critical{color:#ff796d!important}
+.thermal-track{height:4px;background:#48606a66;border-radius:4px;overflow:hidden;margin:4px 0}
+#thermal-bar{height:100%;width:0;background:linear-gradient(90deg,#e9cc77,#ff796d)}
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.25.5</span><span class="version">V0.2.25.5 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.26</span><span class="version">V0.2.26 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
-  <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button><button id="mission-load" disabled>Load saved mission</button>
+  <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button><button id="reentry-practice" disabled>Reentry practice</button><button id="mission-load" disabled>Load saved mission</button>
   <p id="loading" role="status">Loading 3D engineering tools…</p>
 </main>
 <main id="editor" data-panel="catalog" hidden>
@@ -307,7 +317,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"><div id="flight-target-marker" class="flight-range-marker" hidden><i></i><span></span></div><div id="flight-self-marker" class="flight-range-marker self" hidden><i></i><span>Your spacecraft</span></div></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.25.5</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.26</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -317,7 +327,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
    <div class="instrument-title"><h2>ORBIT / FLIGHT</h2></div>
    <div id="map-home"><canvas id="orbit-map" aria-label="Planet and predicted orbital trajectory"></canvas></div>
    <div class="map-legend"><span><i class="trail"></i> Path</span><span><i class="predicted"></i> Prediction</span></div>
-   <div class="flight-telemetry"><div><label>Apoapsis</label><strong id="fl-apo">0 km</strong><small id="fl-apo-time" class="apsis-time">—</small></div><div><label>Periapsis</label><strong id="fl-peri">Impact path</strong><small id="fl-peri-time" class="apsis-time">—</small></div><div><label>Vertical speed</label><strong id="fl-vertical">0 m/s</strong></div><div><label>Horizontal speed</label><strong id="fl-horizontal">0 m/s</strong></div><div><label>Vehicle mass</label><strong id="fl-mass">0 kg</strong></div><div><label>Local gravity</label><strong id="fl-local-g">1.00 g</strong></div><div><label>Dynamic pressure</label><strong id="fl-q">0 kPa</strong></div></div>
+   <div class="flight-telemetry"><div><label>Apoapsis</label><strong id="fl-apo">0 km</strong><small id="fl-apo-time" class="apsis-time">—</small></div><div><label>Periapsis</label><strong id="fl-peri">Impact path</strong><small id="fl-peri-time" class="apsis-time">—</small></div><div><label>Vertical speed</label><strong id="fl-vertical">0 m/s</strong></div><div><label>Horizontal speed</label><strong id="fl-horizontal">0 m/s</strong></div><div><label>Vehicle mass</label><strong id="fl-mass">0 kg</strong></div><div><label>Local gravity</label><strong id="fl-local-g">1.00 g</strong></div><div><label>Dynamic pressure</label><strong id="fl-q">0 kPa</strong></div><div class="thermal-data"><div class="thermal-line"><label>Hull temperature</label><strong id="fl-temperature">20°C</strong></div><div class="thermal-track"><div id="thermal-bar"></div></div><div class="thermal-line"><label>Heat flux</label><strong id="fl-heating">0 kW/m²</strong></div><div class="thermal-line"><label>Ablator</label><strong id="fl-ablator">No shield</strong></div><small id="thermal-status">Thermal systems nominal</small></div></div>
   </aside>
   <div class="flight-message" id="flight-message" role="status"></div>
   <div id="flight-controls-home"><div class="flight-controls" id="flight-controls">
@@ -339,7 +349,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div><span>ALTITUDE</span><strong id="map-alt">0 km</strong></div><div><span>SPEED</span><strong id="map-speed">0 m/s</strong></div><div><span>APOAPSIS</span><strong id="map-apo">0 km</strong><small id="map-apo-time" class="apsis-time">—</small></div><div><span>PERIAPSIS</span><strong id="map-peri">Impact path</strong><small id="map-peri-time" class="apsis-time">—</small></div><div><span>ALL ENGINE FUEL</span><strong id="map-fuel">0 kg</strong><small id="map-stage-dv" class="apsis-time">0 m/s</small></div><div id="map-node-brief" hidden><span>MANEUVER</span><strong id="map-node-clock">—</strong><small id="map-node-values" class="apsis-time">—</small></div>
  </div>
  <div class="map-zoom"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button><button id="map-fit">Fit</button><button id="map-system" aria-pressed="false" title="Toggle system map">System</button><button id="map-plan-toggle" aria-expanded="true" aria-controls="map-maneuver" title="Show or hide maneuver planner">Node</button><button id="map-fuel-toggle" aria-expanded="false" aria-controls="map-engine-fuel-panel" title="Show all engine fuel bars">Fuel</button></div>
- <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span><span id="map-power"></span></div>
+ <div class="full-map-legend"><span><i class="trail"></i> Flight path</span><span><i class="predicted"></i> Predicted orbit</span><span><i class="maneuver-orbit"></i> Planned orbit</span><span id="map-sas-status"></span><span id="map-power"></span><span id="map-thermal"></span></div>
  <aside id="map-engine-fuel-panel" hidden aria-label="All engine fuel"><div class="maneuver-head"><h2>ENGINE FUEL</h2></div><div class="engine-fuel-summary"><span>Total usable fuel</span><strong id="map-engine-fuel-total">0 kg</strong></div><div id="map-engine-fuel-list"></div></aside><aside id="map-maneuver" aria-label="Maneuver planner">
  <div class="maneuver-head"><h2>Maneuver node</h2><button id="maneuver-clear" disabled>Clear</button></div>
 
@@ -395,11 +405,13 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.25.5 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.26 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
  {id:'pod',name:'OL-1 Command Pod',h:1.4,r:.85,dry:900,cost:1800,electricCapacity:1.5},
+ {id:'heatShield',name:'HS-170 Ablative Heat Shield',h:.28,r:.87,dry:180,cost:950,ablator:100},
+ {id:'heatShieldWide',name:'HS-260 Wide Heat Shield',h:.34,r:1.3,dry:320,cost:1600,ablator:165},
  {id:'chute',name:'Recovery Parachute',h:.35,r:.36,dry:80,cost:400,parachute:true},
  {id:'sideChute',name:'RP-80 Side Parachute',h:.58,r:.24,dry:80,cost:400,parachute:true,sideChute:true,radialOnly:true},
  {id:'tank',name:'FT-200 Fuel Tank',h:2,r:.85,dry:300,fuel:1800,cost:800,radial:true},
@@ -935,6 +947,13 @@ function makePart(n,preview=false){
     block(.012,p.h*.86,.025,x,0,.04,grid,wing,false);
    }
   }
+ }else if(p.ablator){
+  // Convex ceramic base and a flush metallic mounting ring.
+  const tile=material(0x382e29,.95,.08),edge=material(0x65554a,.8,.12);
+  cyl(p.r*.94,p.r,p.h*.23,p.h*.385,trim,64);
+  cyl(p.r,p.r*.97,p.h*.29,p.h*.125,edge,64);
+  cyl(p.r*.97,p.r*.71,p.h*.48,-p.h*.26,tile,64);
+  ring(p.r*.96,p.h*.01,edge,.025);
  }else if(p.station){
   const accent=material(p.id==='habitat'?0x547d8c:p.id==='lab'?0x7999a6:0xc7a16a,.46,.42);
   // Insulated pressure vessel, with flush axial end rings.
@@ -1698,6 +1717,7 @@ function updatePanel(){
    ['Science laboratories',String(main.filter(n=>shape(n).labKW).length)],
    ['Cargo supplies',fmt(main.reduce((a,n)=>a+initialCargo(shape(n)),0))+' / '+fmt(main.reduce((a,n)=>a+(shape(n).cargo||0),0))+' kg']);
  }
+ if(main.some(n=>shape(n).ablator))rows.push(['Heat shields',String(main.filter(n=>shape(n).ablator).length)]);
  if(loose)rows.push(['Loose / separate parts',String(loose)]);
  if(mode==='Career')rows.push(['Budget remaining',fmt(BUDGET-m.cost)+' cr']);
  const shroudPositions=assemblyPositions(),fitted=nodes.map(n=>engineShroudSpec(n,nodes,shroudPositions)).filter(Boolean);
@@ -1820,7 +1840,7 @@ function loadInspectionRocket(){
   notice('TEST ROCKET: blue window is flush with the capsule; the white interstage encloses the upper engine. The bottom engine stays exposed.');
  }
 }
-function partCategory(p){return p.station?'station':p.mono||p.rcs?'rcs':p.docking?'dock':(p.solarKW||p.electricCapacity&&p.id!=='pod')?'power':p.fuel?'fuel':p.thrust?'engine':(p.id==='pod'||p.parachute)?'crew':'structure'}
+function partCategory(p){return p.station?'station':p.mono||p.rcs?'rcs':p.docking?'dock':(p.solarKW||p.electricCapacity&&p.id!=='pod')?'power':p.fuel?'fuel':p.thrust?'engine':(p.id==='pod'||p.parachute||p.ablator)?'crew':'structure'}
 function filterPartCatalog(category='all'){
  for(const b of $('parts').querySelectorAll('[data-part]'))b.hidden=category!=='all'&&b.dataset.category!==category;
  for(const b of $('part-filters').querySelectorAll('[data-category-filter]')){
@@ -1832,7 +1852,7 @@ function bindUI(){
  for(const p of catalog){
   const b=document.createElement('button');b.type='button';b.dataset.part=p.id;b.dataset.category=partCategory(p);b.textContent=p.name;
   const s=document.createElement('small');s.textContent=fmt(p.dry)+' kg dry · '+fmt(p.cost)+' cr';b.append(s);
-  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.berths?p.berths+' berths · Command module':p.labKW?p.scienceRate+' science/h · '+p.labKW+' kW':p.cargo?fmt(p.cargoInitial)+' / '+fmt(p.cargo)+' kg supplies':p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.mono?p.mono+' kg monopropellant':p.rcs?(p.rcs/1000).toFixed(1)+' kN · translation':p.hub?'Four working docking collars':p.docking?'Axial capture collar':p.solarKW?p.solarKW.toFixed(2)+' kW · '+(p.deployable?'Deployable':'Fixed'):p.electricCapacity?p.electricCapacity.toFixed(1)+' kWh'+(p.id==='pod'?' · Command':''):p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='fairing'?'Automatic shell · 180 kg jettison':p.id==='nose'?'Top cover · structural':p.sideChute?'Radial recovery · stageable':p.parachute?'Recovery':'Structural / command';b.append(stat);
+  const stat=document.createElement('small');stat.className='part-spec';stat.textContent=p.ablator?'Ablative thermal protection · '+(2*p.r).toFixed(2)+' m':p.berths?p.berths+' berths · Command module':p.labKW?p.scienceRate+' science/h · '+p.labKW+' kW':p.cargo?fmt(p.cargoInitial)+' / '+fmt(p.cargo)+' kg supplies':p.thrust?fmt(p.thrust/1000)+' kN · '+p.isp+' s Isp':p.fuel?fmt(p.fuel)+' kg propellant':p.mono?p.mono+' kg monopropellant':p.rcs?(p.rcs/1000).toFixed(1)+' kN · translation':p.hub?'Four working docking collars':p.docking?'Axial capture collar':p.solarKW?p.solarKW.toFixed(2)+' kW · '+(p.deployable?'Deployable':'Fixed'):p.electricCapacity?p.electricCapacity.toFixed(1)+' kWh'+(p.id==='pod'?' · Command':''):p.id==='radsep'?'Side mount · stageable':p.id==='sep'?'Stack separation':p.id==='fairing'?'Automatic shell · 180 kg jettison':p.id==='nose'?'Top cover · structural':p.sideChute?'Radial recovery · stageable':p.parachute?'Recovery':'Structural / command';b.append(stat);
   b.title=p.name+' · '+stat.textContent+' · '+s.textContent;
   b.addEventListener('pointerdown',e=>{
    if(e.button!==0||e.isPrimary===false||!renderer)return;
@@ -1875,7 +1895,7 @@ function bindUI(){
  $('resume').onclick=()=>{try{
   if(held)cancel(false);const s=JSON.parse(localStorage.getItem('orbital-life-v01'));nodes=validateSave(s);selectedRootId=typeof s.selectedRootId==='string'?s.selectedRootId:null;assemblyAnchor=Array.isArray(s.anchor)&&s.anchor.length===3&&s.anchor.every(Number.isFinite)?s.anchor.slice():null;keepAboveFloor();history=[];$('name').value=String(s.name||'Untitled vehicle');open(s.mode);
  }catch{alert('No valid saved vehicle.')}};
- $('launch').onclick=openFlight;$('resume-fleet').onclick=resumeFleet;$('fleet-menu').onclick=resumeFleet;$('dock-practice').onclick=practiceRendezvous;
+ $('launch').onclick=openFlight;$('resume-fleet').onclick=resumeFleet;$('fleet-menu').onclick=resumeFleet;$('dock-practice').onclick=practiceRendezvous;$('reentry-practice').onclick=practiceReentry;
  bindBuilderPages();bindFlightUI();bindMissionUI();
  window.addEventListener('keydown',e=>{if($('editor').hidden||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
   if(held&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&['q','e'].includes(e.key.toLowerCase())){e.preventDefault();rotateHeld(e.key.toLowerCase()==='q'?-1:1);return}
@@ -2132,7 +2152,7 @@ function coastFlight(f,dt){
  if(!q||q.r<bodyOf(f).radius+bodyOf(f).atmosphere+20)return false;
  const mid=predict(dt/2);
  Object.assign(f,{x:q.x,y:q.y,vx:q.vx,vy:q.vy,t:q.t,lastThrust:0,gLoad:0,dynamicPressure:0,acceleration:bodyOf(f).mu/(q.r*q.r)});
- f.lastRCS=0;stepElectrical(f,dt,mid||f);
+ f.lastRCS=0;stepElectrical(f,dt,mid||f);stepThermal(f,dt,0,0);
  applySAS(f,dt);
  if(transitionReference(f))return true;
  const s=flightState(f);f.peakAltitude=Math.max(f.peakAltitude,s.altitude);
@@ -2154,7 +2174,7 @@ function advanceFlightFrame(f,seconds){
  }
 }
 
-let flight=null,flightScene=null,flightCamera=null,flightCraft=null,flightFlames=[],flightSolarWings=[],flightChute=null,flightFloor=null,flightLast=0,flightUiAt=0;
+let flight=null,flightScene=null,flightCamera=null,flightCraft=null,flightFlames=[],flightSolarWings=[],flightHeatGlow=null,flightChute=null,flightFloor=null,flightLast=0,flightUiAt=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),deg=Math.PI/180;
 const SAS_MODES={hold:'Stability hold',prograde:'Prograde',retrograde:'Retrograde',radialOut:'Radial out',radialIn:'Radial in',maneuver:'Maneuver',target:'Target',antiTarget:'Away from target',relativePro:'Relative prograde',relativeRetro:'Relative retrograde',dockAlign:'Align docking ports'};
 const wrapPitch=a=>((a+180)%360+360)%360-180;
@@ -2364,6 +2384,7 @@ function flightStages(assembly,ps){
 function createFlight(assembly){
  const parts=clone(assembly),ps=calcPositions(parts,false),stages=flightStages(parts,ps),events=editableStagePlan(parts,stages);
  return {parts,ps,stageOf:stages.byId,separationParts:stages.dropById||null,stage:0,maxStage:events.length,events,detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),fairingOpen:{},
+  temperature:Object.fromEntries(parts.map(n=>[n.uid,THERMAL_AMBIENT])),ablator:Object.fromEntries(parts.filter(n=>shape(n).ablator).map(n=>[n.uid,shape(n).ablator])),heatFlux:0,thermalFailure:false,
   cargo:Object.fromEntries(parts.filter(n=>shape(n).cargo).map(n=>[n.uid,initialCargo(shape(n))])),
   labEnabled:{},science:Object.fromEntries(parts.filter(n=>shape(n).labKW).map(n=>[n.uid,0])),
   mono:Object.fromEntries(parts.map(n=>[n.uid,shape(n).mono||0])),rcsEnabled:false,rcsAssist:false,rcsMatch:false,rcsCommand:{forward:0,right:0},lastRCS:0,targetId:null,
@@ -3028,6 +3049,91 @@ function drawManeuverMap(c,f,g){
 }
 
 function densityAt(altitude,body=PLANET){return altitude>=body.atmosphere?0:body.rho0*Math.exp(-Math.max(0,altitude)/body.scaleHeight)}
+// Gameplay thermal approximation: convective heat input grows with the
+// cube of airspeed and square root of density. Temperatures are in Celsius;
+// ablator is an abstract, finite thermal-protection reserve (not propellant).
+const THERMAL_AMBIENT=20,THERMAL_LIMIT=950;
+function thermalLimit(n){return shape(n).ablator?1700:THERMAL_LIMIT}
+function heatFluxAt(rho,speed){return rho>0?2.3e-7*Math.sqrt(rho)*Math.pow(speed,3):0}
+function thermalCoverage(f,speed=Math.hypot(f.vx,f.vy),parts=activeParts(f)){
+ const shields=parts.filter(n=>shape(n).ablator);
+ const protects=new Map(),leading=new Set();
+ if(speed<1e-6||!shields.length)return {protects,leading};
+ const h=headingOf(f),vx=(-f.vx*Math.sin(h)+f.vy*Math.cos(h))/speed,vy=(f.vx*Math.cos(h)+f.vy*Math.sin(h))/speed;
+ for(const n of shields){
+  if((f.ablator?.[n.uid]??shape(n).ablator)<=1e-8)continue;
+  const p=shape(n),pos=f.ps.get(n.uid),dir=CARDINAL_VECTORS[flightPortDirection(n,'bottom')];
+  if(!dir||!pos)continue;
+  const [nx,ny,nz]=dir;
+  if(nz||nx*vx+ny*vy<Math.cos(40*deg)||neighborAt(n,'bottom',parts))continue;
+  // A shield buried behind another stack is not the leading surface.
+  const blocked=parts.some(q=>{
+   if(q.uid===n.uid)return false;
+   const v=f.ps.get(q.uid),dx=v.x-pos.x,dy=v.y-pos.y,dz=v.z-pos.z;
+   return dx*nx+dy*ny>p.h/2+.02&&Math.hypot(dx*ny-dy*nx,dz)<p.r+shape(q).r*.5;
+  });
+  if(blocked)continue;
+  leading.add(n.uid);
+  for(const q of parts){
+   if(q.uid===n.uid)continue;
+   const v=f.ps.get(q.uid),dx=v.x-pos.x,dy=v.y-pos.y,dz=v.z-pos.z;
+   // Parts in the lee must fit inside the shielding footprint. A very
+   // small margin is allowed for the seams of a flush-fitting capsule.
+   const width=nx?partHalfHeight(q):partHalfWidth(q);
+   if(dx*nx+dy*ny<-.01&&Math.abs(dx*ny-dy*nx)+width<=p.r+.05&&Math.abs(dz)+shape(q).r<=p.r+.05)protects.set(q.uid,n.uid);
+  }
+ }
+ return {protects,leading};
+}
+function stepThermal(f,dt,rho,speed){
+ if(!f||f.ended||!(dt>0))return;
+ const parts=activeParts(f),flux=heatFluxAt(rho,speed);f.heatFlux=flux;
+ f.temperature??={};f.ablator??={};
+ // Avoid unnecessary geometry work on long vacuum coasts.
+ const hot=flux>0?thermalCoverage(f,speed,parts):{protects:new Map(),leading:new Set()};
+ const remaining=new Map();
+ for(const n of parts.filter(n=>shape(n).ablator)){
+  const stored=clamp(f.ablator[n.uid]??shape(n).ablator,0,shape(n).ablator);
+  const demand=hot.leading.has(n.uid)&&flux>10?(flux-10)*dt/420:0;
+  remaining.set(n.uid,demand>0?Math.min(1,stored/demand):stored>0?1:0);
+  f.ablator[n.uid]=Math.max(0,stored-demand);
+ }
+ const cooling=Math.exp(-dt/60);
+ for(const n of parts){
+  const limit=thermalLimit(n),shield=hot.protects.get(n.uid);
+  const protection=shield?remaining.get(shield)||0:0,own=hot.leading.has(n.uid)?remaining.get(n.uid)||0:0;
+  const heating=flux*.15*(1-.91*protection)*(1-.62*own);
+  const temp=THERMAL_AMBIENT+(Math.max(THERMAL_AMBIENT,f.temperature[n.uid]??THERMAL_AMBIENT)-THERMAL_AMBIENT)*cooling+heating*60*(1-cooling);
+  f.temperature[n.uid]=Math.max(THERMAL_AMBIENT,temp);
+  if(temp>=limit){
+   f.thermalFailure=true;f.ended=true;f.running=false;f.throttle=0;f.lastThrust=0;f.warp=1;f.warpTarget=null;f.warpKind=null;f.result='Vehicle lost to overheating · '+shape(n).name;
+   return;
+  }
+ }
+ // Guard high-speed atmospheric entry against huge visual time jumps;
+ // 10,000x remains available when coasting safely outside atmosphere.
+ if(flux>15&&f.warp>5)cancelNodeWarp(f);
+}
+function thermalReadout(f){
+ const parts=activeParts(f),shields=parts.filter(n=>shape(n).ablator),hull=parts.filter(n=>!shape(n).ablator),monitored=hull.length?hull:parts;
+ const temperature=Math.max(THERMAL_AMBIENT,...monitored.map(n=>f.temperature?.[n.uid]??THERMAL_AMBIENT));
+ const risk=Math.max(0,...parts.map(n=>((f.temperature?.[n.uid]??THERMAL_AMBIENT)-THERMAL_AMBIENT)/(thermalLimit(n)-THERMAL_AMBIENT)));
+ const capacity=shields.reduce((v,n)=>v+shape(n).ablator,0),ablator=shields.reduce((v,n)=>v+(f.ablator?.[n.uid]??shape(n).ablator),0),flux=f.heatFlux||0;
+ const coverage=flux>2?thermalCoverage(f,Math.hypot(f.vx,f.vy),parts):null;
+ const protectedCount=coverage?.protects.size||0;
+ let status=f.thermalFailure?'OVERHEATED — VEHICLE LOST':risk>=.85?'CRITICAL HEAT — reduce exposure':flux>15?(protectedCount?'Shield active · '+protectedCount+' protected':!capacity?'No heat shield — unprotected':ablator<=1e-6?'Ablator depleted':'Shield not facing airflow / obstructed'):risk>.25?'Hull cooling':'Thermal systems nominal';
+ if(f.ended&&!f.thermalFailure)status=f.result;
+ return {temperature,risk,capacity,ablator,flux,status};
+}
+function updateThermalPanel(f){
+ const h=thermalReadout(f),level=f.thermalFailure||h.risk>=.85?'critical':h.risk>.45||h.flux>15?'hot':'';
+ $('fl-temperature').textContent=Math.round(h.temperature)+'°C';
+ $('fl-heating').textContent=Math.round(h.flux)+' kW/m²';
+ $('fl-ablator').textContent=h.capacity?Math.round(h.ablator/h.capacity*100)+'%':'No shield';
+ $('thermal-bar').style.width=clamp(h.risk*100,0,100)+'%';
+ $('thermal-status').textContent=h.status;$('thermal-status').className=level;
+ $('map-thermal').textContent='Heat '+Math.round(h.temperature)+'°C'+(h.capacity?' · Ablator '+Math.round(h.ablator/h.capacity*100)+'%':'');$('map-thermal').className=level;
+}
 function stageThrust(f){const ids=f.stage===0?new Set((f.events[0]?.actions||[]).filter(a=>a.type==='engine').map(a=>a.uid)):f.engines;return activeParts(f).filter(n=>ids.has(n.uid)).reduce((sum,n)=>sum+(shape(n).thrust||0),0)}
 function simulateFlight(f,dt){
  if(!f.ignited||!f.running||f.ended)return;
@@ -3060,6 +3166,7 @@ function simulateFlight(f,dt){
  }
  if(thrust>0&&f.maneuver)recordManeuverThrust(f,thrust/mass*dx*dt,thrust/mass*dy*dt);
  f.vx+=ax*dt;f.vy+=ay*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+ stepThermal(f,dt,rho,s.speed);if(f.ended)return;
  const next=flightState(f);
  if(next.altitude>1){f.airborne=true;f.lunarLanded=false}
  f.peakAltitude=Math.max(f.peakAltitude,next.altitude);
@@ -3115,7 +3222,7 @@ function buildRecoveryCanopies(list,shifted,top,opened){
  group.visible=opened.size>0;return group;
 }
 function buildFlightVehicle(){
- clearStageGlow();disposeGroup(flightCraft);flightFlames=[];flightSolarWings=[];flightChute=null;
+ clearStageGlow();disposeGroup(flightCraft);flightFlames=[];flightSolarWings=[];flightChute=null;flightHeatGlow=null;
  const list=activeParts(flight),ps=flight.ps;
  if(!list.length)return;
  const bottom=Math.min(...list.map(n=>ps.get(n.uid).y-partHalfHeight(n))),top=Math.max(...list.map(n=>ps.get(n.uid).y+partHalfHeight(n)));
@@ -3131,6 +3238,16 @@ function buildFlightVehicle(){
   }
  }
  addAssemblyShrouds(list,shifted,flightCraft);addPayloadFairings(list,shifted,flightCraft,flight.fairingOpen);
+ // Two transparent plasma shells are aligned with the velocity vector.
+ flightHeatGlow=new THREE.Group();flightHeatGlow.visible=false;
+ const radius=Math.max(.45,...list.map(n=>Math.abs(shifted.get(n.uid).x)+partHalfWidth(n)));
+ const span=Math.max(radius,flight.height/2);
+ for(const [i,color] of [0xff7c37,0xffc06e].entries()){
+  const shell=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending}));
+  shell.scale.set(span*(1.08+i*.18),span*(1.18+i*.33),radius*(1.14+i*.18));shell.position.y=-span*(.10+i*.22);
+  flightHeatGlow.add(shell);
+ }
+ flightCraft.add(flightHeatGlow);
  if(list.some(isParachute)){
   flightChute=buildRecoveryCanopies(list,shifted,flight.height/2,flight.openChutes);
   flightCraft.add(flightChute);
@@ -3381,6 +3498,12 @@ function renderFlight3D(now){
  flightCraft.rotation.z=-flight.pitch*deg*(flight.chute?0:1);
  flightFloor.visible=s.altitude<1500;flightFloor.position.y=-height/2-s.altitude;flightFloor.material.color.set(flight.body==="moon"?0x77777d:0x506b67);flightFloor.children.forEach(p=>p.visible=flight.body!=="moon");
  if(flightChute){flightChute.visible=flight.chute;for(const canopy of flightChute.children)canopy.visible=flight.openChutes.has(canopy.userData.chuteUid)}
+ if(flightHeatGlow){
+  const strength=clamp((flight.heatFlux-15)/190,0,1),h=headingOf(flight),x=-flight.vx*Math.sin(h)+flight.vy*Math.cos(h),y=flight.vx*Math.cos(h)+flight.vy*Math.sin(h);
+  flightHeatGlow.visible=strength>.005&&!flight.ended;
+  flightHeatGlow.rotation.z=-Math.atan2(x,y);
+  flightHeatGlow.children.forEach((shell,i)=>{shell.material.opacity=strength*(i?.08:.18)*(.90+.10*Math.sin(now*.019+i))});
+ }
  for(const wing of flightSolarWings)wing.visible=!!flight.solarDeployed?.has(wing.userData.solarUid);
  for(const [i,flame] of flightFlames.entries()){
   flame.visible=flight.lastThrust>0&&!flight.ended&&activeParts(flight).some(n=>flight.stageOf[n.uid]===flight.stageOf[flame.userData.engineUid]&&(flight.fuel[n.uid]||0)>0);
@@ -3493,7 +3616,7 @@ function updateFlightPanel(){
  const recovery=activeParts(flight).filter(isParachute),packed=recovery.filter(n=>!flight.openChutes.has(n.uid));
  $('fl-parachute').disabled=flight.body==='moon'||flight.ended||!flight.airborne||!packed.length;
  $('fl-parachute').textContent=flight.chute&&!packed.length?'Chute deployed':flight.chute?'Deploy remaining chutes':flight.armedChutes.size?'Chute armed':'Deploy parachute';
- updateElectricalPanel(flight);updateSASPanel();updateFleetUI(flight);updateResourcePanel(flight);updateViewButtons();
+ updateElectricalPanel(flight);updateThermalPanel(flight);updateSASPanel();updateFleetUI(flight);updateResourcePanel(flight);updateViewButtons();
  $('fl-local-g').textContent=(bodyOf(flight).mu/(s.r*s.r)/G).toFixed(2)+' g';
  $('fl-g-load').textContent=(flight.gLoad||0).toFixed(2)+' g';
  $('nav-speed').textContent=fmt(s.speed)+' m/s';
@@ -3657,7 +3780,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.25.5: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.26: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 
@@ -3712,6 +3835,18 @@ function decodeVessel(raw,seen){
    v[key][n.uid]=clamp(value,0,max);
   }
  }
+ v.temperature={};v.ablator={};
+ for(const n of raw.parts){
+  const temp=raw.temperature?.[n.uid]??THERMAL_AMBIENT;
+  missionAssert(Number.isFinite(temp)&&temp>=THERMAL_AMBIENT-1e-6&&temp<100000,'Invalid thermal state.');
+  v.temperature[n.uid]=Math.max(THERMAL_AMBIENT,temp);
+  if(shape(n).ablator){
+   const reserve=raw.ablator?.[n.uid]??shape(n).ablator;
+   missionAssert(Number.isFinite(reserve)&&reserve>=0&&reserve<=shape(n).ablator,'Invalid heat shield reserve.');
+   v.ablator[n.uid]=reserve;
+  }
+ }
+ v.heatFlux=0;v.thermalFailure=raw.thermalFailure===true;
  v.labEnabled={};v.science={};
  for(const n of raw.parts.filter(n=>shape(n).labKW)){
   const value=raw.science?.[n.uid]??0;
@@ -3927,7 +4062,7 @@ function advanceOtherVessels(active,time){
   if(v===active||v.ended)continue;
   const seconds=time-v.t;if(seconds<=1e-8)continue;
   v.throttle=0;v.rcsMatch=false;v.rcsCommand={forward:0,right:0};
-  if(!v.airborne){stepElectrical(v,seconds);v.t=time;continue}
+  if(!v.airborne){stepElectrical(v,seconds);stepThermal(v,seconds,0,0);v.t=time;continue}
   v.running=true;v.ignited=true;v.warp=seconds>2?Math.max(25,active.warp):1;
   let loops=0;
   while(v.t<time-1e-7&&v.running&&!v.ended&&loops++<8){const before=v.t;advanceFlightFrame(v,time-v.t);if(v.t<=before)break}
@@ -3952,7 +4087,7 @@ function switchVessel(v){
  if(v.maneuver){$('maneuver-prograde').value=String(v.maneuver.prograde);$('maneuver-radial').value=String(v.maneuver.radial)}buildFlightVehicle();$('flight-name').textContent=v.name;updateFlightPanel();flightNotice('Controlling '+v.name);
 }
 function copyStageSource(f){
- return {...f,parts:clone(f.parts),detached:new Set(f.detached),fuel:{...f.fuel},mono:{...f.mono},charge:{...f.charge},cargo:{...f.cargo},labEnabled:{...f.labEnabled},science:{...f.science},engines:new Set(f.engines),armedChutes:new Set(f.armedChutes),openChutes:new Set(f.openChutes),solarDeployed:new Set(f.solarDeployed)};
+ return {...f,parts:clone(f.parts),detached:new Set(f.detached),fuel:{...f.fuel},mono:{...f.mono},charge:{...f.charge},cargo:{...f.cargo},temperature:{...f.temperature},ablator:{...f.ablator},labEnabled:{...f.labEnabled},science:{...f.science},engines:new Set(f.engines),armedChutes:new Set(f.armedChutes),openChutes:new Set(f.openChutes),solarDeployed:new Set(f.solarDeployed)};
 }
 function preserveSeparatedVessels(f,old){
  const removed=new Set(f.stageEvents.at(-1)?.removed||[]);if(!removed.size)return;
@@ -3961,7 +4096,7 @@ function preserveSeparatedVessels(f,old){
   const first=unseen.values().next().value,list=[first];unseen.delete(first);
   for(let i=0;i<list.length;i++)for(const n of parts)if(unseen.has(n.uid)&&(n.parent===list[i]||parts.find(p=>p.uid===list[i])?.parent===n.uid)){list.push(n.uid);unseen.delete(n.uid)}
   const ids=new Set(list),sub=parts.filter(n=>ids.has(n.uid));if(!sub.some(isCommandPart))continue;
-  const child={...old,vesselId:newVesselId(),name:(old.name||'Vehicle')+' · separated '+vesselSequence,parts:sub.map(n=>({...n,parent:ids.has(n.parent)?n.parent:null})),detached:new Set(),engines:new Set([...old.engines].filter(id=>ids.has(id))),armedChutes:new Set([...old.armedChutes].filter(id=>ids.has(id))),openChutes:new Set([...old.openChutes].filter(id=>ids.has(id))),solarDeployed:new Set([...old.solarDeployed].filter(id=>ids.has(id))),fuel:{...old.fuel},mono:{...old.mono},charge:{...old.charge},cargo:{...old.cargo},labEnabled:{...old.labEnabled},science:{...old.science},stageEvents:[],events:old.events.map(e=>({...e,actions:e.actions.filter(a=>ids.has(a.uid))})),targetId:f.vesselId,targetMoon:false,ended:false,running:false,ignited:true,throttle:0,rcsMatch:false,rcsCommand:{forward:0,right:0},warp:1,warpTarget:null,maneuver:null,result:'Separated spacecraft',sasEnabled:false};
+  const child={...old,vesselId:newVesselId(),name:(old.name||'Vehicle')+' · separated '+vesselSequence,parts:sub.map(n=>({...n,parent:ids.has(n.parent)?n.parent:null})),detached:new Set(),engines:new Set([...old.engines].filter(id=>ids.has(id))),armedChutes:new Set([...old.armedChutes].filter(id=>ids.has(id))),openChutes:new Set([...old.openChutes].filter(id=>ids.has(id))),solarDeployed:new Set([...old.solarDeployed].filter(id=>ids.has(id))),fuel:{...old.fuel},mono:{...old.mono},charge:{...old.charge},cargo:{...old.cargo},temperature:{...old.temperature},ablator:{...old.ablator},labEnabled:{...old.labEnabled},science:{...old.science},stageEvents:[],events:old.events.map(e=>({...e,actions:e.actions.filter(a=>ids.has(a.uid))})),targetId:f.vesselId,targetMoon:false,ended:false,running:false,ignited:true,throttle:0,rcsMatch:false,rcsCommand:{forward:0,right:0},warp:1,warpTarget:null,maneuver:null,result:'Separated spacecraft',sasEnabled:false};
   child.events=child.events.slice(f.stage).filter(e=>e.actions.length).map((e,i)=>({...e,number:i+1}));child.stage=0;child.maxStage=child.events.length;
   child.chute=child.openChutes.size>0;
   shiftCenter(child,0,centerY(child)-oldMiddle,heading);
@@ -3996,6 +4131,7 @@ function dockVessels(a,b){
  const ma=flightMass(a),mb=flightMass(b),f={...a,vesselId:newVesselId(),name:a.name+' + '+b.name,parts:[...clone(partsA),...partsB.map(n=>{const dockTurns=quarterTurn(partDockTurns(n)+turns);return {...n,dockTurns,dockFlip:dockTurns===2}})],ps,
   stage:0,maxStage:0,events:[],stageEvents:[],stageOf:{...a.stageOf},detached:new Set(),engines:new Set(),armedChutes:new Set(),openChutes:new Set(),fairingOpen:{...a.fairingOpen,...b.fairingOpen},separationParts:null,chute:false,
   cargo:Object.fromEntries([...partsA.filter(n=>shape(n).cargo).map(n=>[n.uid,a.cargo?.[n.uid]||0]),...partsB.filter(n=>shape(n).cargo).map(n=>[n.uid,b.cargo?.[n.uid]||0])]),
+  temperature:{...a.temperature,...b.temperature},ablator:{...a.ablator,...b.ablator},heatFlux:0,thermalFailure:false,
   labEnabled:{...a.labEnabled,...b.labEnabled},science:{...a.science,...b.science},
   fuel:Object.fromEntries([...partsA.map(n=>[n.uid,a.fuel[n.uid]||0]),...partsB.map(n=>[n.uid,b.fuel[n.uid]||0])]),mono:Object.fromEntries([...partsA.map(n=>[n.uid,a.mono[n.uid]||0]),...partsB.map(n=>[n.uid,b.mono[n.uid]||0])]),charge:Object.fromEntries([...partsA.filter(n=>shape(n).electricCapacity).map(n=>[n.uid,a.charge[n.uid]||0]),...partsB.filter(n=>shape(n).electricCapacity).map(n=>[n.uid,b.charge[n.uid]||0])]),solarDeployed:new Set([...a.solarDeployed,...b.solarDeployed]),
   vx:(ma*a.vx+mb*b.vx)/(ma+mb),vy:(ma*a.vy+mb*b.vy)/(ma+mb),throttle:0,lastThrust:0,lastRCS:0,maneuver:null,targetId:null,targetMoon:false,rcsMatch:false,rcsCommand:{forward:0,right:0},sasEnabled:false,warp:1,warpKind:null,warpTarget:null,ignited:true,running:true,
@@ -4011,6 +4147,8 @@ function undockVessels(f){
  const restore=(v,x,y,angle)=>{
   Object.assign(v,{x:f.x,y:f.y,vx:f.vx,vy:f.vy,t:f.t,body:f.body,airborne:f.airborne,ended:false,ignited:true,running:false,warp:1,warpTarget:null,warpKind:null,throttle:0,sasEnabled:false,maneuver:null,rcsMatch:false,rcsCommand:{forward:0,right:0},lastThrust:0,lastRCS:0});
   shiftCenter(v,x,y-middle,heading);v.pitch=wrapPitch((angle-Math.atan2(v.y,v.x))/deg);v.sasHeading=angle;
+  v.temperature??={};v.ablator??={};v.heatFlux=0;
+  for(const n of activeParts(v)){v.temperature[n.uid]=f.temperature?.[n.uid]??THERMAL_AMBIENT;if(shape(n).ablator)v.ablator[n.uid]=f.ablator?.[n.uid]??shape(n).ablator}
   v.cargo=v.cargo||{};v.science=v.science||{};v.labEnabled=v.labEnabled||{};
   for(const n of activeParts(v)){if(shape(n).cargo)v.cargo[n.uid]=f.cargo?.[n.uid]||0;if(shape(n).labKW){v.science[n.uid]=f.science?.[n.uid]||0;v.labEnabled[n.uid]=f.labEnabled?.[n.uid]===true}v.fuel[n.uid]=f.fuel[n.uid]||0;v.mono[n.uid]=f.mono[n.uid]||0;if(shape(n).electricCapacity)v.charge[n.uid]=f.charge[n.uid]||0;if(f.solarDeployed.has(n.uid))v.solarDeployed.add(n.uid);else v.solarDeployed.delete(n.uid)}
   v.path=[{x:v.x,y:v.y}];v.nextTrail=f.t;v.result='Undocked';
@@ -4217,6 +4355,19 @@ function practiceAssembly(ids){
  const tank=assembly.find(n=>n.id==='monoTank');if(tank)for(const side of ['east','west'])assembly.push({uid:freshId(),id:'rcs',parent:tank.uid,port:side,selfPort:OPP[side]});
  return assembly;
 }
+function createReentryPractice(){
+ const assembly=practiceAssembly(['chute','pod','heatShield']);
+ const f=newVessel(assembly,'Reentry capsule');
+ Object.assign(f,{x:PLANET.radius+75000,y:0,vx:-220,vy:2250,airborne:true,ignited:true,running:false,throttle:0,result:'Reentry practice — press Resume',pitch:wrapPitch(Math.atan2(2250,-220)/deg+180)});
+ f.path=[{x:f.x,y:f.y}];setSASMode(f,'retrograde');
+ return {assembly,f};
+}
+function practiceReentry(){
+ const {assembly,f}=createReentryPractice();
+ if(held)cancel(false);nodes=assembly;assemblyAnchor=null;selectedRootId=null;$('name').value='Reentry capsule';mode='Sandbox';
+ if(!showVessel(f)){fleet=fleet.filter(v=>v!==f);refreshFleetResume();return}
+ flightNotice('Press Resume. Retrograde SAS is already engaged. Arm the parachute with SPACE; it will deploy when safe.');
+}
 function createPracticeVessels(){
  const assembly=practiceAssembly(['dock','pod','monoTank','tank','engine']);
  const station=practiceAssembly(['dockHub','habitat','monoTank','tank','engine']);
@@ -4405,10 +4556,10 @@ function updateRendezvousUI(f){
 }
 
 (async()=>{
- const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
+ const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice'),$('reentry-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.25.5 ready';$('build-indicator').textContent='0.2.25.5';refreshMissionButtons();
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.26 ready';$('build-indicator').textContent='0.2.26';refreshMissionButtons();
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
