@@ -253,7 +253,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 </style>
 </head>
 <body>
-<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.25.2</span><span class="version">V0.2.25.2 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
+<header><b><span class="brandmark">◉</span> ORBITAL LIFE</b><span id="build-indicator" class="build-indicator">Loading 0.2.25.3</span><span class="version">V0.2.25.3 / ASTERRA SPACE CENTER</span><button id="home">Main menu</button></header>
 <main id="menu">
   <h1>ORBITAL LIFE</h1><p>Build. Explore. Discover.</p>
   <button data-mode="Sandbox">Sandbox</button><button data-mode="Career">Career</button><button id="resume">Load saved vehicle</button><button id="test-rocket" type="button" class="test-rocket">Load test rocket</button><button id="fleet-menu" hidden>Resume fleet</button><button id="dock-practice" disabled>Docking practice</button><button id="mission-load" disabled>Load saved mission</button>
@@ -296,7 +296,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
   <div id="flight-view" aria-label="Live 3D flight view"><div id="flight-target-marker" class="flight-range-marker" hidden><i></i><span></span></div><div id="flight-self-marker" class="flight-range-marker self" hidden><i></i><span>Your spacecraft</span></div></div>
   <div class="cockpit-shade"></div>
   <div class="flight-head">
-   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.25.2</small></div>
+   <div class="mission-block"><div class="mission-title" id="flight-name">Vehicle</div><span class="flight-clock" id="fl-time">T+00:00</span><small>OL 0.2.25.3</small></div>
    <div class="flight-hud"><div><span>ALTITUDE</span><big id="fl-alt">0 km</big></div><div><span>SPEED</span><big id="fl-speed">0 m/s</big></div></div>
    <div class="mission-actions"><label class="warp-label" for="fl-warp">Warp <select id="fl-warp"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="250">250×</option><option value="500">500×</option><option value="1000">1,000×</option><option value="2500">2,500×</option><option value="5000">5,000×</option><option value="10000">10,000×</option></select></label><button id="fl-map-open" aria-expanded="false">Orbit map <span>M</span></button><button id="fl-return">Hangar</button></div>
   </div>
@@ -353,7 +353,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
  <div id="fleet-dock-status"></div>
  <label for="dock-self-port">Your docking port</label><select id="dock-self-port"><option value="">Automatic (closest)</option></select>
  <label for="dock-target-port">Target docking port</label><select id="dock-target-port"><option value="">Automatic (closest)</option></select>
- <div class="fleet-select-row"><button id="dock-capture" disabled>Dock</button><button id="dock-release" disabled>Undock last connection</button></div>
+ <div id="hub-roll-controls" hidden><button id="hub-roll" type="button">Roll spacecraft 90°</button><small id="hub-roll-hint">Roll to bring the other pair of sideways ports into the flight plane.</small></div><div class="fleet-select-row"><button id="dock-capture" disabled>Dock</button><button id="dock-release" disabled>Undock last connection</button></div>
  <div class="fleet-select-row mission-controls"><button id="mission-save-flight">Save mission</button></div><small id="mission-status" role="status">Mission saves are stored on this device.</small>
  <small>RCS: I/K forward/back · J/L left/right. Approach within 2 m of a free docking collar at less than 1 m/s.</small>
 </aside>
@@ -382,7 +382,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 
-// Orbital Life 0.2.25.2 — flight cockpit, attitude instrument and orbit camera.
+// Orbital Life 0.2.25.3 — flight cockpit, attitude instrument and orbit camera.
 const $=id=>document.getElementById(id);
 const G=9.81, BUDGET=5000000, FLOOR=.12;
 const catalog=[
@@ -445,14 +445,43 @@ function layoutPort(port,t){
 function rotatePlane(x,y,turns){
  return [[x,y],[-y,x],[-x,-y],[y,-x]][quarterTurn(turns)];
 }
-function partHalfHeight(n){const p=shape(n);return partDockTurns(n)%2?p.r:p.h/2}
-function partHalfWidth(n){const p=shape(n);return partDockTurns(n)%2?p.h/2:p.r}
-const HUB_PORTS=['top','bottom','east','west'];
+function partHalfHeight(n){return halfExtent(n,'top')}
+function partHalfWidth(n){return halfExtent(n,'east')}
+// All four docking collars surround the hub's equator. The axial
+// ends are ordinary structural mounting plates, not docking ports.
+const HUB_PORTS=['east','west','north','south'];
+const CARDINAL_VECTORS={east:[1,0,0],west:[-1,0,0],top:[0,1,0],bottom:[0,-1,0],north:[0,0,1],south:[0,0,-1]};
+function constructionAxes(n){
+ return n.layoutAxes||['east','top','north'].map(p=>layoutPort(p,layoutTurns(n)));
+}
+function buildPort(n,local){
+ const axes=constructionAxes(n);
+ return ({east:axes[0],west:OPP[axes[0]],top:axes[1],bottom:OPP[axes[1]],north:axes[2],south:OPP[axes[2]]})[local]||local;
+}
+function localPort(n,world){
+ return Object.keys(CARDINAL_VECTORS).find(p=>buildPort(n,p)===world)||world;
+}
+function dockDelta(n){return quarterTurn(partDockTurns(n)-layoutTurns(n))}
+function flightPortDirection(n,local){return layoutPort(buildPort(n,local),dockDelta(n))}
+function halfExtent(n,axis){
+ const p=shape(n),d=flightPortDirection(n,'top');
+ return d===axis||d===OPP[axis]?p.h/2:p.r;
+}
+function partHalfDepth(n){return halfExtent(n,'north')}
+function isTipped(n){return !axial.includes(buildPort(n,'top'))}
+// Transform the model by exactly the same orthogonal basis as its connectors.
+function orientModel(n,model){
+ if(n.layoutAxes){
+  const m=new THREE.Matrix4().makeBasis(...n.layoutAxes.map(p=>V(...CARDINAL_VECTORS[p])));
+  model.quaternion.premultiply(new THREE.Quaternion().setFromRotationMatrix(m));
+ }
+ const t=partDockTurns(n);if(t)model.rotateOnWorldAxis(V(0,0,1),t*Math.PI/2);
+}
 function ports(n,list=nodes){
- const t=layoutTurns(n), local=p=>layoutPort(p,-t), world=p=>layoutPort(p,t);
+ const local=p=>localPort(n,p), world=p=>buildPort(n,p);
  let options;
  if(n.id==='nose')options=['bottom'];
- else if(shape(n).hub)options=HUB_PORTS;
+ else if(shape(n).hub)options=[...axial,...HUB_PORTS];
  else if(shape(n).radialOnly||n.id==='radsep'){
   const linked=n.parent!=null&&RADIAL.includes(local(n.selfPort))?local(n.selfPort):
    local(list.find(x=>x.parent===n.uid&&RADIAL.includes(local(x.port)))?.port);
@@ -461,15 +490,10 @@ function ports(n,list=nodes){
  return options.map(world);
 }
 function offset(n,port){
- const p=shape(n),t=layoutTurns(n),local=layoutPort(port,-t);
- let v=V();
- if(local==='top')v.y=p.h/2;
- if(local==='bottom')v.y=-p.h/2;
- if(local==='east')v.x=p.r+(p.hub?0:.025);
- if(local==='west')v.x=-p.r-(p.hub?0:.025);
- if(local==='north')v.z=p.r+.025;
- if(local==='south')v.z=-p.r-.025;
- const [x,y]=rotatePlane(v.x,v.y,t);return V(x,y,v.z);
+ const p=shape(n),local=localPort(n,port),direction=CARDINAL_VECTORS[port];
+ if(!direction)return V();
+ const radius=axial.includes(local)?p.h/2:p.r+(p.hub?0:.025);
+ return V(...direction).multiplyScalar(radius);
 }
 function subtree(id,list=nodes){
  const ids=new Set([id]);let changed=true;
@@ -570,7 +594,7 @@ function material(color,roughness=.42,metalness=.55){
 // Find an attached neighbor at a specific port, regardless of which
 // part was selected as the root of the rocket.
 function neighborAt(n,port,list){
- port=layoutPort(port,layoutTurns(n));
+ port=buildPort(n,port);
  if(n.parent!=null&&n.selfPort===port)return list.find(p=>p.uid===n.parent)||null;
  return list.find(p=>p.parent===n.uid&&p.port===port)||null;
 }
@@ -799,12 +823,16 @@ function makePart(n,preview=false){
   ring(p.r*.8,0,amber,.08);
  }else if(p.hub){
   const blue=material(0x658a9e,.45,.57),gold=material(0xc9a76c,.4,.55);
-  cyl(.66,.66,1.34,0,white,48);
+  cyl(.66,.66,1.50,0,white,48);
   ring(.675,-.42,blue,.09);ring(.675,.42,blue,.09);
+  cyl(.82,.70,.10,.80,metal);cyl(.70,.82,.10,-.80,metal);
+  ring(.82,.805,trim,.055);ring(.82,-.805,trim,.055);
   // Each face has a pressure flange, dark recessed capture opening
   // and four latch blocks. All four outer faces align with the snap points.
   for(let i=0;i<4;i++){
-   const collar=new THREE.Group();collar.rotation.z=i*Math.PI/2;
+   const collar=new THREE.Group();
+   collar.name='side-dock-'+i;
+   collar.quaternion.setFromUnitVectors(V(0,1,0),V(...CARDINAL_VECTORS[HUB_PORTS[i]]));
    const disk=(radius,h,y,mat)=>{
     const m=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,h,48),mat);
     m.position.y=y;m.userData.uid=n.uid;collar.add(m);used.add(mat);if(!preview)meshes.push(m);
@@ -837,7 +865,7 @@ function makePart(n,preview=false){
    if(!preview&&pick)meshes.push(mesh);return mesh;
   }
   // Rotate the panel so its hinge points away from the mounting surface.
-  group.rotation.y=({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[layoutPort(n.selfPort,-layoutTurns(n))]||0;
+  group.rotation.y=({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[localPort(n,n.selfPort)]||0;
   block(.40,p.h,.30,-.035,0,0,metal);
   block(.40,p.h*.86,.032,-.035,0,.163,cell);
   for(let i=1;i<4;i++)block(.40,.015,.036,-.035,p.h*(i/4-.5),.165,grid);
@@ -899,8 +927,8 @@ function makePart(n,preview=false){
   cyl(p.r,p.r,p.h,0,white);ring(p.r+.016,p.h/2-.08,trim,.12);ring(p.r+.016,-p.h/2+.08,trim,.12);
   if(p.h>3)ring(p.r+.01,0,trim,.055);
  }
- if(!p.solarKW&&!p.hub)group.rotation.y+=quarterTurn(n.yawTurns||0)*Math.PI/2;
- if(partDockTurns(n))group.rotateOnWorldAxis(V(0,0,1),partDockTurns(n)*Math.PI/2);
+ if(!p.solarKW)group.rotation.y+=quarterTurn(n.yawTurns||0)*Math.PI/2;
+ orientModel(n,group);
  if(preview)for(const m of used){m.transparent=true;m.opacity=.6;m.depthWrite=false;m.emissive.setHex(0x1b4639);m.emissiveIntensity=.5}
  for(const m of [metal,dark,trim,white,glass])if(!used.has(m))m.dispose();
  return group;
@@ -948,8 +976,8 @@ function fit(){
   const lo=V(Infinity,Infinity,Infinity),hi=V(-Infinity,-Infinity,-Infinity);
   for(const n of nodes){
    const v=ps.get(n.uid),p=shape(n);
-   lo.min(v.clone().sub(V(partHalfWidth(n),partHalfHeight(n),p.r)));
-   hi.max(v.clone().add(V(partHalfWidth(n),partHalfHeight(n),p.r)));
+   lo.min(v.clone().sub(V(partHalfWidth(n),partHalfHeight(n),partHalfDepth(n))));
+   hi.max(v.clone().add(V(partHalfWidth(n),partHalfHeight(n),partHalfDepth(n))));
    const fairing=payloadFairingSpec(n,nodes,ps);
    if(fairing){lo.min(v.clone().add(V(-fairing.radius,fairing.start,-fairing.radius)));hi.max(v.clone().add(V(fairing.radius,fairing.tip,fairing.radius)))}
   }
@@ -1000,8 +1028,8 @@ function placementHint(text){const hint=$('hint');if(hint&&hint.textContent!==te
 function orientPowerPreview(port){
  if(held&&shape(held.items[0]).solarKW&&ghost.children[0]){
   const n=held.items[0],model=ghost.children[0];
-  model.rotation.set(0,({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[layoutPort(port,-layoutTurns(n))]||0,0);
-  if(partDockTurns(n))model.rotateOnWorldAxis(V(0,0,1),partDockTurns(n)*Math.PI/2);
+  model.rotation.set(0,({west:0,east:Math.PI,north:Math.PI/2,south:-Math.PI/2})[localPort(n,port)]||0,0);
+  orientModel(n,model);
  }
 }
 // Green connectors remain optional: only a close approach to a connector
@@ -1026,7 +1054,7 @@ function stackContact(free){
  const candidates=[],root=held.items[0],r=shape(root);
  for(const p of points){
   const parent=visibleNodes.find(n=>n.uid===p.uid);
-  const sideways=p.radial&&(shape(root).hub||shape(parent).hub||layoutTurns(root)%2||layoutTurns(parent)%2);
+  const sideways=p.radial&&(shape(root).hub||shape(parent).hub||isTipped(root)||isTipped(parent));
   if(p.radial&&!sideways)continue;
   const center=snapCenter(p),dy=Math.abs(free.y-center.y),side=Math.hypot(free.x-center.x,free.z-center.z);
   if(sideways){if(free.distanceTo(center)<=.33&&!overlaps(center))candidates.push({...p,center,valid:true,contact:true,d:free.distanceTo(center)});continue;}
@@ -1045,7 +1073,7 @@ function surfaceAttachment(free,pointer,coarse){
  const screenFree=screen(free);
  for(const n of visibleNodes){
   const p=shape(n),pos=positions.get(n.uid);
-  if(!p.radial||n.id==='radsep'||layoutTurns(n)%2||shape(root).hub)continue;
+  if(!p.radial||n.id==='radsep'||isTipped(n)||shape(root).hub)continue;
   const limit=p.h/2+Math.min(.15,r.h*.15);
   if(Math.abs(free.y-pos.y)>limit)continue;
   for(const port of RADIAL){
@@ -1077,6 +1105,7 @@ function rotateArray(a,t){
  return [[x,y,z],[z,y,-x],[-x,y,-z],[-z,y,x]][quarterTurn(t)];
 }
 function rotatedBranch(items,t){
+ if(items.some(n=>n.layoutAxes||layoutTurns(n)||shape(n).hub))return rotatedConstructionBranch(items,t,'yaw');
  return items.map(n=>{
   const p={...n,port:rotatePort(n.port,t),selfPort:rotatePort(n.selfPort,t)};
   if(p.surfaceOffset)p.surfaceOffset=rotateArray(p.surfaceOffset,t);
@@ -1084,21 +1113,26 @@ function rotatedBranch(items,t){
   return p;
  });
 }
-function rotatedPlanarBranch(items,t){
+function rotatedConstructionBranch(items,t,axis){
+ const map=p=>axis==='yaw'?rotatePort(p,t):layoutPort(p,t);
  return items.map(n=>{
-  const p={...n,layoutTurns:quarterTurn(layoutTurns(n)+t),port:layoutPort(n.port,t),selfPort:layoutPort(n.selfPort,t)};
-  if(validOffset(n.surfaceOffset)){const [x,y]=rotatePlane(n.surfaceOffset[0],n.surfaceOffset[1],t);p.surfaceOffset=[x,y,n.surfaceOffset[2]]}
+  const p={...n,layoutAxes:constructionAxes(n).map(map),layoutTurns:0,port:map(n.port),selfPort:map(n.selfPort)};
+  if(validOffset(n.surfaceOffset)){
+   if(axis==='yaw')p.surfaceOffset=rotateArray(n.surfaceOffset,t);
+   else {const [x,y]=rotatePlane(n.surfaceOffset[0],n.surfaceOffset[1],t);p.surfaceOffset=[x,y,n.surfaceOffset[2]]}
+  }
   return p;
  });
 }
+function rotatedPlanarBranch(items,t){return rotatedConstructionBranch(items,t,'plane')}
 function collidesPart(a,av,b,bv){
  const pa=shape(a),pb=shape(b);
- if(layoutTurns(a)%2||layoutTurns(b)%2)return Math.abs(av.y-bv.y)<partHalfHeight(a)+partHalfHeight(b)-.025&&Math.abs(av.x-bv.x)<partHalfWidth(a)+partHalfWidth(b)-.025&&Math.abs(av.z-bv.z)<pa.r+pb.r-.025;
+ if(isTipped(a)||isTipped(b))return Math.abs(av.y-bv.y)<partHalfHeight(a)+partHalfHeight(b)-.025&&Math.abs(av.x-bv.x)<partHalfWidth(a)+partHalfWidth(b)-.025&&Math.abs(av.z-bv.z)<partHalfDepth(a)+partHalfDepth(b)-.025;
  return Math.abs(av.y-bv.y)<(pa.h+pb.h)/2-.025&&Math.hypot(av.x-bv.x,av.z-bv.z)<pa.r+pb.r-.025;
 }
 function symmetryPlan(best){
  if(!best?.valid||held.moving||symmetryCount===1)return {valid:true,variants:[]};
- if(held.items.some(n=>shape(n).hub||layoutTurns(n)%2))return {valid:false,variants:[],reason:'Sideways modules and docking hubs use single placement. Set symmetry to 1×.'};
+ if(held.items.some(n=>shape(n).hub||isTipped(n)))return {valid:false,variants:[],reason:'Sideways modules and docking hubs use single placement. Set symmetry to 1×.'};
  const parent=visibleNodes.find(n=>n.uid===best.uid);
  if(!parent)return {valid:true,variants:[]};
  let targets;
@@ -1205,12 +1239,12 @@ function rotateHeld(t){
  if(!held)return;
  const planar=$('rotation-axis').value==='plane';
  if(planar&&held.items.some(n=>stagingType(n))){notice('Rotate station sections separately from engines and staging hardware.');return}
- if(!planar&&held.items.some(n=>shape(n).hub||layoutTurns(n)%2)){notice('Choose Sideways to rotate this section in the flight plane.');return}
+ if(planar&&held.items.some(n=>shape(n).hub)){notice('The four-port hub stays upright. Choose Around stack to rotate its side ports.');return}
  if(!holdForAdjustment())return;
  held.items=planar?rotatedPlanarBranch(held.items,-t):rotatedBranch(held.items,t);
  // Rotate the original grab offset too, so the picked-up module stays
  // under the pointer when the user resumes moving it.
- if(planar){const [x,y]=rotatePlane(held.grabOffset.x,held.grabOffset.y,-t);held.grabOffset.set(x,y,held.grabOffset.z)}
+ if(planar){const [x,y]=rotatePlane(held.grabOffset.x,held.grabOffset.y,-t);held.grabOffset.set(x,y,held.grabOffset.z)}else held.grabOffset.set(...rotateArray(held.grabOffset.toArray(),t));
  rebuild();
  notice('Rotated section 90° '+(t>0?'right':'left')+'. Move it or select Place part.');
 }
@@ -1294,7 +1328,7 @@ function rebuild(){
 function notice(t){$('notice').textContent=t}
 function snapshot(){history.push({nodes:clone(nodes),anchor:assemblyAnchor?.slice()||null,selectedRootId});if(history.length>30)history.shift()}
 function defaultRotationAxis(n){
- $('rotation-axis').value=shape(n).docking||shape(n).station||layoutTurns(n)%2?'plane':'yaw';
+ $('rotation-axis').value=shape(n).hub?'yaw':shape(n).docking||shape(n).station||isTipped(n)?'plane':'yaw';
 }
 function takeNew(id){
  const p=lookup(id);if(!p)return;
@@ -1302,7 +1336,7 @@ function takeNew(id){
  if(held)cancel(false);
  const n={uid:freshId(),id,parent:null,port:null,selfPort:null};
  held={moving:false,items:[n],initialCenter:controls.target.clone(),planePoint:controls.target.clone(),grabOffset:V()};defaultRotationAxis(n);controls.enableRotate=true;controls.enablePan=false;rebuild();
- notice(id==='fairing'?'Attach the fairing base below the payload. The shell will automatically grow around it.':'Place anywhere in empty space, or use a green attachment point.');
+ notice(id==='dockHub'?'Four docking collars around the sides; top and bottom are structural mounts. Q/E rotates around the stack.':id==='fairing'?'Attach the fairing base below the payload. The shell will automatically grow around it.':'Place anywhere in empty space, or use a green attachment point.');
 }
 function takeExisting(uid,grabPoint=null){
  const orig=nodes.find(n=>n.uid===uid);if(!orig)return;
@@ -1671,6 +1705,11 @@ function open(m){
  try{if(!renderer)buildScene();resize();rebuild();fit();notice('Pick a part from the library.')}
  catch(err){console.error(err);$('editor').hidden=true;$('menu').hidden=false;$('loading').textContent='3D graphics could not start. Enable WebGL / hardware acceleration and reload.'}
 }
+function validLayoutAxes(a){
+ if(!Array.isArray(a)||a.length!==3||!a.every(p=>Object.hasOwn(CARDINAL_VECTORS,p)))return false;
+ const [x,y,z]=a.map(p=>V(...CARDINAL_VECTORS[p]));
+ return x.clone().cross(y).distanceToSquared(z)<1e-9;
+}
 function validateSave(s){
  if(!s||typeof s!=='object')throw Error('Invalid save');
  if(Array.isArray(s.nodes)){
@@ -1678,8 +1717,10 @@ function validateSave(s){
   if(a.length!==ids.size||a.some(n=>!lookup(n.id)||typeof n.uid!=='string'||(n.parent!=null&&(!ids.has(n.parent)||!OPP[n.port]||OPP[n.port]!==n.selfPort))))throw Error('Invalid assembly');
   if(a.length&&!a.some(n=>n.parent==null))throw Error('Missing root');
   if(a.some(n=>['yawTurns','layoutTurns'].some(k=>n[k]!=null&&(!Number.isInteger(n[k])||n[k]<0||n[k]>3))))throw Error('Invalid part rotation');
+  if(a.some(n=>n.layoutAxes!=null&&!validLayoutAxes(n.layoutAxes)))throw Error('Invalid spatial part rotation');
   if(a.some(n=>n.symmetryGroup!=null&&(typeof n.symmetryGroup!=='string'||!Number.isInteger(n.symmetryTurn)||n.symmetryTurn<0||n.symmetryTurn>3)))throw Error('Invalid symmetry group');
-  if(a.some(n=>(n.workspaceOffset!=null&&(!validOffset(n.workspaceOffset)||n.parent!=null))||(n.surfaceOffset!=null&&(!validOffset(n.surfaceOffset)||n.parent==null||(!RADIAL.includes(n.port)&&!layoutTurns(n)&&!layoutTurns(a.find(p=>p.uid===n.parent)))))))throw Error('Invalid workspace position');
+  if(a.some(n=>(n.workspaceOffset!=null&&(!validOffset(n.workspaceOffset)||n.parent!=null))||(n.surfaceOffset!=null&&(!validOffset(n.surfaceOffset)||n.parent==null||(!RADIAL.includes(n.port)&&!isTipped(n)&&!isTipped(a.find(p=>p.uid===n.parent)))))))throw Error('Invalid workspace position');
+  for(const n of a)if(shape(n).hub&&isTipped(n)){delete n.layoutAxes;n.layoutTurns=0}
   calcPositions(a);
   for(const n of a){const count=Number(n.uid.replace(/^p/,''));if(Number.isFinite(count))uidCounter=Math.max(uidCounter,count)}
   return clone(a).map(n=>{if(!Number.isInteger(n.eventStage)||n.eventStage<1||n.eventStage>1000)delete n.eventStage;return n});
@@ -3420,7 +3461,7 @@ function bindFlightUI(){
 
 }
 
-// 0.2.25.2: a session fleet, independent RCS propellant, rendezvous and docking.
+// 0.2.25.3: a session fleet, independent RCS propellant, rendezvous and docking.
 let fleet=[],missionClock=0,vesselSequence=0,lastVesselId=null,otherCraft=null,otherModelKey='';
 const rcsKeys=new Set(),rcsPointers=new Map();
 
@@ -3454,7 +3495,7 @@ function decodeVessel(raw,seen){
  missionAssert(raw&&typeof raw==='object'&&typeof raw.vesselId==='string'&&/^v[1-9]\d*$/.test(raw.vesselId)&&!seen.has(raw.vesselId),'Invalid or duplicate spacecraft ID.');
  seen.add(raw.vesselId);
  missionAssert(typeof raw.name==='string'&&['planet','moon'].includes(raw.body)&&['x','y','vx','vy','t','pitch','sasHeading','throttle','nextTrail'].every(k=>Number.isFinite(raw[k]))&&raw.t>=0&&Math.hypot(raw.x,raw.y)>0,'Invalid spacecraft state.');
- missionAssert(Array.isArray(raw.parts)&&raw.parts.length>0&&raw.parts.every(n=>n&&typeof n.uid==='string'&&lookup(n.id)),'Invalid spacecraft parts.');
+ missionAssert(Array.isArray(raw.parts)&&raw.parts.length>0&&raw.parts.every(n=>n&&typeof n.uid==='string'&&lookup(n.id)&&(n.layoutAxes==null||validLayoutAxes(n.layoutAxes))),'Invalid spacecraft parts.');
  const ids=new Set(raw.parts.map(n=>n.uid));missionAssert(ids.size===raw.parts.length,'Duplicate spacecraft parts.');
  missionAssert(Array.isArray(raw.ps)&&raw.ps.length===ids.size&&raw.ps.every(e=>Array.isArray(e)&&ids.has(e[0])&&Array.isArray(e[1])&&e[1].length===3&&e[1].every(Number.isFinite)),'Invalid spacecraft geometry.');
  const ps=new Map(raw.ps.map(([id,p])=>[id,V(...p)]));missionAssert(ps.size===ids.size,'Duplicate part geometry.');
@@ -3585,13 +3626,16 @@ function rawDockingPorts(f,used=new Set()){
  for(const n of list){
   const part=shape(n);if(!part.docking||shielded.has(n.uid))continue;
   for(const side of part.hub?HUB_PORTS:axial){
-   const key=dockingPortKey(n.uid,side),mountSide=layoutPort(side,layoutTurns(n));
+   const key=dockingPortKey(n.uid,side),mountSide=buildPort(n,side);
    if(used.has(key)||(n.parent&&ids.has(n.parent)&&n.selfPort===mountSide)||list.some(p=>p.parent===n.uid&&p.port===mountSide))continue;
-   const [nx,ny]=side==='top'?[0,1]:side==='bottom'?[0,-1]:side==='east'?[1,0]:[-1,0];
-   const turns=partDockTurns(n),[rx,ry]=rotatePlane(nx,ny,turns),radius=nx?part.r:part.h/2;
+   const direction=flightPortDirection(n,side),[rx,ry,rz]=CARDINAL_VECTORS[direction];
+   // The flight dynamics are planar. Never offer a front/back collar as
+   // if it were facing left or right in the orbital plane.
+   if(rz)continue;
+   const radius=axial.includes(side)?part.h/2:part.r;
    const p=f.ps.get(n.uid),localX=p.x+rx*radius,localY=p.y+ry*radius,localAngle=Math.atan2(rx,ry);
    const q=localVector(h,localX,localY-middle);
-   result.push({uid:n.uid,side,key,name:part.name+' · '+layoutPort(side,turns),sign:side==='bottom'?-1:1,x:f.x+q.x,y:f.y+q.y,heading:h+localAngle,localAngle,localX,localY,localZ:p.z});
+   result.push({uid:n.uid,side,key,name:part.name+' · '+(part.hub?'port '+(HUB_PORTS.indexOf(side)+1)+' · ':'')+direction,sign:side==='bottom'?-1:1,x:f.x+q.x,y:f.y+q.y,heading:h+localAngle,localAngle,localX,localY,localZ:p.z});
   }
  }
  return result;
@@ -3621,7 +3665,7 @@ function dockingPair(f,v){
  if(f.dockSelfPort&&aa.some(p=>p.key===f.dockSelfPort))aa=aa.filter(p=>p.key===f.dockSelfPort);
  if(f.dockPortTarget===v.vesselId&&f.dockTargetPort&&bb.some(p=>p.key===f.dockTargetPort))bb=bb.filter(p=>p.key===f.dockTargetPort);
  let best=null;for(const a of aa)for(const b of bb){
-  const gap=Math.hypot(a.x-b.x,a.y-b.y),angle=Math.abs(signedAngle(a.heading-b.heading-Math.PI))/deg;
+  const gap=Math.hypot(a.x-b.x,a.y-b.y,a.localZ-b.localZ),angle=Math.abs(signedAngle(a.heading-b.heading-Math.PI))/deg;
   const score=gap+angle*.025;
   if(!best||score<best.score)best={a,b,gap,angle,score};
  }
@@ -3885,6 +3929,21 @@ function bindResourceUI(){
   updateFlightPanel();
  };
 }
+function canRollHubCraft(f){
+ return f&&!f.ended&&!f.joint&&f.airborne&&solarAllowed(f)&&activeParts(f).some(n=>shape(n).hub)&&activeParts(f).every(n=>dockDelta(n)===0)&&!(f.lastThrust>0)&&!f.rv;
+}
+function rollHubCraft(f,t=1){
+ if(!canRollHubCraft(f))return false;
+ // Roll about the stack's longitudinal axis; x/z geometry changes but
+ // mass, stage order, fuel and the planar orbit do not.
+ f.parts=rotatedConstructionBranch(f.parts,t,'yaw').map(n=>{delete n.dockTurns;delete n.dockFlip;return n});
+ f.ps=new Map([...f.ps].map(([uid,p])=>[uid,V(...rotateArray(p.toArray(),t))]));
+ f.dockSelfPort=null;
+ f.dockTargetPort=null;
+ f.dockPortTarget=null;
+ f.sasEnabled=false;
+ return true;
+}
 function updateFleetUI(f){
  const r=rcsReadout(f),usable=r.thrust>0&&r.fuel>1e-7,selected=selectedVessel(f);
  if(!usable){f.rcsAssist=false;f.rcsMatch=false}if(f.rcsMatch&&(!selected||selected.body!==f.body||relativeVessel(f,selected).distance>20000))f.rcsMatch=false;
@@ -3900,6 +3959,9 @@ function updateFleetUI(f){
  const t=selectedTargetState(f);
  $('fleet-relative').textContent=t?(t.distance<1000?t.distance.toFixed(2)+' m':(t.distance/1000).toFixed(2)+' km')+' · Relative speed '+t.speed.toFixed(2)+' m/s · Closing '+t.closing.toFixed(2)+' m/s':'Select a navigation target.';
  const ownPorts=dockingPorts(f),targetPorts=selected?dockingPorts(selected):[];
+ const hasHub=activeParts(f).some(n=>shape(n).hub);$('hub-roll-controls').hidden=!hasHub;
+ $('hub-roll').disabled=!canRollHubCraft(f);
+ $('hub-roll-hint').textContent=f.joint?'Undock before rolling. Flight uses a two-dimensional orbit plane.':'Roll the undocked craft to bring the other side pair into the flight plane.';
  if(!ownPorts.some(p=>p.key===f.dockSelfPort))f.dockSelfPort=null;
  if(!selected||f.dockPortTarget!==selected.vesselId||!targetPorts.some(p=>p.key===f.dockTargetPort))f.dockTargetPort=null;
  fillSelect($('dock-self-port'),[['','Automatic (closest)'],...ownPorts.map(p=>[p.key,p.name+' · '+p.uid])],f.dockSelfPort||'');
@@ -3924,6 +3986,7 @@ function bindRCSFleetUI(){
  $('fleet-target').onchange=()=>{if(!flight)return;const id=$('fleet-target').value;if(flight.rv)stopRendezvous(flight);flight.targetMoon=id==='moon';flight.targetId=id&&id!=='moon'?id:null;flight.rcsMatch=false;if(flight.sasEnabled&&['target','antiTarget','relativePro','relativeRetro','dockAlign'].includes(flight.sasMode))setSASMode(flight,'hold');otherModelKey='';updateFlightPanel()};
  $('dock-self-port').onchange=()=>{if(flight){if(flight.rv)stopRendezvous(flight);flight.dockSelfPort=$('dock-self-port').value||null;updateFlightPanel()}};
  $('dock-target-port').onchange=()=>{if(flight){if(flight.rv)stopRendezvous(flight);flight.dockPortTarget=selectedVessel(flight)?.vesselId||null;flight.dockTargetPort=$('dock-target-port').value||null;updateFlightPanel()}};
+ $('hub-roll').onclick=()=>{if(flight&&rollHubCraft(flight)){buildFlightVehicle();otherModelKey='';updateFlightPanel();flightNotice('Spacecraft rolled 90°. The other pair of side ports now faces the flight plane.')}};
  $('dock-capture').onclick=()=>{if(!flight)return;const v=dockVessels(flight,selectedVessel(flight));if(v){v.rv=null;v.rvMessage='Docking confirmed.';replaceActiveVessel(v);flightNotice('Docking confirmed.')}};
  $('dock-release').onclick=()=>{const v=flight&&undockVessels(flight);if(v){replaceActiveVessel(v);flightNotice('Undocked. Both spacecraft are controllable.')}};
 }
@@ -4137,7 +4200,7 @@ function updateRendezvousUI(f){
  const buttons=[...document.querySelectorAll('[data-mode]'),$('resume'),$('test-rocket'),$('dock-practice')];buttons.forEach(b=>b.disabled=true);
  try{
   [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')]);
-  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.25.2 ready';$('build-indicator').textContent='0.2.25.2';refreshMissionButtons();
+  bindUI();buttons.forEach(b=>b.disabled=false);$('loading').textContent='Builder 0.2.25.3 ready';$('build-indicator').textContent='0.2.25.3';refreshMissionButtons();
  }catch(err){console.error(err);$('loading').textContent='3D library could not load. Check your internet connection and reload.'}
 })();
 
